@@ -1300,7 +1300,7 @@ body {
 .dc-name button {
   text-align: left;
   font-family: "Lora";
-  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
+  font-size: 2.5rem;
   color: inherit;
   font-style: italic;
   font-weight: bold;
