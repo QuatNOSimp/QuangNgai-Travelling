@@ -1,0 +1,7 @@
+/* config.example.js — Copy file này thành config.js rồi điền key thật.
+   cp config.example.js config.js
+   KHÔNG điền key thật vào file này. */
+window.APP_KEYS = {
+  WEB3FORMS_ACCESS_KEY: "YOUR_WEB3FORMS_ACCESS_KEY",
+  ORS_API_KEY: "YOUR_ORS_API_KEY",
+};

@@ -1,0 +1,4570 @@
+/* ============================================================
+   QUẢNG NGÃI TOURISM - PHASE 1
+   SPA thuần ES6+ · Hash routing · Data-driven từ data.json
+   ============================================================ */
+"use strict";
+
+const APP_KEYS = window.APP_KEYS || {};
+const CONFIG = {
+  WEB3FORMS_ACCESS_KEY:
+    APP_KEYS.WEB3FORMS_ACCESS_KEY || "YOUR_WEB3FORMS_ACCESS_KEY",
+  CART_KEY: "qn_cart_v1",
+  FAVORITES_KEY: "qn_favorites_v1",
+  DATA_URL: "data.json",
+  FALLBACK_IMG:
+    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=70",
+};
+
+/* ---------- PHASE 3: MAP & ROUTING CONFIG ---------- */
+const ORS_CONFIG = {
+  API_KEY: APP_KEYS.ORS_API_KEY || "YOUR_ORS_API_KEY",
+  BASE_URL: "https://api.heigit.org/openrouteservice",
+  TIMEOUT_MS: 15000,
+  MIN_GAP_MS: 1500,
+  MAX_PER_MIN: 40,
+  MAX_PER_DAY: 2000,
+};
+const MAP_CONFIG = {
+  STYLE_URL: "https://tiles.openfreemap.org/styles/liberty",
+  MIN_ZOOM: 7,
+  MAX_ZOOM: 18,
+  // Camera UI fallback - chỉ dùng khi không tính được từ dữ liệu (placeholder, không phải tọa độ địa điểm)
+  CAMERAS: {
+    all: { center: [108.3, 13.8], zoom: 7.6 },
+    east: { center: [108.95, 15.05], zoom: 9.0 },
+    west: { center: [107.95, 13.9], zoom: 8.0 },
+  },
+};
+MAP_CONFIG.MAX_BOUNDS = [
+  [106.9, 11.6],
+  [109.85, 15.95],
+];
+const QUANG_NGAI_BOUNDARY_GEOJSON = null;
+
+/* Khai báo TRƯỚC khi widget GTranslate (defer, đứng sau script.js) chạy.
+   url_structure "none" = bản miễn phí client-side, expose window.doGTranslate chính thức. */
+window.gtranslateSettings = {
+  default_language: "vi",
+  languages: ["vi", "en"],
+  native_language_names: true,
+  detect_browser_language: false,
+  wrapper_selector: ".gtranslate_wrapper",
+  switcher_horizontal_position: "inline",
+  switcher_vertical_position: "bottom",
+  select_language_label: "Chọn ngôn ngữ",
+  url_structure: "none",
+};
+
+/* ---------- UTILS ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) =>
+  Array.prototype.slice.call((r || document).querySelectorAll(s));
+const esc = (v) =>
+  String(v == null ? "" : v)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+const norm = (s) =>
+  String(s || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d");
+const money = (n) => new Intl.NumberFormat("vi-VN").format(n) + "₫";
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const REDUCED =
+  window.matchMedia &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const hasAnime = () => typeof window.anime === "function" && !REDUCED;
+const anim = (opts) =>
+  hasAnime() ? window.anime(opts) : { finished: Promise.resolve() };
+const BOOT_T0 = Date.now();
+
+/* ---------- STORE ---------- */
+const Store = {
+  data: null,
+  dest(id) {
+    return this.data.destinations.find((d) => d.id === id || d.slug === id);
+  },
+  prod(id) {
+    return this.data.products.find((p) => p.id === id);
+  },
+  itin(id) {
+    return this.data.itineraries.find((i) => i.id === id || i.slug === id);
+  },
+  region(id) {
+    return this.data.regions.find((r) => r.id === id);
+  },
+  regionName(id) {
+    const r = this.region(id);
+    return r ? r.name : id;
+  },
+  cat(id) {
+    return this.data.categories.find((c) => c.id === id);
+  },
+  catName(id) {
+    const c = this.cat(id);
+    return c ? c.name : id;
+  },
+  prodCatLabel(id) {
+    const c = this.data.productCategories.find((x) => x.id === id);
+    return c ? c.label : id;
+  },
+  source(id) {
+    return (this.data.dataSources || []).find((s) => s.id === id);
+  },
+  img(d) {
+    return d.images && d.images[0] ? d.images[0].url : CONFIG.FALLBACK_IMG;
+  },
+  featured() {
+    return this.data.destinations.filter((d) => d.featured);
+  },
+  byRegion(r) {
+    return this.data.destinations.filter((d) => d.region === r);
+  },
+  countByRegion(r) {
+    return this.byRegion(r).length;
+  },
+  byCategory(c) {
+    return this.data.destinations.filter((d) => d.categories.indexOf(c) >= 0);
+  },
+  getDestinationsByItinerary(id) {
+    const it = this.itin(id);
+    if (!it) return [];
+    const seen = {};
+    const out = [];
+    it.days.forEach((day) =>
+      day.activities.forEach((a) => {
+        if (a.destinationId && !seen[a.destinationId]) {
+          const d = this.dest(a.destinationId);
+          if (d) {
+            seen[d.id] = 1;
+            out.push(d);
+          }
+        }
+      }),
+    );
+    return out;
+  },
+  related(id, max) {
+    const d = this.dest(id);
+    if (!d) return [];
+    return this.data.destinations
+      .filter((x) => x.id !== d.id)
+      .map((x) => {
+        let s = 0;
+        if (x.region === d.region) s += 3;
+        x.categories.forEach((c) => {
+          if (d.categories.indexOf(c) >= 0) s += 2;
+        });
+        x.tags.forEach((t) => {
+          if (d.tags.indexOf(t) >= 0) s += 1;
+        });
+        return { x: x, s: s };
+      })
+      .sort((a, b) => b.s - a.s)
+      .slice(0, max || 4)
+      .map((o) => o.x);
+  },
+  searchDestinations(keyword) {
+    const q = norm(keyword);
+    if (!q) return this.data.destinations.slice();
+    return this.data.destinations.filter((d) => {
+      const hay = norm(
+        [
+          d.name,
+          d.shortDescription,
+          d.description,
+          d.address.commune,
+          d.address.localDescription,
+          d.tags.join(" "),
+          d.highlights.join(" "),
+        ].join(" "),
+      );
+      return hay.indexOf(q) >= 0;
+    });
+  },
+  filterDestinations(f) {
+    let list = this.searchDestinations(f.query || "");
+    if (f.region && f.region !== "all")
+      list = list.filter((d) => d.region === f.region);
+    if (f.categories && f.categories.length)
+      list = list.filter((d) =>
+        f.categories.some((c) => d.categories.indexOf(c) >= 0),
+      );
+    if (f.season && f.season !== "all") {
+      const season = this.data.seasons.find((s) => s.id === f.season);
+      const months = season ? season.months : [];
+      list = list.filter((d) => {
+        const m = d.bestTimeToVisit.months;
+        if (!m || !m.length) return true; // quanh năm
+        return m.some((x) => months.indexOf(x) >= 0);
+      });
+    }
+    if (f.suitable && f.suitable.length)
+      list = list.filter((d) =>
+        f.suitable.every((s) => (d.suitableFor || []).indexOf(s) >= 0),
+      );
+    return list;
+  },
+  sortDestinations(items, type) {
+    const arr = items.slice();
+    const name = (a, b) => a.name.localeCompare(b.name, "vi");
+    if (type === "name-asc") arr.sort(name);
+    else if (type === "name-desc") arr.sort((a, b) => name(b, a));
+    else if (type === "east")
+      arr.sort((a, b) =>
+        a.region === b.region ? name(a, b) : a.region === "east" ? -1 : 1,
+      );
+    else if (type === "west")
+      arr.sort((a, b) =>
+        a.region === b.region ? name(a, b) : a.region === "west" ? -1 : 1,
+      );
+    else
+      arr.sort((a, b) =>
+        b.featured === a.featured ? name(a, b) : b.featured ? 1 : -1,
+      );
+    return arr;
+  },
+};
+
+/* ---------- TOAST ---------- */
+const Toast = {
+  icons: {
+    success: "fa-circle-check",
+    error: "fa-circle-exclamation",
+    info: "fa-circle-info",
+  },
+  show(msg, type) {
+    type = type || "info";
+    const root = $("#toast-root");
+    const el = document.createElement("div");
+    el.className = "toast toast--" + type;
+    el.innerHTML =
+      '<i class="fa-solid ' +
+      this.icons[type] +
+      '"></i><p>' +
+      esc(msg) +
+      "</p>" +
+      '<button type="button" class="toast-x" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>';
+    root.appendChild(el);
+    while (root.children.length > 3) root.removeChild(root.firstChild);
+    el.querySelector(".toast-x").addEventListener("click", () =>
+      this.dismiss(el),
+    );
+    setTimeout(() => this.dismiss(el), 4600);
+    anim({
+      targets: el,
+      translateX: [-24, 0],
+      opacity: [0, 1],
+      duration: 360,
+      easing: "easeOutCubic",
+    });
+  },
+  dismiss(el) {
+    if (!el.parentNode) return;
+    if (hasAnime()) {
+      window.anime({
+        targets: el,
+        opacity: 0,
+        translateX: -16,
+        duration: 220,
+        easing: "easeInQuad",
+        complete: () => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        },
+      });
+    } else {
+      el.parentNode.removeChild(el);
+    }
+  },
+};
+
+/* ---------- REVEAL ON SCROLL ---------- */
+const Reveal = {
+  io: null,
+  init() {
+    if (!("IntersectionObserver" in window) || REDUCED) return;
+    this.io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.classList.add("revealed");
+            this.io.unobserve(en.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+    );
+  },
+  bind(root) {
+    if (!this.io || !root) return;
+    $$("[data-reveal]", root).forEach((el) => {
+      if (el.classList.contains("will-reveal")) return;
+      el.classList.add("will-reveal");
+      this.io.observe(el);
+    });
+  },
+};
+
+/* ---------- MOTION ---------- */
+const Motion = {
+  reduced: REDUCED,
+  out(el) {
+    return anim({
+      targets: el,
+      opacity: [1, 0],
+      translateY: [0, 14],
+      duration: 190,
+      easing: "easeInQuad",
+    }).finished;
+  },
+  in(el) {
+    return anim({
+      targets: el,
+      opacity: [0, 1],
+      translateY: [26, 0],
+      duration: 430,
+      easing: "easeOutCubic",
+    }).finished;
+  },
+  heroIntro() {
+    if (this._heroDone || !hasAnime()) {
+      this._heroDone = true;
+      return;
+    }
+    this._heroDone = true;
+    window.anime({
+      targets: "#page-home .hero-title .line-inner",
+      translateY: ["112%", "0%"],
+      duration: 950,
+      easing: "easeOutExpo",
+      delay: window.anime.stagger(120, { start: 150 }),
+    });
+    window.anime({
+      targets: "#page-home .hero-fade",
+      opacity: [0, 1],
+      translateY: [18, 0],
+      duration: 700,
+      easing: "easeOutCubic",
+      delay: window.anime.stagger(90, { start: 550 }),
+    });
+  },
+};
+
+/* ---------- MODAL ---------- */
+const Modal = {
+  isOpen: false,
+  lastFocus: null,
+  open(html) {
+    const root = $("#modal-root");
+    if (!this.isOpen) this.lastFocus = document.activeElement;
+    root.innerHTML =
+      '<div class="modal-backdrop" data-action="modal-close"></div>' +
+      '<div class="modal" role="dialog" aria-modal="true">' +
+      '<button type="button" class="modal-close" data-action="modal-close" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>' +
+      html +
+      "</div>";
+    root.classList.add("open");
+    document.body.classList.add("modal-open");
+    this.isOpen = true;
+    root.querySelector(".modal").scrollTop = 0;
+    const c = root.querySelector(".modal-close");
+    if (c) c.focus();
+  },
+  close(instant) {
+    if (!this.isOpen) return;
+    this.isOpen = false;
+    const root = $("#modal-root");
+    root.classList.remove("open");
+    document.body.classList.remove("modal-open");
+    setTimeout(
+      () => {
+        if (!this.isOpen) root.innerHTML = "";
+      },
+      instant ? 0 : 380,
+    );
+    if (this.lastFocus && this.lastFocus.focus) {
+      try {
+        this.lastFocus.focus();
+      } catch (e) {}
+    }
+  },
+};
+
+/* ---------- MOBILE MENU ---------- */
+const Menu = {
+  isOpen: false,
+  open() {
+    this.isOpen = true;
+    $("#mobile-menu").classList.add("open");
+    $("#menu-btn").classList.add("open");
+    document.body.classList.add("menu-open");
+    $("#mobile-menu").setAttribute("aria-hidden", "false");
+    if (hasAnime())
+      window.anime({
+        targets: "#mobile-menu .mm-links a",
+        translateY: [26, 0],
+        opacity: [0, 1],
+        duration: 550,
+        easing: "easeOutCubic",
+        delay: window.anime.stagger(55, { start: 200 }),
+      });
+  },
+  close() {
+    if (!this.isOpen) return;
+    this.isOpen = false;
+    $("#mobile-menu").classList.remove("open");
+    $("#menu-btn").classList.remove("open");
+    document.body.classList.remove("menu-open");
+    $("#mobile-menu").setAttribute("aria-hidden", "true");
+  },
+};
+
+/* ---------- CART (DEMO + localStorage) ---------- */
+const Cart = {
+  items: [],
+  load() {
+    try {
+      this.items = JSON.parse(localStorage.getItem(CONFIG.CART_KEY)) || [];
+    } catch (e) {
+      this.items = [];
+    }
+    if (!Array.isArray(this.items)) this.items = [];
+  },
+  sanitize() {
+    this.items = this.items.filter(
+      (i) => Store.data && Store.prod(i.id) && i.qty > 0,
+    );
+  },
+  save() {
+    try {
+      localStorage.setItem(CONFIG.CART_KEY, JSON.stringify(this.items));
+    } catch (e) {}
+  },
+  count() {
+    return this.items.reduce((s, i) => s + i.qty, 0);
+  },
+  total() {
+    return this.items.reduce((s, i) => {
+      const p = Store.prod(i.id);
+      return s + (p ? p.price * i.qty : 0);
+    }, 0);
+  },
+  add(id, qty) {
+    qty = clamp(parseInt(qty, 10) || 1, 1, 99);
+    const it = this.items.find((i) => i.id === id);
+    if (it) it.qty = clamp(it.qty + qty, 1, 99);
+    else this.items.push({ id: id, qty: qty });
+    this.save();
+    this.badge(true);
+    this.render();
+  },
+  setQty(id, qty) {
+    const it = this.items.find((i) => i.id === id);
+    if (!it) return;
+    it.qty = clamp(qty, 1, 99);
+    this.save();
+    this.badge();
+    this.render();
+  },
+  remove(id) {
+    this.items = this.items.filter((i) => i.id !== id);
+    this.save();
+    this.badge();
+    this.render();
+  },
+  badge(pulse) {
+    const b = $("#cart-badge");
+    const n = this.count();
+    b.textContent = n > 99 ? "99+" : n;
+    b.hidden = n === 0;
+    if (pulse && hasAnime())
+      window.anime({
+        targets: "#cart-btn",
+        scale: [1.18, 1],
+        duration: 420,
+        easing: "easeOutBack",
+      });
+  },
+  render() {
+    const wrap = $("#cart-items");
+    if (!this.items.length) {
+      wrap.innerHTML =
+        '<div class="cart-empty"><i class="fa-solid fa-basket-shopping"></i><p>Giỏ hàng đang trống.<br>Ghé cửa hàng đặc sản nhé!</p></div>';
+    } else {
+      wrap.innerHTML = this.items
+        .map((i) => {
+          const p = Store.prod(i.id);
+          return (
+            '<div class="cart-item">' +
+            '<img src="' +
+            esc(p.image) +
+            '" alt="' +
+            esc(p.name) +
+            '" loading="lazy">' +
+            '<div><p class="ci-name">' +
+            esc(p.name) +
+            '</p><p class="ci-price">' +
+            money(p.price) +
+            "</p>" +
+            '<span class="ci-qty">' +
+            '<button type="button" data-action="cart-dec" data-id="' +
+            esc(p.id) +
+            '" aria-label="Giảm"><i class="fa-solid fa-minus"></i></button>' +
+            "<span>" +
+            i.qty +
+            "</span>" +
+            '<button type="button" data-action="cart-inc" data-id="' +
+            esc(p.id) +
+            '" aria-label="Tăng"><i class="fa-solid fa-plus"></i></button>' +
+            "</span></div>" +
+            '<button type="button" class="ci-remove" data-action="cart-remove" data-id="' +
+            esc(p.id) +
+            '" aria-label="Xóa"><i class="fa-regular fa-trash-can"></i></button>' +
+            "</div>"
+          );
+        })
+        .join("");
+    }
+    $("#cart-subtotal").textContent = money(this.total());
+  },
+  open() {
+    this.render();
+    $("#cart-drawer").classList.add("open");
+    $("#cart-backdrop").classList.add("open");
+    document.body.classList.add("cart-open");
+  },
+  close() {
+    $("#cart-drawer").classList.remove("open");
+    $("#cart-backdrop").classList.remove("open");
+    document.body.classList.remove("cart-open");
+  },
+};
+
+/* ---------- GTRANSLATE BRIDGE (dùng API chính thức của widget) ---------- */
+const Translator = {
+  _t: null,
+  _notified: false,
+  current() {
+    try {
+      const s = JSON.parse(
+        localStorage.getItem("__GT_TRANSLATE_LANGS") || "null",
+      );
+      if (s && typeof s.tgtLang === "string") return s.tgtLang;
+    } catch (e) {}
+    return "vi";
+  },
+  set(lang) {
+    const pair = "vi|" + lang;
+    let ok = false;
+    if (typeof window.doGTranslate === "function") {
+      window.doGTranslate(pair);
+      ok = true;
+    } else {
+      const sel = $(".gtranslate_wrapper select");
+      if (sel) {
+        sel.value = pair;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+        ok = true;
+      }
+    }
+    if (!ok) {
+      Toast.show(
+        "Không tải được tiện ích dịch GTranslate (cần Internet).",
+        "error",
+      );
+      return;
+    }
+    this.syncUI(lang);
+    if (lang === "en" && !this._notified) {
+      this._notified = true;
+      Toast.show(
+        "Đang dùng GTranslate miễn phí: bản dịch máy tự động, chất lượng có thể chưa hoàn hảo.",
+        "info",
+      );
+    }
+  },
+  syncUI(lang) {
+    $$('[data-action="lang"]').forEach((b) =>
+      b.classList.toggle("active", b.dataset.lang === lang),
+    );
+    document.documentElement.lang = lang;
+  },
+  /* Bản miễn phí không tự dịch nội dung render động → gọi lại hàm chính thức sau mỗi lần render SPA */
+  scheduleRefresh() {
+    clearTimeout(this._t);
+    this._t = setTimeout(() => {
+      const l = this.current();
+      this.syncUI(l);
+      if (l !== "vi" && typeof window.doGTranslate === "function")
+        window.doGTranslate("vi|" + l);
+    }, 450);
+  },
+  init() {
+    this.syncUI(this.current());
+  },
+};
+
+/* ---------- TEMPLATES ---------- */
+const Tpl = {
+  regionBadge(r) {
+    return (
+      '<span class="badge-region ' +
+      esc(r) +
+      '">' +
+      esc(Store.regionName(r)) +
+      "</span>"
+    );
+  },
+  verifyBadge(v) {
+    const map = {
+      verified: ["fa-circle-check", "Đã đối chiếu nguồn"],
+      partial: ["fa-circle-half-stroke", "Một phần chưa xác minh"],
+      unverified: ["fa-circle-question", "Chưa xác minh"],
+    };
+    const m = map[v.status] || map.unverified;
+    return (
+      '<span class="verify-badge v-' +
+      esc(v.status) +
+      '"><i class="fa-solid ' +
+      m[0] +
+      '"></i>' +
+      m[1] +
+      "</span>"
+    );
+  },
+  destCard(d) {
+    const cats = d.categories
+      .slice(0, 2)
+      .map((c) => Store.catName(c))
+      .join(" · ");
+    const tag = d.tags[0]
+      ? '<span class="dc-tag">#' + esc(d.tags[0]) + "</span>"
+      : "";
+    return (
+      '<article class="dest-card" data-reveal>' +
+      '<button type="button" class="dc-media" data-action="open-destination" data-id="' +
+      esc(d.id) +
+      '" aria-label="Xem ' +
+      esc(d.name) +
+      '">' +
+      '<img src="' +
+      esc(Store.img(d)) +
+      '" alt="' +
+      esc(d.images[0] ? d.images[0].alt : d.name) +
+      '" loading="lazy" decoding="async">' +
+      '<span class="dc-grad"></span>' +
+      this.regionBadge(d.region) +
+      '<span class="dc-zoom"><i class="fa-solid fa-arrow-right"></i></span></button>' +
+      '<div class="dc-body"><span class="dc-cats">' +
+      esc(cats) +
+      "</span>" +
+      '<h3 class="dc-name"><button type="button" data-action="open-destination" data-id="' +
+      esc(d.id) +
+      '">' +
+      esc(d.name) +
+      "</button></h3>" +
+      "<p>" +
+      esc(d.shortDescription) +
+      '</p><div class="dc-foot">' +
+      tag +
+      '<button type="button" class="btn-link" data-action="open-destination" data-id="' +
+      esc(d.id) +
+      '">Xem chi tiết <i class="fa-solid fa-arrow-right"></i></button></div>' +
+      "</div></article>"
+    );
+  },
+  prodCard(p) {
+    return (
+      '<article class="prod-card" data-reveal>' +
+      '<button type="button" class="pc-media" data-action="open-product" data-id="' +
+      esc(p.id) +
+      '" aria-label="Xem ' +
+      esc(p.name) +
+      '">' +
+      '<img src="' +
+      esc(p.image) +
+      '" alt="' +
+      esc(p.name) +
+      '" loading="lazy" decoding="async">' +
+      (p.badge ? '<span class="pc-badge">' + esc(p.badge) + "</span>" : "") +
+      "</button>" +
+      '<div class="pc-body"><span class="pc-origin">' +
+      esc(p.origin) +
+      "</span>" +
+      '<h3><button type="button" data-action="open-product" data-id="' +
+      esc(p.id) +
+      '">' +
+      esc(p.name) +
+      "</button></h3>" +
+      "<p>" +
+      esc(p.summary) +
+      "</p>" +
+      '<div class="pc-foot"><span class="pc-price">' +
+      money(p.price) +
+      "<small>/ " +
+      esc(p.unit) +
+      " · giá minh họa</small></span>" +
+      '<button type="button" class="pc-add" data-action="add-cart" data-id="' +
+      esc(p.id) +
+      '" aria-label="Thêm vào giỏ"><i class="fa-solid fa-plus"></i></button>' +
+      "</div></div></article>"
+    );
+  },
+  itinCard(it) {
+    const stops = Store.getDestinationsByItinerary(it.id).length;
+    const reg =
+      it.region === "both" ? "Đông + Tây" : Store.regionName(it.region);
+    return (
+      '<article class="itin-row" data-reveal>' +
+      '<div class="ir-media"><img src="' +
+      esc(it.coverImage) +
+      '" alt="' +
+      esc(it.title) +
+      '" loading="lazy" decoding="async">' +
+      '<span class="ic-duration">' +
+      it.duration.days +
+      " ngày" +
+      (it.duration.nights ? " " + it.duration.nights + " đêm" : "") +
+      "</span></div>" +
+      '<div class="ir-body"><span class="kicker">' +
+      esc(reg) +
+      "</span><h3>" +
+      esc(it.title) +
+      "</h3>" +
+      "<p>" +
+      esc(it.shortDescription) +
+      "</p>" +
+      '<div class="ir-foot"><span class="ic-meta"><span><i class="fa-solid fa-location-dot"></i>' +
+      stops +
+      " địa điểm</span>" +
+      '<span><i class="fa-regular fa-clock"></i>' +
+      it.duration.days +
+      "N" +
+      (it.duration.nights ? "·" + it.duration.nights + "đ" : "") +
+      "</span></span>" +
+      '<button type="button" class="btn btn-dark btn-sm" data-action="open-itinerary" data-id="' +
+      esc(it.id) +
+      '">Xem hành trình <i class="fa-solid fa-arrow-right"></i></button>' +
+      "</div></div></article>"
+    );
+  },
+  itinMini(it) {
+    const stops = Store.getDestinationsByItinerary(it.id).length;
+    return (
+      '<article class="itin-card" data-reveal>' +
+      '<div class="ic-media"><img src="' +
+      esc(it.coverImage) +
+      '" alt="' +
+      esc(it.title) +
+      '" loading="lazy" decoding="async">' +
+      '<span class="ic-duration">' +
+      it.duration.days +
+      " ngày" +
+      (it.duration.nights ? " " + it.duration.nights + " đêm" : "") +
+      "</span></div>" +
+      '<div class="ic-body"><h3>' +
+      esc(it.title) +
+      "</h3><p>" +
+      esc(it.shortDescription) +
+      "</p>" +
+      '<div class="ic-meta"><span><i class="fa-solid fa-location-dot"></i>' +
+      stops +
+      " địa điểm</span>" +
+      '<span><i class="fa-solid fa-compass"></i>' +
+      esc(it.region === "both" ? "Đông + Tây" : Store.regionName(it.region)) +
+      "</span></div>" +
+      '<button type="button" class="btn-link" data-action="open-itinerary" data-id="' +
+      esc(it.id) +
+      '">Xem hành trình <i class="fa-solid fa-arrow-right"></i></button>' +
+      "</div></article>"
+    );
+  },
+  pageHero(h) {
+    return (
+      '<div class="page-hero"><img src="' +
+      esc(h.image) +
+      '" alt="' +
+      esc(h.title) +
+      '" loading="lazy" decoding="async">' +
+      '<div class="container"><span class="kicker kicker--light">' +
+      esc(h.kicker) +
+      "</span>" +
+      "<h1>" +
+      esc(h.title) +
+      "</h1><p>" +
+      esc(h.subtitle) +
+      "</p></div></div>"
+    );
+  },
+  empty(msg, resetAction) {
+    return (
+      '<div class="empty-state"><i class="fa-regular fa-compass"></i><h3>Chưa tìm thấy kết quả</h3><p>' +
+      esc(msg) +
+      "</p>" +
+      (resetAction
+        ? '<button type="button" class="btn btn-line" data-action="' +
+          esc(resetAction) +
+          '"><i class="fa-solid fa-rotate-left"></i> Xóa bộ lọc</button>'
+        : "") +
+      "</div>"
+    );
+  },
+  notFound(kind) {
+    return (
+      '<div class="page-body"><div class="container"><div class="empty-state nf"><i class="fa-solid fa-map-location-dot"></i>' +
+      "<h3>Không tìm thấy " +
+      esc(kind) +
+      "</h3><p>Nội dung này không tồn tại hoặc đã được di chuyển.</p>" +
+      '<button type="button" class="btn btn-dark" data-action="goto" data-route="explore"><i class="fa-solid fa-arrow-left"></i> Quay lại Khám phá</button></div></div></div>'
+    );
+  },
+  monthsText(m) {
+    return m && m.length ? "Tháng " + m.join(", ") : "Quanh năm";
+  },
+  vehicleIcon(v) {
+    return (
+      {
+        car: "fa-car",
+        motorbike: "fa-motorcycle",
+        bicycle: "fa-bicycle",
+        walking: "fa-person-walking",
+        bus: "fa-bus",
+        boat: "fa-ship",
+      }[v] || "fa-route"
+    );
+  },
+  vehicleName(v) {
+    return (
+      {
+        car: "Ô tô",
+        motorbike: "Xe máy",
+        bicycle: "Xe đạp",
+        walking: "Đi bộ",
+        bus: "Xe buýt",
+        boat: "Tàu/thuyền",
+      }[v] || v
+    );
+  },
+};
+
+/* ---------- DETAIL MODALS ---------- */
+const Details = {
+  product(id) {
+    const p = Store.prod(id);
+    if (!p) return;
+    Modal.open(
+      '<div class="modal-product"><div class="mp-img"><img src="' +
+        esc(p.image) +
+        '" alt="' +
+        esc(p.name) +
+        '"></div>' +
+        '<div class="mp-info"><span class="tag">' +
+        esc(Store.prodCatLabel(p.category)) +
+        "</span><h2>" +
+        esc(p.name) +
+        "</h2>" +
+        '<p class="mp-origin"><i class="fa-solid fa-location-dot"></i>Nguồn gốc: ' +
+        esc(p.origin) +
+        "</p>" +
+        '<p class="mp-desc">' +
+        esc(p.description) +
+        "</p>" +
+        '<p class="mp-price">' +
+        money(p.price) +
+        "<small>/ " +
+        esc(p.unit) +
+        " - giá minh họa</small></p>" +
+        '<span class="status-chip"><i class="fa-solid fa-flask"></i> Sản phẩm demo - chưa thanh toán</span>' +
+        '<div class="qty-row"><span class="qty-stepper"><button type="button" data-action="qty-minus" aria-label="Giảm"><i class="fa-solid fa-minus"></i></button>' +
+        '<input id="modal-qty" type="number" value="1" min="1" max="99" inputmode="numeric" aria-label="Số lượng">' +
+        '<button type="button" data-action="qty-plus" aria-label="Tăng"><i class="fa-solid fa-plus"></i></button></span>' +
+        '<button type="button" class="btn btn-primary" data-action="add-cart" data-id="' +
+        esc(p.id) +
+        '"><i class="fa-solid fa-bag-shopping"></i> Thêm vào giỏ</button></div>' +
+        '<p class="mp-note"><i class="fa-solid fa-circle-info"></i>Giỏ hàng demo lưu trên trình duyệt (localStorage). Thanh toán & đơn hàng tích hợp ở Giai đoạn sau.</p></div></div>',
+    );
+  },
+  login() {
+    Modal.open(
+      '<div class="login-modal"><div class="lm-ico"><i class="fa-regular fa-user"></i></div><h2>Đăng nhập</h2>' +
+        "<p>Tính năng tài khoản (Supabase Auth / Google OAuth) sẽ tích hợp ở giai đoạn sau. Hiện bạn có thể trải nghiệm đầy đủ website mà không cần đăng nhập.</p>" +
+        '<button type="button" class="btn btn-dark" data-action="modal-close">Đã hiểu</button></div>',
+    );
+  },
+};
+
+/* ---------- PAGE: HOME ---------- */
+const HomePage = {
+  title: "Trang chủ",
+  build(el) {
+    const D = Store.data,
+      H = D.home;
+    const lines = H.hero.titleLines
+      .map(
+        (l, i) =>
+          '<span class="line"><span class="line-inner">' +
+          (i === H.hero.titleLines.length - 1
+            ? "<em>" + esc(l) + "</em>"
+            : esc(l)) +
+          "</span></span>",
+      )
+      .join("");
+    const marquee = H.marquee
+      .map((m) => "<span>" + esc(m) + "</span>")
+      .join("");
+    const feats = Store.featured()
+      .slice(0, H.featured.limit || 6)
+      .map((d) => Tpl.destCard(d))
+      .join("");
+    const itins = H.itinerariesSection.ids
+      .map((id) => Store.itin(id))
+      .filter(Boolean)
+      .map((i) => Tpl.itinMini(i))
+      .join("");
+    const prods = H.productsSection.ids
+      .map((id) => Store.prod(id))
+      .filter(Boolean)
+      .map((p) => Tpl.prodCard(p))
+      .join("");
+    const stats = H.intro.stats
+      .map(
+        (s) =>
+          '<div class="stat" data-reveal><strong>' +
+          esc(s.value) +
+          (s.unit ? "<i>" + esc(s.unit) + "</i>" : "") +
+          "</strong><span>" +
+          esc(s.label) +
+          "</span></div>",
+      )
+      .join("");
+    const regions = D.regions
+      .map((r) => {
+        const count = Store.countByRegion(r.id);
+        return (
+          '<div class="duo-panel"><img src="' +
+          esc(r.image) +
+          '" alt="' +
+          esc(r.name) +
+          '" loading="lazy" decoding="async">' +
+          '<span class="duo-tag">' +
+          esc(r.id === "east" ? "Phía Đông · Biển" : "Phía Tây · Rừng") +
+          "</span>" +
+          '<div class="duo-body"><h3><span>' +
+          esc(r.tag) +
+          " · " +
+          count +
+          " địa điểm</span>" +
+          esc(r.name) +
+          "</h3>" +
+          "<p>" +
+          esc(r.description) +
+          '</p><ul class="duo-highlights">' +
+          r.highlights.map((h) => "<li>" + esc(h) + "</li>").join("") +
+          "</ul>" +
+          '<button type="button" class="btn btn-ghost" data-action="goto" data-route="explore" data-region="' +
+          esc(r.id) +
+          '">Khám phá ' +
+          esc(r.name) +
+          ' <i class="fa-solid fa-arrow-right"></i></button></div></div>'
+        );
+      })
+      .join("");
+    el.innerHTML =
+      '<div class="hero"><div class="hero-media"><img src="' +
+      esc(H.hero.image) +
+      '" alt="Đảo Lý Sơn nhìn từ trên cao" fetchpriority="high" decoding="async"></div>' +
+      '<div class="hero-overlay"></div><span class="hero-side notranslate">Quảng Ngãi · Việt Nam</span>' +
+      '<div class="hero-content"><span class="kicker kicker--light hero-kicker hero-fade">' +
+      esc(H.hero.kicker) +
+      "</span>" +
+      '<h1 class="hero-title notranslate">' +
+      lines +
+      '</h1><p class="hero-sub hero-fade">' +
+      esc(H.hero.subtitle) +
+      "</p>" +
+      '<div class="hero-ctas hero-fade"><button type="button" class="btn btn-primary" data-action="goto" data-route="explore">Khám phá ngay <i class="fa-solid fa-arrow-right"></i></button>' +
+      '<button type="button" class="btn btn-ghost" data-action="goto" data-route="map"><i class="fa-solid fa-map-location-dot"></i> Khám phá bản đồ</button></div></div>' +
+      '<svg class="hero-wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0,58 C240,88 480,18 720,44 C960,70 1200,28 1440,54 L1440,90 L0,90 Z" fill="currentColor"></path></svg>' +
+      '<div class="hero-meta"><div class="hero-meta-inner"><button type="button" class="scroll-cue" data-action="scroll-down"><span class="cue-track"></span>Cuộn để khám phá</button>' +
+      '<span class="hero-coords">' +
+      esc(H.hero.coords) +
+      '</span><div class="hero-regions"><span><i class="fa-solid fa-water"></i> Đông · Biển đảo</span><span><i class="fa-solid fa-mountain-sun"></i> Tây · Đại ngàn</span></div></div></div></div>' +
+      '<div class="marquee" aria-hidden="true"><div class="marquee-track">' +
+      marquee +
+      marquee +
+      "</div></div>" +
+      '<section class="section" id="home-intro"><div class="container"><div class="intro-grid">' +
+      '<div class="intro-copy" data-reveal><span class="kicker">' +
+      esc(H.intro.kicker) +
+      '</span><h2 class="sec-title">' +
+      H.intro.title +
+      "</h2>" +
+      '<p class="intro-lead">' +
+      esc(H.intro.lead) +
+      "</p>" +
+      H.intro.paragraphs.map((p) => "<p>" + esc(p) + "</p>").join("") +
+      "</div>" +
+      '<div class="intro-media"><figure class="im-a" data-reveal><img src="' +
+      esc(H.intro.images[0].src) +
+      '" alt="' +
+      esc(H.intro.images[0].alt) +
+      '" loading="lazy"><figcaption>' +
+      esc(H.intro.images[0].caption) +
+      "</figcaption></figure>" +
+      '<figure class="im-b" data-reveal><img src="' +
+      esc(H.intro.images[1].src) +
+      '" alt="' +
+      esc(H.intro.images[1].alt) +
+      '" loading="lazy"><figcaption>' +
+      esc(H.intro.images[1].caption) +
+      "</figcaption></figure></div>" +
+      '<div class="stats-row" data-reveal-grid>' +
+      stats +
+      '</div><div class="pull-quote" data-reveal><p>' +
+      esc(H.intro.quote) +
+      "</p></div></div></div></section>" +
+      '<section class="section"><div class="container"><div class="section-head"><div><span class="kicker">' +
+      esc(H.featured.kicker) +
+      '</span><h2 class="sec-title">' +
+      H.featured.title +
+      "</h2></div>" +
+      '<button type="button" class="btn btn-line" data-action="goto" data-route="explore">Xem tất cả địa điểm <i class="fa-solid fa-arrow-right"></i></button></div>' +
+      '<div class="feat-grid" data-reveal-grid>' +
+      feats +
+      "</div></div></section>" +
+      '<section class="duo-section"><div class="container"><div class="section-head"><div><span class="kicker kicker--light">' +
+      esc(H.regionsSection.kicker) +
+      '</span><h2 class="sec-title">' +
+      esc(H.regionsSection.title) +
+      "</h2>" +
+      '<p class="sec-sub">Số địa điểm cập nhật theo dữ liệu thực tế. Rê chuột hoặc chạm vào từng miền để cảm nhận.</p></div></div><div class="duo" data-reveal>' +
+      regions +
+      "</div></div></section>" +
+      '<section class="section"><div class="container"><div class="section-head"><div><span class="kicker">' +
+      esc(H.itinerariesSection.kicker) +
+      '</span><h2 class="sec-title">' +
+      H.itinerariesSection.title +
+      "</h2></div>" +
+      '<button type="button" class="btn btn-line" data-action="goto" data-route="itineraries">Tất cả lịch trình <i class="fa-solid fa-arrow-right"></i></button></div>' +
+      '<div class="itin-mini-grid" data-reveal-grid>' +
+      itins +
+      "</div></div></section>" +
+      '<section class="section"><div class="container"><div class="section-head"><div><span class="kicker">' +
+      esc(H.productsSection.kicker) +
+      '</span><h2 class="sec-title">' +
+      H.productsSection.title +
+      "</h2>" +
+      '<p class="sec-sub">Giá hiển thị là giá minh họa - chưa thanh toán trực tuyến.</p></div>' +
+      '<button type="button" class="btn btn-line" data-action="goto" data-route="shop">Ghé cửa hàng <i class="fa-solid fa-arrow-right"></i></button></div>' +
+      '<div class="prod-grid" data-reveal-grid>' +
+      prods +
+      "</div></div></section>" +
+      '<section class="cta-band"><div class="container cta-inner"><div data-reveal><h2>' +
+      H.cta.title +
+      "</h2><p>" +
+      esc(H.cta.text) +
+      "</p></div>" +
+      '<div class="cta-actions" data-reveal><button type="button" class="btn btn-sand" data-action="goto" data-route="explore">Bắt đầu khám phá <i class="fa-solid fa-arrow-right"></i></button>' +
+      '<button type="button" class="btn btn-ghost" data-action="goto" data-route="itineraries">Xem lịch trình</button></div></div></section>';
+  },
+  onShow() {},
+};
+
+/* ---------- PAGE: EXPLORE ---------- */
+const ExplorePage = {
+  title: "Khám phá",
+  state: {
+    query: "",
+    region: "all",
+    categories: [],
+    season: "all",
+    suitable: [],
+    sort: "featured",
+    view: "grid",
+    shown: 9,
+  },
+  build(el) {
+    const D = Store.data;
+    this.state.shown = D.explore.pageSize;
+    const regionCards = D.regions
+      .map(
+        (r) =>
+          '<button type="button" class="region-card rc-' +
+          esc(r.id) +
+          '" data-action="explore-region" data-region="' +
+          esc(r.id) +
+          '">' +
+          '<img src="' +
+          esc(r.image) +
+          '" alt="' +
+          esc(r.name) +
+          '" loading="lazy"><span class="rc-grad"></span>' +
+          '<span class="rc-body"><strong>' +
+          esc(r.name) +
+          "</strong><em>" +
+          esc(r.tag) +
+          '</em><span class="rc-count" data-count-region="' +
+          esc(r.id) +
+          '"></span></span>' +
+          '<span class="rc-check"><i class="fa-solid fa-check"></i></span></button>',
+      )
+      .join("");
+    const catChips = D.categories
+      .map(
+        (c) =>
+          '<button type="button" class="chip" data-action="explore-cat" data-cat="' +
+          esc(c.id) +
+          '"><i class="' +
+          esc(c.icon) +
+          '"></i>' +
+          esc(c.name) +
+          "</button>",
+      )
+      .join("");
+    const seasonChips = D.seasons
+      .map(
+        (s) =>
+          '<button type="button" class="chip" data-action="explore-season" data-season="' +
+          esc(s.id) +
+          '">' +
+          esc(s.name) +
+          "</button>",
+      )
+      .join("");
+    const suitChips = D.suitability
+      .map(
+        (s) =>
+          '<button type="button" class="chip" data-action="explore-suit" data-suit="' +
+          esc(s.id) +
+          '"><i class="' +
+          esc(s.icon) +
+          '"></i>' +
+          esc(s.name) +
+          "</button>",
+      )
+      .join("");
+    el.innerHTML =
+      Tpl.pageHero(D.explore.hero) +
+      '<div class="container explore-regions" data-reveal-grid>' +
+      regionCards +
+      '<button type="button" class="region-all" data-action="explore-region" data-region="all"><i class="fa-solid fa-border-all"></i> Tất cả khu vực</button></div>' +
+      '<div class="toolbar"><div class="container toolbar-inner">' +
+      '<div class="toolbar-row"><div class="search-box"><i class="fa-solid fa-magnifying-glass"></i>' +
+      '<input type="search" data-input="explore-search" placeholder="Tìm địa điểm… (ly son, mang den, dong muoi)" aria-label="Tìm địa điểm">' +
+      '<button type="button" class="search-clear" data-action="explore-clear" aria-label="Xóa từ khóa" hidden><i class="fa-solid fa-xmark"></i></button></div>' +
+      '<div class="select-wrap"><select data-change="explore-sort" aria-label="Sắp xếp">' +
+      '<option value="featured">Nổi bật trước</option><option value="name-asc">Tên A → Z</option><option value="name-desc">Tên Z → A</option>' +
+      '<option value="east">Khu vực Đông</option><option value="west">Khu vực Tây</option></select></div>' +
+      '<div class="view-toggle" role="group" aria-label="Kiểu hiển thị"><button type="button" data-action="explore-view" data-view="grid" class="active" aria-label="Lưới"><i class="fa-solid fa-table-cells"></i></button>' +
+      '<button type="button" data-action="explore-view" data-view="list" aria-label="Danh sách"><i class="fa-solid fa-list"></i></button></div>' +
+      '<button type="button" class="btn btn-line btn-sm filter-toggle" data-action="explore-filters-toggle"><i class="fa-solid fa-sliders"></i> Bộ lọc</button></div>' +
+      '<div class="explore-filters" id="explore-filters">' +
+      '<div class="filter-group"><span class="filter-label">Danh mục</span><div class="chips-row" id="explore-cats">' +
+      catChips +
+      "</div></div>" +
+      '<div class="filter-group"><span class="filter-label">Thời điểm</span><div class="chips-row" id="explore-seasons"><button type="button" class="chip active" data-action="explore-season" data-season="all">Quanh năm</button>' +
+      seasonChips +
+      "</div></div>" +
+      '<div class="filter-group"><span class="filter-label">Phù hợp</span><div class="chips-row" id="explore-suit">' +
+      suitChips +
+      "</div></div>" +
+      "</div></div></div>" +
+      '<div class="page-body"><div class="container">' +
+      '<p class="count-note" id="explore-count"></p><div id="explore-grid" class="grid-dest" data-reveal-grid></div>' +
+      '<div class="load-more-wrap" id="explore-more-wrap"><button type="button" class="btn btn-dark" data-action="explore-more" id="explore-more">Tải thêm <i class="fa-solid fa-angles-down"></i></button></div>' +
+      "</div></div>";
+  },
+  syncControls() {
+    const s = this.state;
+    const inp = $('[data-input="explore-search"]');
+    if (inp && inp.value !== s.query) inp.value = s.query;
+    const clr = $(".search-clear");
+    if (clr) clr.hidden = !s.query;
+    $$(".region-card").forEach((c) =>
+      c.classList.toggle("active", c.dataset.region === s.region),
+    );
+    $(".region-all").classList.toggle("active", s.region === "all");
+    $$("#explore-cats .chip").forEach((c) =>
+      c.classList.toggle("active", s.categories.indexOf(c.dataset.cat) >= 0),
+    );
+    $$("#explore-seasons .chip").forEach((c) =>
+      c.classList.toggle("active", c.dataset.season === s.season),
+    );
+    $$("#explore-suit .chip").forEach((c) =>
+      c.classList.toggle("active", s.suitable.indexOf(c.dataset.suit) >= 0),
+    );
+    const sel = $('[data-change="explore-sort"]');
+    if (sel) sel.value = s.sort;
+    $$(".view-toggle button").forEach((b) =>
+      b.classList.toggle("active", b.dataset.view === s.view),
+    );
+    $$("[data-count-region]").forEach((el) => {
+      el.textContent =
+        Store.countByRegion(el.dataset.countRegion) + " địa điểm";
+    });
+  },
+  update() {
+    const s = this.state;
+    const list = Store.sortDestinations(Store.filterDestinations(s), s.sort);
+    const slice = list.slice(0, s.shown);
+    const grid = $("#explore-grid");
+    grid.className = s.view === "list" ? "dest-list" : "grid-dest";
+    grid.innerHTML = slice.length
+      ? slice.map((d) => Tpl.destCard(d)).join("")
+      : Tpl.empty("Thử từ khóa khác hoặc bỏ bớt bộ lọc.", "explore-reset");
+    $("#explore-count").innerHTML =
+      "Hiển thị <strong>" +
+      slice.length +
+      "</strong> / " +
+      list.length +
+      " địa điểm" +
+      (s.region !== "all" ? " · " + esc(Store.regionName(s.region)) : "");
+    const rest = list.length - slice.length;
+    $("#explore-more-wrap").hidden = rest <= 0;
+    if (rest > 0)
+      $("#explore-more").innerHTML =
+        "Tải thêm " +
+        Math.min(rest, Store.data.explore.pageSize) +
+        ' địa điểm <i class="fa-solid fa-angles-down"></i>';
+    Reveal.bind(grid);
+    Translator.scheduleRefresh();
+  },
+  onShow() {
+    this.syncControls();
+    this.update();
+  },
+};
+
+/* ---------- MAP: STYLE GUARD (chuẩn hoá expression, chặn lỗi null) ---------- */
+const StyleGuard = {
+  OPS: new Set([
+    "let",
+    "var",
+    "literal",
+    "array",
+    "boolean",
+    "collator",
+    "format",
+    "image",
+    "number",
+    "number-format",
+    "object",
+    "string",
+    "to-boolean",
+    "to-color",
+    "to-number",
+    "to-string",
+    "typeof",
+    "case",
+    "coalesce",
+    "match",
+    "interpolate",
+    "interpolate-hcl",
+    "interpolate-lab",
+    "step",
+    "at",
+    "get",
+    "has",
+    "in",
+    "index-of",
+    "length",
+    "slice",
+    "!",
+    "!=",
+    "<",
+    "<=",
+    "==",
+    ">",
+    ">=",
+    "all",
+    "any",
+    "within",
+    "intersects",
+    "^",
+    "%",
+    "*",
+    "+",
+    "-",
+    "/",
+    "abs",
+    "acos",
+    "asin",
+    "atan",
+    "ceil",
+    "cos",
+    "distance",
+    "e",
+    "floor",
+    "ln",
+    "ln2",
+    "log10",
+    "log2",
+    "max",
+    "min",
+    "pi",
+    "round",
+    "sin",
+    "sqrt",
+    "tan",
+    "accumulated",
+    "geometry-type",
+    "id",
+    "line-progress",
+    "properties",
+    "zoom",
+    "heatmap-density",
+    "concat",
+    "downcase",
+    "is-supported-script",
+    "resolved-locale",
+    "upcase",
+    "rgb",
+    "rgba",
+    "config",
+  ]),
+
+  // Toán tử ép mọi đối số về number
+  NUM_OPS: new Set([
+    "+",
+    "-",
+    "*",
+    "/",
+    "%",
+    "^",
+    "abs",
+    "acos",
+    "asin",
+    "atan",
+    "ceil",
+    "cos",
+    "floor",
+    "ln",
+    "log10",
+    "log2",
+    "max",
+    "min",
+    "round",
+    "sin",
+    "sqrt",
+    "tan",
+    "rgb",
+    "rgba",
+    "number-format",
+  ]),
+
+  // Thuộc tính layout/paint có kiểu number
+  NUM_PROPS: new Set([
+    "fill-sort-key",
+    "circle-sort-key",
+    "line-sort-key",
+    "symbol-sort-key",
+    "icon-size",
+    "icon-rotate",
+    "icon-padding",
+    "text-size",
+    "text-max-width",
+    "text-line-height",
+    "text-letter-spacing",
+    "text-max-angle",
+    "text-rotate",
+    "text-padding",
+    "symbol-spacing",
+    "symbol-z-offset",
+    "line-width",
+    "line-gap-width",
+    "line-offset",
+    "line-blur",
+    "circle-radius",
+    "circle-blur",
+    "circle-stroke-width",
+    "fill-extrusion-height",
+    "fill-extrusion-base",
+    "fill-extrusion-edge-radius",
+    "heatmap-radius",
+    "heatmap-weight",
+    "heatmap-intensity",
+    "raster-brightness-min",
+    "raster-brightness-max",
+    "raster-saturation",
+    "raster-contrast",
+    "raster-hue-rotate",
+    "hillshade-illumination-direction",
+    "hillshade-exaggeration",
+    "background-opacity",
+    "fill-opacity",
+    "line-opacity",
+    "circle-opacity",
+    "circle-stroke-opacity",
+    "icon-opacity",
+    "text-opacity",
+    "icon-halo-width",
+    "icon-halo-blur",
+    "text-halo-width",
+    "text-halo-blur",
+    "fill-extrusion-opacity",
+    "heatmap-opacity",
+    "raster-opacity",
+  ]),
+
+  patched: 0,
+  _cache: null,
+
+  _expr(v) {
+    return Array.isArray(v) && typeof v[0] === "string" && this.OPS.has(v[0]);
+  },
+
+  _rebuild(op, args, src) {
+    const out = [op].concat(args);
+    if (out.length === src.length && out.every((v, i) => v === src[i]))
+      return src;
+    return out;
+  },
+
+  /* num = true nghĩa là ngữ cảnh đang bắt buộc kiểu number */
+  guard(expr, num) {
+    if (!this._expr(expr)) return expr;
+    const op = expr[0];
+
+    if (op === "literal") return expr;
+
+    if (op === "get" || op === "var") return num ? ["coalesce", expr, 0] : expr;
+
+    if (op === "number" || op === "to-number") {
+      const args = expr.slice(1).map((a) => this.guard(a, false));
+      if (typeof args[args.length - 1] !== "number") args.push(0);
+      return this._rebuild(op, args, expr);
+    }
+
+    if (op === "coalesce") {
+      const args = expr.slice(1).map((a) => this.guard(a, false));
+      if (num && typeof args[args.length - 1] !== "number") args.push(0);
+      return this._rebuild(op, args, expr);
+    }
+
+    if (op === "step") {
+      const args = [this.guard(expr[1], true)];
+      for (let i = 2; i < expr.length; i++)
+        args.push(i % 2 === 0 ? this.guard(expr[i], num) : expr[i]);
+      return this._rebuild(op, args, expr);
+    }
+
+    if (
+      op === "interpolate" ||
+      op === "interpolate-hcl" ||
+      op === "interpolate-lab"
+    ) {
+      const args = [expr[1], this.guard(expr[2], true)];
+      for (let i = 3; i < expr.length; i++)
+        args.push(i % 2 === 1 ? expr[i] : this.guard(expr[i], num));
+      return this._rebuild(op, args, expr);
+    }
+
+    if (op === "match") {
+      let numeric = false;
+      for (let i = 2; i < expr.length - 1; i += 2) {
+        const l = expr[i];
+        if (
+          typeof l === "number" ||
+          (Array.isArray(l) && l.some((x) => typeof x === "number"))
+        )
+          numeric = true;
+      }
+      const args = [this.guard(expr[1], numeric)];
+      for (let i = 2; i < expr.length; i++) {
+        const isLabel = i % 2 === 0 && i < expr.length - 1;
+        args.push(isLabel ? expr[i] : this.guard(expr[i], num));
+      }
+      return this._rebuild(op, args, expr);
+    }
+
+    if (op === "case") {
+      const args = [];
+      for (let i = 1; i < expr.length; i++)
+        args.push(this.guard(expr[i], i === expr.length - 1 ? num : false));
+      return this._rebuild(op, args, expr);
+    }
+
+    if (op === "let") {
+      const args = [];
+      for (let i = 1; i < expr.length - 1; i += 2)
+        args.push(expr[i], expr[i + 1]);
+      args.push(this.guard(expr[expr.length - 1], num));
+      return this._rebuild(op, args, expr);
+    }
+
+    if (op === "at")
+      return this._rebuild(op, [this.guard(expr[1], true), expr[2]], expr);
+
+    if (op === "<" || op === "<=" || op === ">" || op === ">=")
+      return this._rebuild(
+        op,
+        [
+          this.guard(expr[1], typeof expr[2] === "number"),
+          this.guard(expr[2], typeof expr[1] === "number"),
+        ],
+        expr,
+      );
+
+    if (this.NUM_OPS.has(op))
+      return this._rebuild(
+        op,
+        expr.slice(1).map((a) => this.guard(a, true)),
+        expr,
+      );
+
+    return this._rebuild(
+      op,
+      expr.slice(1).map((a) => this.guard(a, false)),
+      expr,
+    );
+  },
+
+  sanitize(style) {
+    if (!style || !Array.isArray(style.layers)) return style;
+    let n = 0;
+    style.layers.forEach((layer) => {
+      ["layout", "paint"].forEach((bucket) => {
+        const props = layer[bucket];
+        if (!props) return;
+        Object.keys(props).forEach((key) => {
+          const val = props[key];
+          if (!Array.isArray(val)) return;
+          const next = this.guard(val, this.NUM_PROPS.has(key));
+          if (next !== val) {
+            props[key] = next;
+            n++;
+          }
+        });
+      });
+      if (Array.isArray(layer.filter)) {
+        const f = this.guard(layer.filter, false);
+        if (f !== layer.filter) {
+          layer.filter = f;
+          n++;
+        }
+      }
+    });
+    this.patched = n;
+    return style;
+  },
+
+  /* Đưa sprite/glyphs/tiles về URL tuyệt đối vì style được nạp dạng object */
+  absolutize(style, base) {
+    const abs = (u) => {
+      if (typeof u !== "string" || /^[a-z][a-z0-9+.-]*:/i.test(u)) return u;
+      try {
+        return new URL(u, base).href;
+      } catch (e) {
+        return u;
+      }
+    };
+    if (typeof style.glyphs === "string") style.glyphs = abs(style.glyphs);
+    if (typeof style.sprite === "string") style.sprite = abs(style.sprite);
+    else if (Array.isArray(style.sprite))
+      style.sprite = style.sprite.map((s) =>
+        typeof s === "string"
+          ? abs(s)
+          : Object.assign({}, s, { url: abs(s.url) }),
+      );
+    Object.keys(style.sources || {}).forEach((k) => {
+      const s = style.sources[k];
+      if (!s) return;
+      if (typeof s.url === "string") s.url = abs(s.url);
+      if (Array.isArray(s.tiles)) s.tiles = s.tiles.map(abs);
+    });
+    return style;
+  },
+
+  async load(url) {
+    if (this._cache && this._cache.url === url)
+      return JSON.parse(this._cache.json);
+    try {
+      const res = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const style = this.sanitize(this.absolutize(await res.json(), url));
+      this._cache = { url: url, json: JSON.stringify(style) };
+      return JSON.parse(this._cache.json);
+    } catch (err) {
+      // Không tiền xử lý được thì vẫn chạy bản đồ với URL gốc
+      console.warn("[map] Không tiền xử lý được style nền, dùng URL gốc:", err);
+      return url;
+    }
+  },
+
+  isExpressionError(err) {
+    const m = String((err && err.message) || err || "");
+    return /to be of type|Cannot compare|Could not parse|Expected arguments/i.test(
+      m,
+    );
+  },
+};
+
+/* ---------- MAP: MARKERS / CLUSTER / POPUP ---------- */
+const MapMarkers = {
+  SRC: "qn-points",
+  ready: false,
+  popup: null,
+  hoverId: null,
+  // Font Awesome 6 Free Solid (codepoint) - vẽ pin bằng canvas, không thêm thư viện
+  CAT_ICON: {
+    island: "\uf773",
+    beach: "\uf5ca",
+    mountain: "\uf6fc",
+    waterfall: "\uf773",
+    lake: "\uf043",
+    historical: "\uf66f",
+    cultural: "\uf630",
+    spiritual: "\uf67f",
+    ecotourism: "\uf06c",
+    village: "\uf015",
+    food: "\uf2e7",
+  },
+  valid(d) {
+    const c = d.coordinates;
+    return !!(
+      d.id &&
+      c &&
+      typeof c.lat === "number" &&
+      typeof c.lng === "number" &&
+      isFinite(c.lat) &&
+      isFinite(c.lng) &&
+      (d.region === "east" || d.region === "west") &&
+      MapPage.inBounds(c.lng, c.lat)
+    );
+  },
+  all() {
+    return Store.data.destinations.filter((d) => this.valid(d));
+  },
+  geojson(list) {
+    return {
+      type: "FeatureCollection",
+      features: list.map((d) => ({
+        type: "Feature",
+        properties: {
+          id: d.id,
+          name: d.name,
+          region: d.region,
+          cat: this.CAT_ICON[d.category]
+            ? d.category
+            : d.categories.find((c) => this.CAT_ICON[c]) || "ecotourism",
+        },
+        geometry: {
+          type: "Point",
+          coordinates: [d.coordinates.lng, d.coordinates.lat],
+        },
+      })),
+    };
+  },
+  async addIcons(map) {
+    if (!document.fonts || !document.fonts.load) return false;
+    try {
+      await document.fonts.load('900 24px "Font Awesome 6 Free"');
+    } catch (e) {
+      return false;
+    }
+    if (!document.fonts.check('900 15px "Font Awesome 6 Free"')) return false;
+    const colors = { east: "#438d83", west: "#bd7954" };
+    let ok = true;
+    Object.keys(this.CAT_ICON).forEach((cat) => {
+      ["east", "west"].forEach((region) => {
+        const id = "qn-pin-" + region + "-" + cat;
+        if (map.hasImage(id)) return;
+        const cv = document.createElement("canvas");
+        cv.width = 84;
+        cv.height = 100;
+        const g = cv.getContext("2d");
+        g.scale(2, 2);
+        g.beginPath();
+        g.moveTo(21, 48);
+        g.quadraticCurveTo(5, 32, 4, 20);
+        g.arc(21, 19, 17, Math.PI, 0, false);
+        g.quadraticCurveTo(37, 32, 21, 48);
+        g.closePath();
+        g.fillStyle = colors[region];
+        g.fill();
+        g.lineWidth = 2.5;
+        g.strokeStyle = "#fff";
+        g.stroke();
+        g.fillStyle = "#fff";
+        g.font = '900 15px "Font Awesome 6 Free"';
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText(this.CAT_ICON[cat], 21, 19);
+        try {
+          map.addImage(id, g.getImageData(0, 0, 84, 100), { pixelRatio: 2 });
+        } catch (e) {
+          ok = false;
+        }
+      });
+    });
+    return ok;
+  },
+  styleFont(map) {
+    const layers = (map.getStyle() || {}).layers || [];
+    for (let i = 0; i < layers.length; i++) {
+      const f = layers[i].layout && layers[i].layout["text-font"];
+      if (Array.isArray(f) && f.length && typeof f[0] === "string") return f;
+    }
+    return ["Noto Sans Regular"];
+  },
+  async setup(map) {
+    this.popup = null;
+    this.hoverId = null;
+
+    const iconsOk = await this.addIcons(map);
+    const NONE = "__none__";
+    this.NONE = NONE;
+
+    const regionColor = [
+      "match",
+      ["coalesce", ["get", "region"], ""],
+      "east",
+      "#438d83",
+      "west",
+      "#bd7954",
+      "#5c6f69",
+    ];
+    // Assertion có fallback → không bao giờ ném lỗi khi thiếu point_count
+    const count = ["number", ["get", "point_count"], 0];
+
+    map.addSource(this.SRC, {
+      type: "geojson",
+      data: this.geojson([]),
+      cluster: true,
+      clusterRadius: 46,
+      clusterMaxZoom: 13,
+    });
+
+    map.addLayer({
+      id: "qn-hover",
+      type: "circle",
+      source: this.SRC,
+      filter: ["==", ["get", "id"], NONE],
+      paint: {
+        "circle-radius": 15,
+        "circle-color": regionColor,
+        "circle-opacity": 0.22,
+      },
+    });
+
+    map.addLayer({
+      id: "qn-halo",
+      type: "circle",
+      source: this.SRC,
+      filter: ["==", ["get", "id"], NONE],
+      paint: {
+        "circle-radius": 19,
+        "circle-color": regionColor,
+        "circle-opacity": 0.3,
+      },
+    });
+
+    map.addLayer({
+      id: "qn-dot",
+      type: "circle",
+      source: this.SRC,
+      filter: ["!", ["has", "point_count"]],
+      layout: { visibility: iconsOk ? "none" : "visible" },
+      paint: {
+        "circle-radius": 8,
+        "circle-color": regionColor,
+        "circle-stroke-width": 2.5,
+        "circle-stroke-color": "#fff",
+      },
+    });
+
+    map.addLayer({
+      id: "qn-clusters",
+      type: "circle",
+      source: this.SRC,
+      filter: ["has", "point_count"],
+      paint: {
+        "circle-color": ["step", count, "#438d83", 5, "#2f6d64", 10, "#173f37"],
+        "circle-radius": ["step", count, 16, 5, 20, 10, 24],
+        "circle-stroke-width": 2,
+        "circle-stroke-color": "#fff",
+      },
+    });
+
+    map.addLayer({
+      id: "qn-count",
+      type: "symbol",
+      source: this.SRC,
+      filter: ["has", "point_count"],
+      layout: {
+        "text-field": ["coalesce", ["get", "point_count_abbreviated"], ""],
+        "text-font": this.styleFont(map),
+        "text-size": 12,
+        "text-allow-overlap": true,
+        "text-ignore-placement": true,
+      },
+      paint: { "text-color": "#fff" },
+    });
+
+    if (iconsOk) {
+      map.addLayer({
+        id: "qn-pins",
+        type: "symbol",
+        source: this.SRC,
+        filter: ["!", ["has", "point_count"]],
+        layout: {
+          "icon-image": [
+            "concat",
+            "qn-pin-",
+            ["coalesce", ["get", "region"], "east"],
+            "-",
+            ["coalesce", ["get", "cat"], "ecotourism"],
+          ],
+          "icon-size": 0.78,
+          "icon-anchor": "bottom",
+          "icon-allow-overlap": true,
+          "icon-ignore-placement": true,
+        },
+      });
+    }
+
+    this.bind(map);
+    this.ready = true;
+  },
+  bind(map) {
+    const NONE = this.NONE || "__none__";
+    const pointLayers = ["qn-pins", "qn-dot"];
+    map.on("click", "qn-clusters", (e) => {
+      const f = map.queryRenderedFeatures(e.point, {
+        layers: ["qn-clusters"],
+      })[0];
+      if (!f) return;
+      map
+        .getSource(this.SRC)
+        .getClusterExpansionZoom(f.properties.cluster_id, (err, z) => {
+          if (!err)
+            map.easeTo({
+              center: f.geometry.coordinates,
+              zoom: z,
+              duration: REDUCED ? 0 : 600,
+            });
+        });
+    });
+    pointLayers.forEach((layer) => {
+      map.on("click", layer, (e) => {
+        const f = e.features && e.features[0];
+        if (f) MapPage.focus(f.properties.id, true);
+      });
+      map.on("mouseenter", layer, () => {
+        map.getCanvas().style.cursor = "pointer";
+      });
+      map.on("mousemove", layer, (e) => {
+        const id = e.features && e.features[0] && e.features[0].properties.id;
+        if (id && id !== this.hoverId) {
+          this.hoverId = id;
+          map.setFilter("qn-hover", ["==", ["get", "id"], id]);
+        }
+      });
+      map.on("mouseleave", layer, () => {
+        map.getCanvas().style.cursor = "";
+        this.hoverId = null;
+        map.setFilter("qn-hover", ["==", ["get", "id"], NONE]);
+      });
+    });
+    map.on("mouseenter", "qn-clusters", () => {
+      map.getCanvas().style.cursor = "pointer";
+    });
+    map.on("mouseleave", "qn-clusters", () => {
+      map.getCanvas().style.cursor = "";
+    });
+  },
+  update(map, list) {
+    if (!this.ready) return;
+    const NONE = this.NONE || "__none__";
+    map.getSource(this.SRC).setData(this.geojson(list));
+    map.setFilter("qn-hover", ["==", ["get", "id"], NONE]);
+    if (
+      MapPage.state.selectedId &&
+      !list.some((d) => d.id === MapPage.state.selectedId)
+    )
+      MapPage.clearSelection();
+  },
+  deselect() {
+    const map = MapPage.map;
+    if (!map || !this.ready) return;
+    map.setFilter("qn-halo", ["==", ["get", "id"], this.NONE || "__none__"]);
+    if (map.getLayer("qn-pins"))
+      map.setLayoutProperty("qn-pins", "icon-size", 0.78);
+    this.closePopup();
+  },
+  select(id) {
+    const map = MapPage.map,
+      d = Store.dest(id);
+    if (!map || !this.ready || !d) return;
+    map.setFilter("qn-halo", ["==", ["get", "id"], id]);
+    if (map.getLayer("qn-pins"))
+      map.setLayoutProperty("qn-pins", "icon-size", [
+        "case",
+        ["==", ["get", "id"], id],
+        0.95,
+        0.78,
+      ]);
+    this.showPopup(d);
+  },
+  showPopup(d) {
+    this.closePopup();
+    const cats = (d.categories || [])
+      .slice(0, 2)
+      .map((c) => Store.catName(c))
+      .join(" · ");
+    this.popup = new maplibregl.Popup({ maxWidth: "300px", offset: 42 })
+      .setLngLat([d.coordinates.lng, d.coordinates.lat])
+      .setHTML(
+        '<div class="map-pop"><img src="' +
+          esc(Store.img(d)) +
+          '" alt="' +
+          esc(d.name) +
+          '" loading="lazy">' +
+          '<div class="map-pop-body"><span class="map-pop-cat">' +
+          esc(cats) +
+          "</span>" +
+          "<h3>" +
+          esc(d.name) +
+          "</h3><p>" +
+          esc(d.shortDescription) +
+          "</p>" +
+          '<div class="map-pop-actions">' +
+          '<button type="button" class="btn btn-dark btn-sm" data-action="open-destination" data-id="' +
+          esc(d.id) +
+          '">Chi tiết</button>' +
+          '<button type="button" class="btn btn-line btn-sm" data-action="map-directions" data-id="' +
+          esc(d.id) +
+          '"><i class="fa-solid fa-diamond-turn-right"></i> Chỉ đường</button>' +
+          "</div></div></div>",
+      )
+      .addTo(MapPage.map);
+    this.popup.on("close", () => {
+      if (MapPage.state.selectedId === d.id) MapPage.clearSelection();
+    });
+  },
+  closePopup() {
+    const p = this.popup;
+    this.popup = null;
+    if (p) p.remove();
+  },
+};
+
+/* ---------- MAP: GEOLOCATION (chỉ xin quyền khi bấm nút) ---------- */
+const MapLocator = {
+  coords: null, // chỉ giữ trong RAM, không localStorage
+  marker: null,
+  busy: false,
+  locate(onSuccess) {
+    if (this.busy) return;
+    if (!("geolocation" in navigator)) {
+      Toast.show("Trình duyệt của bạn không hỗ trợ định vị.", "error");
+      return;
+    }
+    if (!window.isSecureContext) {
+      Toast.show("Định vị cần chạy trên HTTPS (hoặc localhost).", "error");
+      return;
+    }
+    this.busy = true;
+    const btn = $("#map-locate-btn");
+    if (btn) btn.classList.add("locating");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        this.busy = false;
+        if (btn) btn.classList.remove("locating");
+        this.coords = { lng: pos.coords.longitude, lat: pos.coords.latitude };
+        if (MapPage.inBounds(this.coords.lng, this.coords.lat)) {
+          this.showMarker();
+          MapPage.map.flyTo({
+            center: [this.coords.lng, this.coords.lat],
+            zoom: 14,
+            duration: REDUCED ? 0 : 1200,
+          });
+          Toast.show("Đã xác định vị trí của bạn.", "success");
+        } else {
+          Toast.show(
+            "Vị trí của bạn nằm ngoài phạm vi bản đồ Quảng Ngãi - vẫn có thể dùng làm điểm xuất phát.",
+            "info",
+          );
+        }
+        if (typeof onSuccess === "function") onSuccess(this.coords);
+      },
+      (err) => {
+        this.busy = false;
+        if (btn) btn.classList.remove("locating");
+        const msg =
+          err.code === 1
+            ? "Bạn chưa cấp quyền truy cập vị trí. Bạn vẫn có thể khám phá bản đồ bình thường."
+            : "Không thể xác định vị trí hiện tại. Vui lòng thử lại.";
+        Toast.show(msg, err.code === 1 ? "info" : "error");
+        const el = $("#map-route-geo-status");
+        if (el) el.textContent = msg;
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+    );
+  },
+  showMarker() {
+    const map = MapPage.map;
+    if (!map || !this.coords) return;
+    if (!this.marker) {
+      const el = document.createElement("div");
+      el.className = "map-user-marker";
+      el.innerHTML =
+        '<span class="um-ring"></span><span class="um-dot"></span>';
+      this.marker = new maplibregl.Marker({ element: el })
+        .setLngLat([this.coords.lng, this.coords.lat])
+        .addTo(map);
+    } else this.marker.setLngLat([this.coords.lng, this.coords.lat]);
+  },
+};
+
+/* ---------- MAP: DIRECTIONS (ORS Standard) ---------- */
+const MapDirections = {
+  destId: null,
+  origin: null,
+  profile: "driving-car",
+  route: null,
+  loading: false,
+  aborter: null,
+  cache: new Map(),
+  calls: [],
+  dayCount: 0,
+  PROFILES: [
+    ["driving-car", "fa-car", "Ô tô"],
+    ["cycling-regular", "fa-bicycle", "Xe đạp"],
+    ["foot-walking", "fa-person-walking", "Đi bộ"],
+  ],
+  stepIcon(t) {
+    if ([0, 2, 4, 12].indexOf(t) >= 0) return "fa-arrow-left";
+    if ([1, 3, 5, 13].indexOf(t) >= 0) return "fa-arrow-right";
+    if (t === 7 || t === 8) return "fa-rotate";
+    if (t === 9) return "fa-rotate-left";
+    if (t === 10) return "fa-flag-checkered";
+    if (t === 11) return "fa-location-dot";
+    return "fa-arrow-up";
+  },
+  fmtKm(m) {
+    return m >= 10000
+      ? Math.round(m / 1000) + " km"
+      : (m / 1000).toFixed(1) + " km";
+  },
+  fmtDur(s) {
+    const total = Math.round(s / 60),
+      h = Math.floor(total / 60),
+      m = total % 60;
+    return h ? h + " giờ " + m + " phút" : m + " phút";
+  },
+  open(destId) {
+    const d = Store.dest(destId);
+    if (!d || !d.coordinates || d.coordinates.lat == null) {
+      Toast.show("Địa điểm chưa có tọa độ để định tuyến.", "error");
+      return;
+    }
+    this.destId = d.id;
+    this.origin = null;
+    this.route = null;
+    this.removeRouteLayers();
+    $("#map-shell").classList.add("route-open");
+    $("#map-shell").classList.remove("sheet-open");
+    this.renderPanel(d);
+  },
+  renderPanel(d) {
+    const opts = MapMarkers.all()
+      .filter((x) => x.id !== d.id)
+      .map(
+        (x) => '<option value="' + esc(x.id) + '">' + esc(x.name) + "</option>",
+      )
+      .join("");
+    $("#map-route").innerHTML =
+      '<div class="mr-head"><h3><i class="fa-solid fa-diamond-turn-right"></i> Chỉ đường</h3>' +
+      '<button type="button" class="icon-x" data-action="map-route-close" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button></div>' +
+      '<div class="mr-body">' +
+      '<p class="mr-dest"><i class="fa-solid fa-location-dot"></i> Đến: <strong>' +
+      esc(d.name) +
+      "</strong></p>" +
+      '<div class="mr-block"><span class="mr-label">Điểm xuất phát</span>' +
+      '<button type="button" class="btn btn-line btn-sm" data-action="map-route-origin-geo"><i class="fa-solid fa-location-crosshairs"></i> Vị trí của tôi</button>' +
+      '<p class="mr-geo-status" id="map-route-geo-status"></p>' +
+      '<div class="select-wrap mr-select"><select data-change="map-route-origin" id="map-route-origin-select" aria-label="Chọn điểm xuất phát">' +
+      '<option value="">- Hoặc chọn một địa điểm -</option>' +
+      opts +
+      "</select></div>" +
+      '<p class="mr-origin" id="map-route-origin-label">Chưa chọn điểm xuất phát</p></div>' +
+      '<div class="mr-block"><span class="mr-label">Phương tiện</span><div class="chips-row" id="map-route-profiles">' +
+      this.PROFILES.map(
+        (p) =>
+          '<button type="button" class="chip" data-action="map-route-profile" data-profile="' +
+          p[0] +
+          '"><i class="fa-solid ' +
+          p[1] +
+          '"></i>' +
+          p[2] +
+          "</button>",
+      ).join("") +
+      "</div></div>" +
+      '<button type="button" class="btn btn-primary btn-block mr-calc" id="map-route-calc-btn" data-action="map-route-calc">' +
+      '<i class="fa-solid fa-route"></i> <span class="mr-calc-label">Tính tuyến đường</span></button>' +
+      '<p class="form-status" id="map-route-status"></p>' +
+      '<div id="map-route-result"></div>' +
+      '<p class="mr-note"><i class="fa-solid fa-circle-info"></i> Tọa độ địa điểm ở mức ước lượng (approximate). Thời gian do ORS ước tính theo mô hình, không phải giao thông thời gian thực. Chỉ dẫn bằng tiếng Anh (ORS chưa hỗ trợ tiếng Việt).</p>' +
+      "</div>";
+    $("#map-route").classList.add("open");
+    this.syncProfileUI();
+    this.syncOriginUI();
+  },
+  syncProfileUI() {
+    $$("#map-route-profiles .chip").forEach((c) =>
+      c.classList.toggle("active", c.dataset.profile === this.profile),
+    );
+  },
+  syncOriginUI() {
+    const el = $("#map-route-origin-label");
+    if (el)
+      el.textContent = this.origin
+        ? "Từ: " + this.origin.label
+        : "Chưa chọn điểm xuất phát";
+    const sel = $("#map-route-origin-select");
+    if (sel && this.origin && this.origin.id) sel.value = this.origin.id;
+    if (this.origin) {
+      const g = $("#map-route-geo-status");
+      if (g) g.textContent = "";
+    }
+  },
+  setStatus(type, msg) {
+    const s = $("#map-route-status");
+    if (s) {
+      s.className = "form-status " + type;
+      s.textContent = msg || "";
+    }
+  },
+  setLoading(on) {
+    this.loading = on;
+    const btn = $("#map-route-calc-btn");
+    if (btn) {
+      btn.disabled = on;
+      btn.classList.toggle("loading", on);
+      btn.querySelector(".mr-calc-label").textContent = on
+        ? "Đang tính tuyến…"
+        : "Tính tuyến đường";
+    }
+    if (on) this.setStatus("info", "Đang gửi yêu cầu tới OpenRouteService…");
+  },
+  httpMessage(status) {
+    if (status === 400)
+      return "Dữ liệu gửi đi không hợp lệ (400). Có thể điểm nằm ngoài vùng đường bộ.";
+    if (status === 401 || status === 403)
+      return "API key ORS không hợp lệ hoặc chưa được cấp quyền (401/403).";
+    if (status === 404)
+      return "Không tìm thấy tuyến hoặc phương tiện không được hỗ trợ (404).";
+    if (status === 429)
+      return "Đã vượt giới hạn yêu cầu ORS (429). Vui lòng đợi rồi thử lại.";
+    if (status >= 500)
+      return "Máy chủ định tuyến đang gặp sự cố. Vui lòng thử lại sau.";
+    return "Hiện chưa thể tính toán tuyến đường. Vui lòng thử lại sau.";
+  },
+  async calc() {
+    if (this.loading) return;
+    const d = Store.dest(this.destId);
+    if (!d || !MapPage.ready) return;
+    if (!this.origin) {
+      this.setStatus(
+        "warn",
+        "Hãy chọn điểm xuất phát: bấm “Vị trí của tôi” hoặc chọn một địa điểm.",
+      );
+      return;
+    }
+    if (!ORS_CONFIG.API_KEY || ORS_CONFIG.API_KEY === "YOUR_ORS_API_KEY") {
+      this.setStatus(
+        "warn",
+        "Chưa cấu hình API key. Mở script.js và thay ORS_CONFIG.API_KEY bằng key của bạn (đăng ký tại account.heigit.org).",
+      );
+      return;
+    }
+    const dest = [d.coordinates.lng, d.coordinates.lat]; // [lng, lat] - không đảo
+    const key =
+      this.profile +
+      "|" +
+      this.origin.coords.map((n) => n.toFixed(5)).join(",") +
+      "|" +
+      dest.map((n) => n.toFixed(5)).join(",");
+    if (this.cache.has(key)) {
+      this.drawRoute(this.cache.get(key), d);
+      return;
+    }
+    const now = Date.now();
+    this.calls = this.calls.filter((t) => now - t < 60000);
+    if (
+      this.calls.length &&
+      now - this.calls[this.calls.length - 1] < ORS_CONFIG.MIN_GAP_MS
+    ) {
+      Toast.show(
+        "Bạn thao tác hơi nhanh - vui lòng đợi vài giây rồi thử lại.",
+        "info",
+      );
+      return;
+    }
+    if (
+      this.calls.length >= ORS_CONFIG.MAX_PER_MIN ||
+      this.dayCount >= ORS_CONFIG.MAX_PER_DAY
+    ) {
+      this.setStatus(
+        "err",
+        "Đã chạm giới hạn yêu cầu định tuyến của phiên làm việc. Vui lòng thử lại sau.",
+      );
+      return;
+    }
+    this.setLoading(true);
+    this.setStatus("info", "Đang gửi yêu cầu tới OpenRouteService…");
+    this.aborter = new AbortController();
+    const timer = setTimeout(() => this.aborter.abort(), ORS_CONFIG.TIMEOUT_MS);
+    this.calls.push(now);
+    this.dayCount++;
+    try {
+      const res = await fetch(
+        ORS_CONFIG.BASE_URL + "/v2/directions/" + this.profile + "/geojson",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: ORS_CONFIG.API_KEY,
+          },
+          body: JSON.stringify({
+            coordinates: [this.origin.coords, dest],
+            instructions: true,
+            preference: "recommended",
+          }),
+          signal: this.aborter.signal,
+        },
+      );
+      if (!res.ok) {
+        this.setStatus("err", this.httpMessage(res.status));
+        return;
+      }
+      const gj = await res.json();
+      const f = gj.features && gj.features[0];
+      if (!f || !f.geometry || !f.geometry.coordinates.length) {
+        this.setStatus(
+          "err",
+          "Không tìm được tuyến đường phù hợp cho cặp điểm này.",
+        );
+        return;
+      }
+      this.cache.set(key, f);
+      this.drawRoute(f, d);
+    } catch (err) {
+      this.setStatus(
+        "err",
+        err.name === "AbortError"
+          ? "Yêu cầu định tuyến quá thời gian. Vui lòng thử lại."
+          : "Không thể kết nối máy chủ định tuyến. Kiểm tra Internet và thử lại.",
+      );
+    } finally {
+      clearTimeout(timer);
+      this.setLoading(false);
+    }
+  },
+  removeRouteLayers() {
+    const map = MapPage.map;
+    if (!map || !MapPage.ready) return;
+    ["qn-route-pts", "qn-route-line", "qn-route-casing"].forEach((id) => {
+      if (map.getLayer(id)) map.removeLayer(id);
+    });
+    ["qn-route", "qn-route-pts"].forEach((id) => {
+      if (map.getSource(id)) map.removeSource(id);
+    });
+  },
+  drawRoute(f, d) {
+    const map = MapPage.map;
+    this.removeRouteLayers();
+    this.route = f;
+    const below = map.getLayer("qn-hover") ? "qn-hover" : undefined; // tuyến nằm DƯỚI marker
+    map.addSource("qn-route", { type: "geojson", data: f });
+    map.addLayer(
+      {
+        id: "qn-route-casing",
+        type: "line",
+        source: "qn-route",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": "#ffffff",
+          "line-width": 9,
+          "line-opacity": 0.95,
+        },
+      },
+      below,
+    );
+    map.addLayer(
+      {
+        id: "qn-route-line",
+        type: "line",
+        source: "qn-route",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#bd7954", "line-width": 5 },
+      },
+      below,
+    );
+    const coords = f.geometry.coordinates;
+    const pts = {
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          properties: { role: "start" },
+          geometry: { type: "Point", coordinates: coords[0] },
+        },
+        {
+          type: "Feature",
+          properties: { role: "end" },
+          geometry: { type: "Point", coordinates: coords[coords.length - 1] },
+        },
+      ],
+    };
+    map.addSource("qn-route-pts", { type: "geojson", data: pts });
+    map.addLayer(
+      {
+        id: "qn-route-pts",
+        type: "circle",
+        source: "qn-route-pts",
+        paint: {
+          "circle-radius": 7,
+          "circle-color": [
+            "match",
+            ["get", "role"],
+            "start",
+            "#2f6d64",
+            "#a05f3d",
+          ],
+          "circle-stroke-width": 2.5,
+          "circle-stroke-color": "#fff",
+        },
+      },
+      below,
+    );
+    const b = coords.reduce(
+      (acc, c) => acc.extend(c),
+      new maplibregl.LngLatBounds(),
+    );
+    const mob = window.matchMedia("(max-width: 900px)").matches;
+    MapPage._safeFitBounds(b, {
+      padding: mob
+        ? {
+            top: 70,
+            left: 30,
+            right: 30,
+            bottom: Math.min(360, window.innerHeight * 0.45),
+          }
+        : { top: 70, left: 60, right: 400, bottom: 60 },
+      duration: REDUCED ? 0 : 900,
+      maxZoom: 14,
+    });
+    this.renderResult(f, d);
+    this.setStatus("ok", "");
+  },
+  renderResult(f, d) {
+    const sum = (f.properties && f.properties.summary) || {};
+    const steps = [];
+    ((f.properties && f.properties.segments) || []).forEach((seg) =>
+      (seg.steps || []).forEach((s) => steps.push(s)),
+    );
+    const profileLabel =
+      (this.PROFILES.find((p) => p[0] === this.profile) || [])[2] ||
+      this.profile;
+    const osm =
+      "https://www.openstreetmap.org/directions?route=" +
+      this.origin.coords[1] +
+      "," +
+      this.origin.coords[0] +
+      ";" +
+      d.coordinates.lat +
+      "," +
+      d.coordinates.lng;
+    $("#map-route-result").innerHTML =
+      '<div class="mr-summary">' +
+      '<p class="mr-path">' +
+      esc(this.origin.label) +
+      ' <i class="fa-solid fa-arrow-right"></i> ' +
+      esc(d.name) +
+      "</p>" +
+      '<div class="mr-meta"><span><i class="fa-solid fa-car"></i>' +
+      esc(profileLabel) +
+      "</span>" +
+      "<span><strong>" +
+      this.fmtKm(sum.distance || 0) +
+      "</strong></span>" +
+      "<span><strong>" +
+      this.fmtDur(sum.duration || 0) +
+      "</strong></span></div>" +
+      '<button type="button" class="btn btn-line btn-sm" data-action="map-route-clear"><i class="fa-solid fa-eraser"></i> Xóa tuyến</button></div>' +
+      (steps.length
+        ? '<ol class="mr-steps">' +
+          steps
+            .map(
+              (s, i) =>
+                '<li><span class="mr-step-num">' +
+                String(i + 1).padStart(2, "0") +
+                "</span>" +
+                '<i class="fa-solid ' +
+                this.stepIcon(s.type) +
+                '"></i>' +
+                "<div><p>" +
+                esc(s.instruction) +
+                "</p><em>" +
+                this.fmtKm(s.distance || 0) +
+                "</em></div></li>",
+            )
+            .join("") +
+          "</ol>"
+        : "") +
+      '<a class="mr-osm" href="' +
+      esc(osm) +
+      '" target="_blank" rel="noopener">Mở tuyến trên OpenStreetMap <i class="fa-solid fa-arrow-up-right-from-square"></i></a>';
+  },
+  clearRoute() {
+    this.removeRouteLayers();
+    this.route = null;
+    const r = $("#map-route-result");
+    if (r) r.innerHTML = "";
+    this.setStatus("", "");
+  },
+  close() {
+    if (this.aborter) this.aborter.abort();
+    this.clearRoute();
+    const p = $("#map-route");
+    if (p) p.classList.remove("open");
+    const shell = $("#map-shell");
+    if (shell) shell.classList.remove("route-open");
+  },
+};
+
+/* ---------- PAGE: MAP (MapLibre + OpenFreeMap) ---------- */
+const MapPage = {
+  title: "Bản đồ",
+  map: null,
+  ready: false,
+  _watchdog: null,
+  state: {
+    region: "all",
+    query: "",
+    cat: "all",
+    focus: null,
+    routeTarget: null,
+    selectedId: null,
+  },
+
+  inBounds(lng, lat) {
+    const b = MAP_CONFIG.MAX_BOUNDS;
+    if (lng < b[0][0] || lng > b[1][0] || lat < b[0][1] || lat > b[1][1])
+      return false;
+    if (QUANG_NGAI_BOUNDARY_GEOJSON) return this.pointInBoundary(lng, lat);
+    return true; // chỉ bbox - KHÔNG phải ranh giới hành chính thật
+  },
+  boundaryRings() {
+    const g = QUANG_NGAI_BOUNDARY_GEOJSON;
+    const geom = !g
+      ? null
+      : g.type === "Feature"
+        ? g.geometry
+        : g.type === "FeatureCollection"
+          ? (g.features[0] || {}).geometry
+          : g;
+    if (!geom) return [];
+    if (geom.type === "Polygon") return [geom.coordinates];
+    if (geom.type === "MultiPolygon") return geom.coordinates;
+    return [];
+  },
+  pointInBoundary(lng, lat) {
+    const inRing = (ring) => {
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const xi = ring[i][0],
+          yi = ring[i][1],
+          xj = ring[j][0],
+          yj = ring[j][1];
+        if (
+          yi > lat !== yj > lat &&
+          lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi
+        )
+          inside = !inside;
+      }
+      return inside;
+    };
+    return this.boundaryRings().some(
+      (p) => inRing(p[0]) && !p.slice(1).some(inRing),
+    );
+  },
+
+  build(el) {
+    const catChips =
+      '<button type="button" class="chip active" data-action="map-cat" data-cat="all"><i class="fa-solid fa-border-all"></i>Tất cả</button>' +
+      Store.data.categories
+        .map(
+          (c) =>
+            '<button type="button" class="chip" data-action="map-cat" data-cat="' +
+            esc(c.id) +
+            '"><i class="' +
+            esc(c.icon) +
+            '"></i>' +
+            esc(c.name) +
+            "</button>",
+        )
+        .join("");
+    el.innerHTML =
+      '<div class="map-stage"><div class="map-shell" id="map-shell">' +
+      '<aside class="map-side" id="map-side">' +
+      '<button type="button" class="map-sheet-handle" data-action="map-sheet-toggle" aria-label="Mở rộng / thu gọn danh sách"><span></span></button>' +
+      '<div class="map-side-head">' +
+      '<div class="search-box"><i class="fa-solid fa-magnifying-glass"></i>' +
+      '<input type="search" data-input="map-search" placeholder="Tìm địa điểm… (ly son, mang den, thac)" aria-label="Tìm địa điểm"></div>' +
+      '<div class="chips-row" id="map-regions">' +
+      '<button type="button" class="chip active" data-action="map-region" data-region="all">Tất cả</button>' +
+      '<button type="button" class="chip" data-action="map-region" data-region="east"><i class="fa-solid fa-water"></i>Đông</button>' +
+      '<button type="button" class="chip" data-action="map-region" data-region="west"><i class="fa-solid fa-mountain-sun"></i>Tây</button></div>' +
+      '<div class="chips-row map-cats" id="map-cats">' +
+      catChips +
+      "</div>" +
+      '<p class="map-count" id="map-count"></p></div>' +
+      '<div class="map-list" id="map-list"></div></aside>' +
+      '<button type="button" class="map-side-toggle" data-action="map-sidebar-toggle" title="Thu gọn / mở danh sách" aria-label="Thu gọn / mở danh sách"><i class="fa-solid fa-chevron-left"></i></button>' +
+      '<div class="map-canvas-wrap">' +
+      '<div class="map-canvas" id="map-canvas"></div>' +
+      '<div class="map-loading" id="map-loading"><span class="ml-spin"></span><p>Đang tải bản đồ…</p></div>' +
+      '<div class="map-error" id="map-error" hidden><i class="fa-solid fa-triangle-exclamation"></i><p id="map-error-msg"></p>' +
+      '<button type="button" class="btn btn-dark btn-sm" data-action="map-retry"><i class="fa-solid fa-rotate-left"></i> Thử lại</button></div>' +
+      '<div class="map-ctrls">' +
+      '<button type="button" data-action="map-zoom" data-step="1" title="Phóng to" aria-label="Phóng to"><i class="fa-solid fa-plus"></i></button>' +
+      '<button type="button" data-action="map-zoom" data-step="-1" title="Thu nhỏ" aria-label="Thu nhỏ"><i class="fa-solid fa-minus"></i></button>' +
+      '<button type="button" data-action="map-locate" id="map-locate-btn" title="Vị trí của tôi" aria-label="Vị trí của tôi"><i class="fa-solid fa-location-crosshairs"></i></button>' +
+      '<button type="button" data-action="map-fullscreen" title="Toàn màn hình" aria-label="Toàn màn hình"><i class="fa-solid fa-expand"></i></button>' +
+      '<button type="button" data-action="map-reset" title="Toàn cảnh tỉnh" aria-label="Toàn cảnh tỉnh"><i class="fa-solid fa-rotate-left"></i></button></div>' +
+      '<p class="map-bbox-note"><i class="fa-solid fa-circle-info"></i> Khung nhìn giới hạn theo bounding box (chưa phải ranh giới hành chính chính thức).</p>' +
+      '<aside class="map-route" id="map-route" aria-label="Chỉ đường"></aside>' +
+      "</div></div></div>";
+  },
+
+  initMap() {
+    if (this.map || this._booting) return;
+
+    if (!window.maplibregl) {
+      this.fail("Không tải được thư viện bản đồ (CDN). Kiểm tra kết nối mạng.");
+      return;
+    }
+    const test = document.createElement("canvas");
+    if (!(test.getContext("webgl2") || test.getContext("webgl"))) {
+      this.fail(
+        "Trình duyệt của bạn không hỗ trợ WebGL nên không hiển thị được bản đồ.",
+      );
+      return;
+    }
+
+    const boot = (this._bootId = (this._bootId || 0) + 1);
+    this._booting = true;
+
+    clearTimeout(this._watchdog);
+    this._watchdog = setTimeout(() => {
+      if (!this.ready) this.fail("Bản đồ tải quá lâu. Vui lòng thử lại.");
+    }, 15000);
+
+    StyleGuard.load(MAP_CONFIG.STYLE_URL).then((style) => {
+      if (boot !== this._bootId) return; // đã retry hoặc đã huỷ
+      this._booting = false;
+      if (!$("#map-canvas")) return;
+      this.createMap(style);
+    });
+  },
+  createMap(style) {
+    this.map = new maplibregl.Map({
+      container: "map-canvas",
+      style: style,
+      center: MAP_CONFIG.CAMERAS.all.center,
+      zoom: MAP_CONFIG.CAMERAS.all.zoom,
+      maxBounds: MAP_CONFIG.MAX_BOUNDS,
+      minZoom: MAP_CONFIG.MIN_ZOOM,
+      maxZoom: MAP_CONFIG.MAX_ZOOM,
+      attributionControl: { compact: true },
+      transformStyle: (prev, next) => StyleGuard.sanitize(next),
+    });
+
+    // OpenFreeMap tham chiếu icon không có trong sprite → cấp ảnh trong suốt 1×1
+    this.map.on("styleimagemissing", (e) => {
+      const id = e.id;
+      if (!id || this.map.hasImage(id)) return;
+      try {
+        this.map.addImage(id, { width: 1, height: 1, data: new Uint8Array(4) });
+      } catch (err) {
+        /* bỏ qua icon không hợp lệ */
+      }
+    });
+
+    this.map.on("load", async () => {
+      clearTimeout(this._watchdog);
+      this.ready = true;
+      $("#map-loading").style.display = "none";
+      $("#map-error").style.display = "none";
+      this.map.resize();
+      this.applyBoundary();
+      try {
+        await MapMarkers.setup(this.map);
+      } catch (err) {
+        console.warn("Không dựng được lớp marker:", err);
+      }
+      this.applyFilter();
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => this.fitRegion("all", false)),
+      );
+      this.consumePending();
+    });
+
+    this.map.on("error", (e) => {
+      const err = e && e.error;
+      if (StyleGuard.isExpressionError(err)) return; // không phải lỗi chết người
+      if (!this.ready && !e.sourceId) {
+        this.fail(
+          "Không tải được bản đồ nền OpenFreeMap. Kiểm tra kết nối mạng rồi thử lại.",
+        );
+        return;
+      }
+      console.warn("Map error:", err);
+    });
+  },
+  fail(msg) {
+    clearTimeout(this._watchdog);
+    $("#map-loading").style.display = "none";
+    $("#map-error").style.display = "grid";
+    $("#map-error-msg").textContent = msg;
+  },
+  retry() {
+    clearTimeout(this._watchdog);
+    this._bootId = (this._bootId || 0) + 1;
+    this._booting = false;
+    if (this.map) {
+      this.map.remove();
+      this.map = null;
+    }
+    this.ready = false;
+    MapMarkers.ready = false;
+    MapMarkers.popup = null;
+    $("#map-error").style.display = "none";
+    $("#map-loading").style.display = "grid";
+    this.initMap();
+  },
+
+  applyBoundary() {
+    if (!QUANG_NGAI_BOUNDARY_GEOJSON || !this.ready) return;
+    const map = this.map;
+    const rings = this.boundaryRings();
+    const world = [
+      [-180, -85],
+      [180, -85],
+      [180, 85],
+      [-180, 85],
+      [-180, -85],
+    ];
+    map.addSource("qn-boundary", {
+      type: "geojson",
+      data: QUANG_NGAI_BOUNDARY_GEOJSON,
+    });
+    map.addSource("qn-outside", {
+      type: "geojson",
+      data: {
+        type: "Feature",
+        properties: {},
+        geometry: {
+          type: "Polygon",
+          coordinates: [world].concat(rings.map((p) => p[0])),
+        },
+      },
+    });
+    map.addLayer({
+      id: "qn-outside-fill",
+      type: "fill",
+      source: "qn-outside",
+      paint: { "fill-color": "#f7f5ef", "fill-opacity": 0.55 },
+    });
+    map.addLayer({
+      id: "qn-boundary-fill",
+      type: "fill",
+      source: "qn-boundary",
+      paint: { "fill-color": "#438d83", "fill-opacity": 0.05 },
+    });
+    map.addLayer({
+      id: "qn-boundary-glow",
+      type: "line",
+      source: "qn-boundary",
+      paint: {
+        "line-color": "#bd7954",
+        "line-width": 6,
+        "line-blur": 5,
+        "line-opacity": 0.4,
+      },
+    });
+    map.addLayer({
+      id: "qn-boundary-line",
+      type: "line",
+      source: "qn-boundary",
+      paint: { "line-color": "#bd7954", "line-width": 2 },
+    });
+    const note = $(".map-bbox-note");
+    if (note)
+      note.innerHTML =
+        '<i class="fa-solid fa-circle-check"></i> Đã nạp ranh giới tỉnh (GeoJSON được cung cấp).';
+  },
+
+  filtered() {
+    const s = this.state,
+      q = norm(s.query);
+    return MapMarkers.all().filter((d) => {
+      if (s.region !== "all" && d.region !== s.region) return false;
+      if (
+        s.cat !== "all" &&
+        d.category !== s.cat &&
+        d.categories.indexOf(s.cat) < 0
+      )
+        return false;
+      if (q) {
+        const hay = norm(
+          [
+            d.name,
+            d.address.commune,
+            d.address.localDescription,
+            d.categories.map((c) => Store.catName(c)).join(" "),
+            d.tags.join(" "),
+            d.shortDescription,
+          ].join(" "),
+        );
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+  },
+  applyFilter() {
+    const list = this.filtered();
+    if (this.ready) MapMarkers.update(this.map, list);
+    this.renderList(list);
+    $("#map-count").innerHTML = "<strong>" + list.length + "</strong> địa điểm";
+    $$("#map-regions .chip").forEach((c) =>
+      c.classList.toggle("active", c.dataset.region === this.state.region),
+    );
+    $$("#map-cats .chip").forEach((c) =>
+      c.classList.toggle("active", c.dataset.cat === this.state.cat),
+    );
+    const inp = $('[data-input="map-search"]');
+    if (inp && inp.value !== this.state.query) inp.value = this.state.query;
+    Translator.scheduleRefresh();
+  },
+  renderList(list) {
+    const wrap = $("#map-list");
+    if (!list.length) {
+      wrap.innerHTML =
+        '<div class="map-list-empty"><i class="fa-regular fa-compass"></i><p>Không có địa điểm khớp bộ lọc.</p></div>';
+      return;
+    }
+    wrap.innerHTML = list
+      .map((d) => {
+        const cats = d.categories
+          .slice(0, 2)
+          .map((c) => Store.catName(c))
+          .join(" · ");
+        return (
+          '<article class="map-card' +
+          (this.state.selectedId === d.id ? " selected" : "") +
+          '" data-action="map-marker" data-id="' +
+          esc(d.id) +
+          '">' +
+          '<img src="' +
+          esc(Store.img(d)) +
+          '" alt="' +
+          esc(d.name) +
+          '" loading="lazy">' +
+          '<div class="mc-body"><span class="mc-cat ' +
+          esc(d.region) +
+          '">' +
+          esc(cats) +
+          "</span>" +
+          '<h3><button type="button" data-action="map-marker" data-id="' +
+          esc(d.id) +
+          '">' +
+          esc(d.name) +
+          "</button></h3>" +
+          "<p>" +
+          esc(d.shortDescription) +
+          "</p>" +
+          '<span class="mc-addr"><i class="fa-solid fa-location-dot"></i>' +
+          esc(d.address.commune || d.address.localDescription) +
+          "</span></div>" +
+          '<button type="button" class="mc-go" data-action="map-directions" data-id="' +
+          esc(d.id) +
+          '" title="Chỉ đường" aria-label="Chỉ đường tới ' +
+          esc(d.name) +
+          '"><i class="fa-solid fa-diamond-turn-right"></i></button></article>'
+        );
+      })
+      .join("");
+  },
+
+  focus(id, fromMap) {
+    const d = Store.dest(id);
+    if (!d || !d.coordinates || d.coordinates.lat == null || !this.map) return;
+    this.state.selectedId = id;
+    $$(".map-card").forEach((c) =>
+      c.classList.toggle("selected", c.dataset.id === id),
+    );
+    const card = $('.map-card[data-id="' + id + '"]');
+    if (card)
+      card.scrollIntoView({
+        block: "nearest",
+        behavior: REDUCED || fromMap ? "auto" : "smooth",
+      });
+    MapMarkers.select(id);
+    this.map.flyTo({
+      center: [d.coordinates.lng, d.coordinates.lat],
+      zoom: Math.max(this.map.getZoom(), 13.5),
+      duration: REDUCED ? 0 : 900,
+    });
+  },
+  clearSelection() {
+    this.state.selectedId = null;
+    $$(".map-card.selected").forEach((c) => c.classList.remove("selected"));
+    MapMarkers.deselect();
+  },
+  closePanel() {
+    this.clearSelection();
+  },
+
+  _fitPadding(desired) {
+    const canvas = this.map ? this.map.getCanvas() : null;
+    const w = canvas ? canvas.clientWidth : 0;
+    const h = canvas ? canvas.clientHeight : 0;
+    const p = Object.assign({ top: 0, bottom: 0, left: 0, right: 0 }, desired);
+    const maxW = Math.max(60, Math.floor(w * 0.86));
+    const maxH = Math.max(60, Math.floor(h * 0.86));
+    const sx = p.left + p.right;
+    const sy = p.top + p.bottom;
+    if (sx > maxW) {
+      const k = maxW / sx;
+      p.left = Math.floor(p.left * k);
+      p.right = Math.floor(p.right * k);
+    }
+    if (sy > maxH) {
+      const k = maxH / sy;
+      p.top = Math.floor(p.top * k);
+      p.bottom = Math.floor(p.bottom * k);
+    }
+    return p;
+  },
+
+  _safeFitBounds(bounds, options) {
+    const map = this.map;
+    if (!map) return;
+    map.resize();
+
+    const canvas = map.getCanvas();
+    const w = canvas ? canvas.clientWidth : 0;
+    const h = canvas ? canvas.clientHeight : 0;
+    const fallback = () =>
+      map.jumpTo({
+        center: bounds.getCenter(),
+        zoom: Math.min(options.maxZoom || 11, 11),
+      });
+
+    if (w < 160 || h < 160) return fallback();
+
+    const sw = bounds.getSouthWest();
+    const ne = bounds.getNorthEast();
+    if (Math.abs(ne.lng - sw.lng) < 1e-6 && Math.abs(ne.lat - sw.lat) < 1e-6) {
+      bounds.extend([sw.lng - 0.03, sw.lat - 0.03]);
+      bounds.extend([ne.lng + 0.03, ne.lat + 0.03]);
+    }
+
+    const opts = Object.assign({}, options, {
+      padding: this._fitPadding(options.padding),
+    });
+    if (!map.cameraForBounds(bounds, opts)) return fallback();
+    map.fitBounds(bounds, opts);
+  },
+
+  fitRegion(r, animate) {
+    if (!this.ready) return;
+    const pts = MapMarkers.all().filter((d) => r === "all" || d.region === r);
+    const mob = window.matchMedia("(max-width: 900px)").matches;
+    const routeOpen = $("#map-shell").classList.contains("route-open");
+    const padding = mob
+      ? { top: 60, left: 40, right: 40, bottom: 250 }
+      : { top: 60, left: 60, right: routeOpen ? 400 : 60, bottom: 60 };
+
+    if (!pts.length) {
+      const cam = MAP_CONFIG.CAMERAS[r] || MAP_CONFIG.CAMERAS.all;
+      this.map.easeTo({
+        center: cam.center,
+        zoom: cam.zoom,
+        duration: animate ? 800 : 0,
+      });
+      return;
+    }
+
+    const b = pts.reduce(
+      (acc, d) => acc.extend([d.coordinates.lng, d.coordinates.lat]),
+      new maplibregl.LngLatBounds(),
+    );
+    this._safeFitBounds(b, {
+      padding: padding,
+      duration: animate && !REDUCED ? 900 : 0,
+      maxZoom: 12,
+    });
+  },
+  setRegion(r) {
+    this.state.region = r;
+    this.applyFilter();
+    this.fitRegion(r, true);
+  },
+  zoom(step) {
+    if (this.ready)
+      this.map.zoomTo(this.map.getZoom() + step, { duration: 300 });
+  },
+  reset() {
+    this.state.region = "all";
+    this.state.cat = "all";
+    this.state.query = "";
+    MapDirections.close();
+    this.clearSelection();
+    this.applyFilter();
+    this.fitRegion("all", true);
+  },
+  fullscreen() {
+    const stage = $(".map-stage");
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+      return;
+    }
+    if (stage.requestFullscreen) {
+      stage
+        .requestFullscreen()
+        .catch(() =>
+          Toast.show("Trình duyệt không cho phép toàn màn hình.", "info"),
+        );
+    } else
+      Toast.show("Trình duyệt của bạn không hỗ trợ toàn màn hình.", "info");
+  },
+  toggleSidebar() {
+    $("#map-shell").classList.toggle("side-collapsed");
+    setTimeout(() => this.map && this.map.resize(), 360);
+  },
+  openDirections(id) {
+    this.focus(id);
+    MapDirections.open(id);
+  },
+
+  consumePending() {
+    if (!this.ready) return;
+    const fid = this.state.focus,
+      rid = this.state.routeTarget;
+    this.state.focus = null;
+    this.state.routeTarget = null;
+    if (fid || rid) {
+      this.state.region = "all";
+      this.state.cat = "all";
+      this.state.query = "";
+      this.applyFilter();
+    }
+    if (fid) this.focus(fid);
+    if (rid) this.openDirections(rid);
+  },
+  onShow() {
+    requestAnimationFrame(() => {
+      if (!this.map) this.initMap();
+      if (this.map) {
+        this.map.resize();
+        this.consumePending();
+      }
+    });
+  },
+};
+
+/* ---------- PAGE: ITINERARIES ---------- */
+const ItinPage = {
+  title: "Lịch trình",
+  state: { group: "all", region: "all", theme: "all" },
+  build(el) {
+    const D = Store.data;
+    const groups = [
+      ["all", "Tất cả"],
+      ["1", "1 ngày"],
+      ["2", "2 ngày 1 đêm"],
+      ["3", "3 ngày 2 đêm"],
+      ["4", "4 ngày 3 đêm"],
+    ];
+    el.innerHTML =
+      Tpl.pageHero(D.itinerariesPage.hero) +
+      '<div class="toolbar"><div class="container toolbar-inner"><div class="toolbar-row">' +
+      '<div class="chips-row" id="itin-groups">' +
+      groups
+        .map(
+          (g) =>
+            '<button type="button" class="chip" data-action="itin-group" data-group="' +
+            g[0] +
+            '">' +
+            g[1] +
+            "</button>",
+        )
+        .join("") +
+      "</div>" +
+      '<div class="chips-row" id="itin-regions"><button type="button" class="chip" data-action="itin-region" data-region="all">Mọi miền</button>' +
+      '<button type="button" class="chip" data-action="itin-region" data-region="east">Đông</button><button type="button" class="chip" data-action="itin-region" data-region="west">Tây</button>' +
+      '<button type="button" class="chip" data-action="itin-region" data-region="both">Xuyên vùng</button></div>' +
+      '<div class="select-wrap"><select data-change="itin-theme" aria-label="Chủ đề"><option value="all">Mọi chủ đề</option><option value="nature">Thiên nhiên</option><option value="cultural">Văn hóa</option></select></div>' +
+      "</div></div></div>" +
+      '<div class="page-body"><div class="container"><p class="count-note" id="itin-count"></p><div class="itin-list" id="itin-list"></div></div></div>';
+  },
+  update() {
+    const s = this.state;
+    const list = Store.data.itineraries.filter((it) => {
+      if (s.group !== "all" && String(it.duration.days) !== s.group)
+        return false;
+      if (s.region !== "all" && it.region !== s.region) return false;
+      if (s.theme !== "all" && (it.themes || []).indexOf(s.theme) < 0)
+        return false;
+      return true;
+    });
+    $("#itin-list").innerHTML = list.length
+      ? list.map((it) => Tpl.itinCard(it)).join("")
+      : Tpl.empty("Chưa có lịch trình khớp bộ lọc.", "itin-reset");
+    $("#itin-count").innerHTML =
+      "<strong>" + list.length + "</strong> hành trình mẫu";
+    $$("#itin-groups .chip").forEach((c) =>
+      c.classList.toggle("active", c.dataset.group === s.group),
+    );
+    $$("#itin-regions .chip").forEach((c) =>
+      c.classList.toggle("active", c.dataset.region === s.region),
+    );
+    const sel = $('[data-change="itin-theme"]');
+    if (sel) sel.value = s.theme;
+    Reveal.bind($("#itin-list"));
+    Translator.scheduleRefresh();
+  },
+  onShow() {
+    this.update();
+  },
+};
+
+/* ---------- PAGE: SHOP ---------- */
+const ShopPage = {
+  title: "Đặc sản",
+  state: { query: "", category: "all", sort: "default" },
+  build(el) {
+    const D = Store.data;
+    const cats =
+      '<button type="button" class="chip" data-action="shop-cat" data-cat="all"><i class="fa-solid fa-border-all"></i>Tất cả</button>' +
+      D.productCategories
+        .map(
+          (c) =>
+            '<button type="button" class="chip" data-action="shop-cat" data-cat="' +
+            esc(c.id) +
+            '"><i class="fa-solid ' +
+            esc(c.icon) +
+            '"></i>' +
+            esc(c.label) +
+            "</button>",
+        )
+        .join("");
+    el.innerHTML =
+      Tpl.pageHero(D.shop.hero) +
+      '<div class="toolbar"><div class="container toolbar-inner">' +
+      '<div class="toolbar-row"><div class="search-box"><i class="fa-solid fa-magnifying-glass"></i>' +
+      '<input type="search" data-input="shop-search" placeholder="Tìm đặc sản… (toi, keo guong, mat ong)" aria-label="Tìm sản phẩm"></div>' +
+      '<div class="select-wrap"><select data-change="shop-sort" aria-label="Sắp xếp">' +
+      '<option value="default">Sắp xếp: mặc định</option><option value="price-asc">Giá tăng dần</option>' +
+      '<option value="price-desc">Giá giảm dần</option><option value="name">Tên A → Z</option></select></div></div>' +
+      '<div class="chips-row" id="shop-cats">' +
+      cats +
+      "</div></div></div>" +
+      '<div class="page-body"><div class="container">' +
+      '<div class="notice-banner"><i class="fa-solid fa-circle-info"></i><span>' +
+      esc(D.shop.notice) +
+      "</span></div>" +
+      '<p class="count-note" id="shop-count"></p>' +
+      '<div class="prod-grid" id="shop-grid" data-reveal-grid></div></div></div>';
+  },
+  update() {
+    const s = this.state,
+      q = norm(s.query);
+    let list = Store.data.products.filter((p) => {
+      if (s.category !== "all" && p.category !== s.category) return false;
+      if (q && norm(p.name + " " + p.summary + " " + p.origin).indexOf(q) < 0)
+        return false;
+      return true;
+    });
+    if (s.sort === "price-asc")
+      list = list.slice().sort((a, b) => a.price - b.price);
+    if (s.sort === "price-desc")
+      list = list.slice().sort((a, b) => b.price - a.price);
+    if (s.sort === "name")
+      list = list.slice().sort((a, b) => a.name.localeCompare(b.name, "vi"));
+    $("#shop-grid").innerHTML = list.length
+      ? list.map((p) => Tpl.prodCard(p)).join("")
+      : Tpl.empty("Không có sản phẩm khớp tìm kiếm/bộ lọc.", "shop-reset");
+    $("#shop-count").innerHTML =
+      "<strong>" + list.length + "</strong> sản phẩm · giá minh họa";
+    $$("#shop-cats .chip").forEach((c) =>
+      c.classList.toggle("active", c.dataset.cat === s.category),
+    );
+    const inp = $('[data-input="shop-search"]');
+    if (inp && inp.value !== s.query) inp.value = s.query;
+    const sel = $('[data-change="shop-sort"]');
+    if (sel && sel.value !== s.sort) sel.value = s.sort;
+    Reveal.bind($("#shop-grid"));
+    Translator.scheduleRefresh();
+  },
+  onShow() {
+    this.update();
+  },
+};
+
+/* ---------- PAGE: ABOUT ---------- */
+const AboutPage = {
+  title: "Giới thiệu",
+  build(el) {
+    const D = Store.data,
+      A = D.about;
+    const timeline = A.history
+      .map(
+        (h) =>
+          '<div class="tl-item" data-reveal><span class="tl-year">' +
+          esc(h.year) +
+          "</span><h3>" +
+          esc(h.title) +
+          "</h3><p>" +
+          esc(h.text) +
+          "</p></div>",
+      )
+      .join("");
+    const culture = D.cultureArticles
+      .map(
+        (c, i) =>
+          '<article class="culture-row' +
+          (i % 2 ? " rev" : "") +
+          '" data-reveal><div class="cr-media"><img src="' +
+          esc(c.image) +
+          '" alt="' +
+          esc(c.title) +
+          '" loading="lazy"></div>' +
+          '<div class="cr-body"><span class="tag">' +
+          esc(c.tag) +
+          " · " +
+          esc(c.region === "both" ? "Hai miền" : Store.regionName(c.region)) +
+          "</span><h3>" +
+          esc(c.title) +
+          "</h3>" +
+          '<p class="cr-summary">' +
+          esc(c.summary) +
+          "</p>" +
+          c.content.map((p) => "<p>" + esc(p) + "</p>").join("") +
+          "</div></article>",
+      )
+      .join("");
+    const festivals = D.festivals
+      .map(
+        (f) =>
+          '<div class="festival-row" data-reveal><span class="fv-time">' +
+          esc(f.time.description) +
+          "</span>" +
+          "<div><h3>" +
+          esc(f.name) +
+          "</h3><p>" +
+          esc(f.description) +
+          "</p>" +
+          '<span class="fv-type">' +
+          (f.time.type === "lunar"
+            ? "Lịch âm"
+            : f.time.type === "seasonal"
+              ? "Theo mùa"
+              : "Lịch dương") +
+          "</span></div>" +
+          '<span class="fv-place"><i class="fa-solid fa-location-dot"></i> ' +
+          esc(f.location) +
+          "</span></div>",
+      )
+      .join("");
+    const cuisine = A.cuisine
+      .map(
+        (c) =>
+          '<div class="cuisine-item" data-reveal><i class="fa-solid ' +
+          esc(c.icon) +
+          '"></i><h3>' +
+          esc(c.name) +
+          "</h3><p>" +
+          esc(c.desc) +
+          "</p></div>",
+      )
+      .join("");
+    const people = A.people.groups
+      .map((g) => "<span>" + esc(g) + "</span>")
+      .join("");
+    const duo = ["east", "west"]
+      .map((r) => {
+        const reg = Store.region(r),
+          aw = A.eastWest[r];
+        return (
+          '<div class="ad-panel" data-reveal><img src="' +
+          esc(reg.image) +
+          '" alt="' +
+          esc(reg.name) +
+          '" loading="lazy"><div class="ad-body"><h3>' +
+          esc(aw.title) +
+          "</h3><p>" +
+          esc(aw.text) +
+          "</p>" +
+          '<button type="button" class="btn-link" data-action="goto" data-route="explore" data-region="' +
+          r +
+          '">Khám phá miền này <i class="fa-solid fa-arrow-right"></i></button></div></div>'
+        );
+      })
+      .join("");
+    el.innerHTML =
+      '<div class="page-hero about-hero"><img src="' +
+      esc(A.hero.image) +
+      '" alt="' +
+      esc(A.hero.title) +
+      '" loading="lazy"><div class="container"><span class="kicker kicker--light">' +
+      esc(A.hero.kicker) +
+      "</span><h1>" +
+      esc(A.hero.title) +
+      "</h1><p>" +
+      esc(A.hero.subtitle) +
+      "</p></div></div>" +
+      '<section class="section"><div class="container about-overview"><div class="ao-copy" data-reveal><span class="kicker">Tổng quan</span><h2 class="sec-title">' +
+      esc(A.overview.title) +
+      "</h2>" +
+      A.overview.paragraphs.map((p) => "<p>" + esc(p) + "</p>").join("") +
+      "</div>" +
+      '<div class="ao-media" data-reveal><img src="' +
+      esc(A.overview.image) +
+      '" alt="Phong cảnh Việt Nam (minh họa)" loading="lazy"></div></div></section>' +
+      '<section class="section"><div class="container"><div class="section-head"><div><span class="kicker">Dòng thời gian</span><h2 class="sec-title">Ba nghìn năm <em>một vùng đất</em></h2></div></div><div class="timeline">' +
+      timeline +
+      "</div></div></section>" +
+      '<section class="section"><div class="container"><div class="section-head"><div><span class="kicker">Bản sắc văn hóa</span><h2 class="sec-title">Những lớp <em>trầm tích</em></h2></div></div><div class="culture-rows">' +
+      culture +
+      "</div></div></section>" +
+      '<section class="quote-band"><div class="container" data-reveal><p>“' +
+      esc(A.quote.text) +
+      "”</p><span>" +
+      esc(A.quote.author) +
+      "</span></div></section>" +
+      '<section class="section"><div class="container"><div class="section-head"><div><span class="kicker">Lễ hội</span><h2 class="sec-title">Mùa của <em>tiếng chiêng & sóng biển</em></h2><p class="sec-sub">Lễ hội lịch âm ghi rõ lịch âm; ngày dương lịch thay đổi theo năm, chưa quy đổi cố định.</p></div></div>' +
+      festivals +
+      "</div></section>" +
+      '<section class="section"><div class="container"><div class="section-head"><div><span class="kicker">Ẩm thực</span><h2 class="sec-title">Ăn để <em>hiểu đất</em></h2></div></div><div class="cuisine-grid" data-reveal-grid>' +
+      cuisine +
+      "</div></div></section>" +
+      '<section class="section"><div class="container"><div class="section-head"><div><span class="kicker">Con người</span><h2 class="sec-title">' +
+      esc(A.people.title) +
+      '</h2><p class="sec-sub">' +
+      esc(A.people.text) +
+      '</p></div></div><div class="people-chips" data-reveal>' +
+      people +
+      "</div></div></section>" +
+      '<section class="section"><div class="container"><div class="section-head"><div><span class="kicker">Hai miền</span><h2 class="sec-title">Đông & Tây - <em>một hành trình</em></h2></div></div><div class="about-duo">' +
+      duo +
+      "</div></div></section>";
+  },
+  onShow() {},
+};
+
+/* ---------- FAVORITES (demo localStorage) ---------- */
+const Favorites = {
+  list: [],
+  load() {
+    try {
+      this.list = JSON.parse(localStorage.getItem(CONFIG.FAVORITES_KEY)) || [];
+    } catch (e) {
+      this.list = [];
+    }
+    if (!Array.isArray(this.list)) this.list = [];
+  },
+  save() {
+    try {
+      localStorage.setItem(CONFIG.FAVORITES_KEY, JSON.stringify(this.list));
+    } catch (e) {}
+  },
+  has(id) {
+    return this.list.indexOf(id) >= 0;
+  },
+  toggle(id) {
+    if (this.has(id)) {
+      this.list = this.list.filter((x) => x !== id);
+      Toast.show("Đã bỏ lưu yêu thích.", "info");
+    } else {
+      this.list.push(id);
+      Toast.show("Đã lưu vào yêu thích (demo trên trình duyệt).", "success");
+    }
+    this.save();
+    $$('[data-action="fav-toggle"][data-id="' + id + '"]').forEach((b) => {
+      const on = this.has(id);
+      b.classList.toggle("active", on);
+      b.innerHTML =
+        '<i class="' +
+        (on ? "fa-solid" : "fa-regular") +
+        ' fa-heart"></i> ' +
+        (on ? "Đã lưu" : "Lưu yêu thích");
+    });
+  },
+};
+
+/* ---------- SHARE ---------- */
+const Share = {
+  async do(title) {
+    const url = location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: title, url: url });
+        return;
+      } catch (e) {}
+    }
+    if (navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(url);
+        Toast.show("Đã sao chép liên kết.", "success");
+        return;
+      } catch (e) {}
+    }
+    Toast.show("Liên kết: " + url, "info");
+  },
+};
+
+/* ---------- LIGHTBOX ---------- */
+const Lightbox = {
+  images: [],
+  index: 0,
+  isOpen: false,
+  open(images, index) {
+    this.images = images;
+    this.index = index || 0;
+    this.isOpen = true;
+    let root = $("#lightbox-root");
+    if (!root) {
+      root = document.createElement("div");
+      root.id = "lightbox-root";
+      document.body.appendChild(root);
+    }
+    root.innerHTML =
+      '<div class="lb-backdrop" data-action="lightbox-close"></div>' +
+      '<button type="button" class="lb-close" data-action="lightbox-close" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>' +
+      '<button type="button" class="lb-nav lb-prev" data-action="lightbox-prev" aria-label="Ảnh trước"><i class="fa-solid fa-chevron-left"></i></button>' +
+      '<figure class="lb-figure"><img id="lb-img" src="" alt=""><figcaption id="lb-cap"></figcaption></figure>' +
+      '<button type="button" class="lb-nav lb-next" data-action="lightbox-next" aria-label="Ảnh sau"><i class="fa-solid fa-chevron-right"></i></button>' +
+      '<span class="lb-count" id="lb-count"></span>';
+    root.classList.add("open");
+    document.body.classList.add("modal-open");
+    this.render();
+  },
+  render() {
+    const im = this.images[this.index];
+    if (!im) return;
+    const img = $("#lb-img");
+    img.src = im.url;
+    img.alt = im.alt || "";
+    $("#lb-cap").textContent =
+      (im.alt || "") + (im.isIllustrative ? " · ảnh minh họa" : "");
+    $("#lb-count").textContent = this.index + 1 + " / " + this.images.length;
+    if (hasAnime())
+      window.anime({
+        targets: "#lb-img",
+        opacity: [0.3, 1],
+        scale: [0.98, 1],
+        duration: 350,
+        easing: "easeOutCubic",
+      });
+  },
+  step(d) {
+    this.index = (this.index + d + this.images.length) % this.images.length;
+    this.render();
+  },
+  close() {
+    if (!this.isOpen) return;
+    this.isOpen = false;
+    const r = $("#lightbox-root");
+    if (r) {
+      r.classList.remove("open");
+      r.innerHTML = "";
+    }
+    document.body.classList.remove("modal-open");
+  },
+};
+
+/* ---------- PAGE: DESTINATION DETAIL ---------- */
+const DestinationPage = {
+  title: "Chi tiết địa điểm",
+  currentId: null,
+  build(el) {
+    el.innerHTML = "";
+  },
+  onShow(id) {
+    const el = $("#page-destination");
+    const d = Store.dest(id);
+    if (!d) {
+      el.innerHTML = Tpl.notFound("địa điểm");
+      this.currentId = null;
+      document.title = "Không tìm thấy - Quảng Ngãi";
+      Reveal.bind(el);
+      Translator.scheduleRefresh();
+      return;
+    }
+    this.currentId = d.id;
+    const imgs = d.images || [];
+    const gallery = imgs.length ? this.gallery(d, imgs) : "";
+    const cats = d.categories
+      .map((c) => '<span class="mh-cat">' + esc(Store.catName(c)) + "</span>")
+      .join("");
+    const tags = d.tags
+      .map((t) => '<span class="tag">#' + esc(t) + "</span>")
+      .join(" ");
+    const acts = d.activities
+      .map((a) => '<li><i class="fa-solid fa-check"></i>' + esc(a) + "</li>")
+      .join("");
+    const notes = d.travelNotes.map((n) => "<li>" + esc(n) + "</li>").join("");
+    const highlights = d.highlights
+      .map((h) => "<li>" + esc(h) + "</li>")
+      .join("");
+    const related = Store.related(d.id, 4)
+      .map((x) => Tpl.destCard(x))
+      .join("");
+    const sources = (d.verification.sources || [])
+      .map((sid) => {
+        const s = Store.source(sid);
+        return s
+          ? '<a href="' +
+              esc(s.url) +
+              '" target="_blank" rel="noopener">' +
+              esc(s.publisher) +
+              ' <i class="fa-solid fa-arrow-up-right-from-square"></i></a>'
+          : "";
+      })
+      .join("");
+    const favOn = Favorites.has(d.id);
+    el.innerHTML =
+      '<div class="dd-hero">' +
+      gallery +
+      '<div class="dd-hero-overlay"></div>' +
+      '<div class="container dd-hero-content">' +
+      '<button type="button" class="dd-back" data-action="goto" data-route="explore"><i class="fa-solid fa-arrow-left"></i> Quay lại Khám phá</button>' +
+      '<div class="mh-badges">' +
+      this.regionBadge(d.region) +
+      cats +
+      "</div>" +
+      "<h1>" +
+      esc(d.name) +
+      "</h1>" +
+      '<p class="dd-addr"><i class="fa-solid fa-location-dot"></i>' +
+      esc(d.address.commune ? d.address.commune + " - " : "") +
+      esc(d.address.localDescription) +
+      "</p>" +
+      "</div></div>" +
+      '<div class="page-body"><div class="container dd-grid">' +
+      '<div class="dd-main">' +
+      '<div class="dd-actions">' +
+      '<button type="button" class="btn btn-line btn-sm fav-btn' +
+      (favOn ? " active" : "") +
+      '" data-action="fav-toggle" data-id="' +
+      esc(d.id) +
+      '"><i class="' +
+      (favOn ? "fa-solid" : "fa-regular") +
+      ' fa-heart"></i> ' +
+      (favOn ? "Đã lưu" : "Lưu yêu thích") +
+      "</button>" +
+      '<button type="button" class="btn btn-line btn-sm" data-action="share" data-title="' +
+      esc(d.name) +
+      '"><i class="fa-solid fa-share-nodes"></i> Chia sẻ</button>' +
+      '<button type="button" class="btn btn-dark btn-sm" data-action="view-on-map" data-id="' +
+      esc(d.id) +
+      '"><i class="fa-solid fa-map-location-dot"></i> Xem trên bản đồ</button>' +
+      '<button type="button" class="btn btn-line btn-sm" data-action="map-directions" data-id="' +
+      esc(d.id) +
+      '"><i class="fa-solid fa-diamond-turn-right"></i> Chỉ đường</button>' +
+      "</div>" +
+      '<p class="dd-lead">' +
+      esc(d.shortDescription) +
+      "</p>" +
+      '<div class="dd-tags">' +
+      tags +
+      "</div>" +
+      '<section class="dd-sec"><h2>Giới thiệu</h2><p>' +
+      esc(d.description) +
+      "</p></section>" +
+      (highlights
+        ? '<section class="dd-sec"><h2>Nét đặc trưng</h2><ul class="feature-list">' +
+          highlights +
+          "</ul></section>"
+        : "") +
+      (acts
+        ? '<section class="dd-sec"><h2>Trải nghiệm đáng chú ý</h2><ul class="activity-list">' +
+          acts +
+          "</ul></section>"
+        : "") +
+      (notes
+        ? '<section class="dd-sec"><h2>Lưu ý quan trọng</h2><ul class="note-list">' +
+          notes +
+          "</ul></section>"
+        : "") +
+      '<section class="dd-sec dd-verify">' +
+      Tpl.verifyBadge(d.verification) +
+      '<p class="dd-verify-note">Cập nhật: ' +
+      esc(d.verification.lastChecked || "-") +
+      ". Giá vé, giờ mở cửa và tọa độ chính xác có thể chưa xác minh.</p>" +
+      (sources
+        ? '<div class="dd-sources"><span>Nguồn tham khảo:</span>' +
+          sources +
+          "</div>"
+        : "") +
+      "</section>" +
+      "</div>" +
+      '<aside class="dd-side">' +
+      this.infoPanel(d) +
+      "</aside>" +
+      "</div>" +
+      (related
+        ? '<div class="container dd-related"><div class="section-head"><div><span class="kicker">Gợi ý</span><h2 class="sec-title">Có thể bạn cũng sẽ thích</h2></div></div><div class="grid-dest" data-reveal-grid>' +
+          related +
+          "</div></div>"
+        : "") +
+      "</div>";
+    document.title = d.name + " - Quảng Ngãi";
+    Reveal.bind(el);
+    Translator.scheduleRefresh();
+    if (hasAnime())
+      window.anime({
+        targets: "#page-destination .dd-hero-content > *",
+        opacity: [0, 1],
+        translateY: [18, 0],
+        duration: 600,
+        easing: "easeOutCubic",
+        delay: window.anime.stagger(70),
+      });
+  },
+  regionBadge(r) {
+    return Tpl.regionBadge(r);
+  },
+  gallery(d, imgs) {
+    const main = imgs[0];
+    const thumbs =
+      imgs.length > 1
+        ? '<div class="dd-thumbs">' +
+          imgs
+            .map(
+              (im, i) =>
+                '<button type="button" class="dd-thumb' +
+                (i === 0 ? " active" : "") +
+                '" data-action="gallery-set" data-index="' +
+                i +
+                '" aria-label="Ảnh ' +
+                (i + 1) +
+                '"><img src="' +
+                esc(im.url) +
+                '" alt="' +
+                esc(im.alt) +
+                '" loading="lazy"></button>',
+            )
+            .join("") +
+          "</div>"
+        : "";
+    const illu = main.isIllustrative
+      ? '<span class="dd-illu">Ảnh minh họa</span>'
+      : "";
+    return (
+      '<div class="dd-gallery"><img id="dd-main-img" src="' +
+      esc(main.url) +
+      '" alt="' +
+      esc(main.alt) +
+      '" fetchpriority="high" decoding="async">' +
+      illu +
+      (imgs.length > 1
+        ? '<button type="button" class="dd-viewall" data-action="lightbox-open"><i class="fa-solid fa-images"></i> Xem tất cả (' +
+          imgs.length +
+          ")</button>"
+        : "") +
+      thumbs +
+      "</div>"
+    );
+  },
+  infoPanel(d) {
+    const t = d.ticket;
+    const ticketText =
+      t.price === null
+        ? "Chưa có thông tin xác nhận"
+        : t.price === 0
+          ? "Miễn phí (đã xác nhận)"
+          : money(t.price);
+    const ticketNote = t.description
+      ? "<em>" + esc(t.description) + "</em>"
+      : "";
+    const oh = d.openingHours.description
+      ? esc(d.openingHours.description)
+      : "Chưa có thông tin xác nhận";
+    const bt = d.bestTimeToVisit;
+    const tod = (bt.timeOfDay || [])
+      .map(
+        (x) =>
+          ({
+            morning: "Sáng",
+            noon: "Trưa",
+            afternoon: "Chiều",
+            evening: "Tối",
+            night: "Đêm",
+          })[x] || x,
+      )
+      .join(", ");
+    const vehicles = (d.transportation.recommendedVehicles || [])
+      .map(
+        (v) =>
+          '<span class="veh"><i class="fa-solid ' +
+          Tpl.vehicleIcon(v) +
+          '"></i>' +
+          Tpl.vehicleName(v) +
+          "</span>",
+      )
+      .join("");
+    const road = [d.transportation.roadType, d.transportation.roadCondition]
+      .filter(Boolean)
+      .map(esc)
+      .join(" · ");
+    const width =
+      d.transportation.roadWidthMeters != null
+        ? "<em>Lề/đường rộng ~" + d.transportation.roadWidthMeters + " m</em>"
+        : "";
+    const fact = (icon, label, value, extra) =>
+      '<div class="fact"><i class="fa-solid ' +
+      icon +
+      '"></i><div><span>' +
+      label +
+      "</span><strong>" +
+      value +
+      "</strong>" +
+      (extra || "") +
+      "</div></div>";
+    return (
+      '<div class="info-panel"><h3><i class="fa-solid fa-circle-info"></i> Thông tin tham quan</h3>' +
+      fact(
+        "fa-location-dot",
+        "Địa chỉ",
+        esc(d.address.commune || "-"),
+        "<em>" + esc(d.address.localDescription) + "</em>",
+      ) +
+      fact("fa-ticket", "Giá vé", ticketText, ticketNote) +
+      fact(
+        "fa-clock",
+        "Giờ mở cửa",
+        oh,
+        d.openingHours.isVerified ? "" : "<em>Chưa xác minh chính thức</em>",
+      ) +
+      fact(
+        "fa-calendar-check",
+        "Thời điểm phù hợp",
+        esc(Tpl.monthsText(bt.months)) + (tod ? " · " + esc(tod) : ""),
+        "<em>" +
+          esc(bt.seasonDescription || "") +
+          (bt.weatherNotes ? " - " + esc(bt.weatherNotes) : "") +
+          "</em>",
+      ) +
+      fact("fa-route", "Phương tiện", vehicles || "-", "") +
+      fact(
+        "fa-road",
+        "Đường tiếp cận",
+        road || "Chưa có thông tin",
+        width +
+          (d.transportation.notes
+            ? "<em>" + esc(d.transportation.notes) + "</em>"
+            : ""),
+      ) +
+      fact(
+        "fa-crosshairs",
+        "Tọa độ (WGS84)",
+        d.coordinates.lat != null
+          ? d.coordinates.lat +
+              ", " +
+              d.coordinates.lng +
+              " (" +
+              esc(d.coordinates.precision) +
+              ")"
+          : "Chưa có tọa độ",
+        d.coordinates.note ? "<em>" + esc(d.coordinates.note) + "</em>" : "",
+      ) +
+      "</div>"
+    );
+  },
+};
+
+/* ---------- PAGE: ITINERARY DETAIL ---------- */
+const ItineraryDetailPage = {
+  title: "Chi tiết lịch trình",
+  currentId: null,
+  build(el) {
+    el.innerHTML = "";
+  },
+  onShow(id) {
+    const el = $("#page-itinerary");
+    const it = Store.itin(id);
+    if (!it) {
+      el.innerHTML = Tpl.notFound("lịch trình");
+      this.currentId = null;
+      document.title = "Không tìm thấy - Quảng Ngãi";
+      Reveal.bind(el);
+      Translator.scheduleRefresh();
+      return;
+    }
+    this.currentId = it.id;
+    const stops = Store.getDestinationsByItinerary(it.id);
+    const days = it.days
+      .map(
+        (day) =>
+          '<div class="tl-day" data-reveal><div class="tl-day-head"><span class="tl-day-num">DAY ' +
+          String(day.day).padStart(2, "0") +
+          "</span><h3>" +
+          esc(day.title) +
+          "</h3></div>" +
+          '<div class="tl-acts">' +
+          day.activities
+            .map((a) => {
+              const d = a.destinationId ? Store.dest(a.destinationId) : null;
+              const link = d
+                ? '<button type="button" class="tl-dest" data-action="open-destination" data-id="' +
+                  esc(d.id) +
+                  '"><img src="' +
+                  esc(Store.img(d)) +
+                  '" alt="' +
+                  esc(d.name) +
+                  '" loading="lazy"><span>' +
+                  esc(d.name) +
+                  '</span><i class="fa-solid fa-arrow-right"></i></button>'
+                : "";
+              const dur = a.durationMinutes
+                ? '<span class="tl-dur"><i class="fa-regular fa-clock"></i>~' +
+                  a.durationMinutes +
+                  " phút</span>"
+                : "";
+              return (
+                '<div class="tl-act"><span class="tl-time">' +
+                esc(a.time) +
+                '</span><div class="tl-act-body">' +
+                link +
+                "<p>" +
+                esc(a.activity) +
+                "</p>" +
+                dur +
+                (a.notes ? "<em>" + esc(a.notes) + "</em>" : "") +
+                "</div></div>"
+              );
+            })
+            .join("") +
+          "</div></div>",
+      )
+      .join("");
+    const notes = it.importantNotes
+      .map((n) => "<li>" + esc(n) + "</li>")
+      .join("");
+    const budget =
+      it.estimatedBudget.min != null
+        ? money(it.estimatedBudget.min) + " – " + money(it.estimatedBudget.max)
+        : "Chưa ước tính";
+    const firstStop = stops[0];
+    el.innerHTML =
+      '<div class="page-hero"><img src="' +
+      esc(it.coverImage) +
+      '" alt="' +
+      esc(it.title) +
+      '" loading="lazy">' +
+      '<div class="container"><button type="button" class="dd-back" data-action="goto" data-route="itineraries"><i class="fa-solid fa-arrow-left"></i> Tất cả lịch trình</button>' +
+      '<span class="kicker kicker--light">' +
+      esc(it.region === "both" ? "Đông + Tây" : Store.regionName(it.region)) +
+      "</span><h1>" +
+      esc(it.title) +
+      "</h1><p>" +
+      esc(it.shortDescription) +
+      "</p></div></div>" +
+      '<div class="page-body"><div class="container">' +
+      '<div class="itin-meta-bar"><span><i class="fa-regular fa-clock"></i>' +
+      it.duration.days +
+      " ngày" +
+      (it.duration.nights ? " " + it.duration.nights + " đêm" : "") +
+      "</span>" +
+      '<span><i class="fa-solid fa-location-dot"></i>' +
+      stops.length +
+      " địa điểm</span>" +
+      '<span><i class="fa-solid fa-wallet"></i>' +
+      budget +
+      "</span>" +
+      (firstStop
+        ? '<button type="button" class="btn btn-dark btn-sm" data-action="view-on-map" data-id="' +
+          esc(firstStop.id) +
+          '"><i class="fa-solid fa-map-location-dot"></i> Xem trên bản đồ</button>'
+        : "") +
+      "</div>" +
+      '<div class="timeline-v2">' +
+      days +
+      "</div>" +
+      (notes
+        ? '<div class="tips-box"><h4>Lưu ý cho chuyến đi</h4><ul>' +
+          notes +
+          "</ul></div>"
+        : "") +
+      '<div class="dd-verify" style="margin-top:24px">' +
+      Tpl.verifyBadge(it.verification) +
+      "</div>" +
+      "</div></div>";
+    document.title = it.title + " - Quảng Ngãi";
+    Reveal.bind(el);
+    Translator.scheduleRefresh();
+  },
+};
+
+/* ---------- ROUTER ---------- */
+const ROUTES = [
+  "home",
+  "explore",
+  "map",
+  "itineraries",
+  "shop",
+  "about",
+  "destination",
+  "itinerary",
+];
+const NAV_KEY = { destination: "explore", itinerary: "itineraries" };
+const Pages = {
+  built: {},
+  map: {
+    home: HomePage,
+    explore: ExplorePage,
+    map: MapPage,
+    itineraries: ItinPage,
+    shop: ShopPage,
+    about: AboutPage,
+    destination: DestinationPage,
+    itinerary: ItineraryDetailPage,
+  },
+  applyPending(p) {
+    if (!p) return;
+    if (p.region) {
+      ExplorePage.state.region = p.region;
+      ExplorePage.state.shown = Store.data.explore.pageSize;
+    }
+    if (p.category) ExplorePage.state.categories = [p.category];
+    if (p.group) ItinPage.state.group = p.group;
+  },
+};
+const Router = {
+  current: null,
+  currentKey: null,
+  busy: false,
+  pending: null,
+  parse() {
+    const h = (location.hash || "").replace(/^#\/?/, "");
+    const parts = h.split("/");
+    const base = parts[0] || "home";
+    if (ROUTES.indexOf(base) < 0) return { page: "home", param: null };
+    return {
+      page: base,
+      param:
+        base === "destination" || base === "itinerary"
+          ? parts[1] || null
+          : null,
+    };
+  },
+  key(r) {
+    return r.page + (r.param ? "/" + r.param : "");
+  },
+  init() {
+    try {
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    } catch (e) {}
+    const r = this.parse();
+    if (!location.hash) {
+      try {
+        history.replaceState(null, "", "#" + r.page);
+      } catch (e) {
+        location.hash = r.page;
+      }
+    }
+    window.addEventListener("hashchange", () => {
+      const t = this.parse();
+      if (this.key(t) !== this.currentKey) this.show(t, false);
+    });
+    this.show(r, true);
+  },
+  go(page, pending) {
+    Pages.applyPending(pending);
+    const target = { page: page, param: null };
+    if (this.key(target) === this.currentKey) {
+      const p = Pages.map[page];
+      if (p.onShow) p.onShow();
+      window.scrollTo(0, 0);
+    } else location.hash = page;
+  },
+  goDetail(page, id) {
+    location.hash = page + "/" + id;
+  },
+  async show(route, instant) {
+    if (this.busy) {
+      this.pending = route;
+      return;
+    }
+    this.busy = true;
+    Modal.close(true);
+    Cart.close();
+    Menu.close();
+    Lightbox.close();
+    const oldEl = this.current ? $("#page-" + this.current) : null;
+    const newEl = $("#page-" + route.page);
+    const isDetail = route.page === "destination" || route.page === "itinerary";
+    if (!Pages.built[route.page] && !isDetail) {
+      Pages.map[route.page].build(newEl);
+      Pages.built[route.page] = true;
+    }
+    if (isDetail) Pages.map[route.page].build(newEl);
+    if (oldEl && oldEl !== newEl && !instant) await Motion.out(oldEl);
+    if (oldEl) oldEl.classList.remove("active");
+    newEl.classList.add("active");
+    window.scrollTo(0, 0);
+    this.current = route.page;
+    this.currentKey = this.key(route);
+    Navbar.setActive(NAV_KEY[route.page] || route.page);
+    Navbar.onScroll();
+    const p = Pages.map[route.page];
+    if (isDetail) p.onShow(route.param);
+    else {
+      document.title = p.title + " - Quảng Ngãi";
+      if (p.onShow) p.onShow();
+    }
+    Reveal.bind(newEl);
+    if (!instant) await Motion.in(newEl);
+    if (route.page === "home") Motion.heroIntro();
+    Translator.scheduleRefresh();
+    this.busy = false;
+    if (this.pending && this.key(this.pending) !== this.currentKey) {
+      const t = this.pending;
+      this.pending = null;
+      this.show(t, false);
+    }
+  },
+};
+
+/* ---------- NAVBAR ---------- */
+const Navbar = {
+  _tick: false,
+  init() {
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (this._tick) return;
+        this._tick = true;
+        requestAnimationFrame(() => {
+          this.onScroll();
+          this._tick = false;
+        });
+      },
+      { passive: true },
+    );
+    this.onScroll();
+  },
+  setActive(route) {
+    $$(".nav-link, .mm-links a").forEach((a) => {
+      const on = a.dataset.route === route;
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+  },
+  onScroll() {
+    const y = window.scrollY || 0;
+    $("#navbar").classList.toggle("solid", y > 30 || Router.current !== "home");
+    if (Router.current === "home" && !REDUCED) {
+      const m = $("#page-home .hero-media");
+      if (m && y < window.innerHeight * 1.3)
+        m.style.transform = "translate3d(0," + (y * 0.24).toFixed(1) + "px,0)";
+    }
+  },
+};
+
+/* ---------- CONTACT FORM (Web3Forms) ---------- */
+const ContactForm = {
+  init() {
+    const f = $("#contact-form");
+    if (!f) return;
+    f.addEventListener("submit", (e) => {
+      e.preventDefault();
+      this.submit(f);
+    });
+    if (
+      !CONFIG.WEB3FORMS_ACCESS_KEY ||
+      CONFIG.WEB3FORMS_ACCESS_KEY === "YOUR_WEB3FORMS_ACCESS_KEY"
+    ) {
+      $("#form-config-note").hidden = false;
+    }
+  },
+  val(f, n) {
+    const el = f.elements[n];
+    return el ? el.value.trim() : "";
+  },
+  setError(f, n, msg) {
+    const el = f.elements[n];
+    const wrap = el.closest(".field");
+    wrap.classList.toggle("invalid", !!msg);
+    wrap.querySelector(".field-error").textContent = msg || "";
+  },
+  validate(f) {
+    let ok = true;
+    const name = this.val(f, "name"),
+      email = this.val(f, "email"),
+      subject = this.val(f, "subject"),
+      message = this.val(f, "message");
+    this.setError(
+      f,
+      "name",
+      name.length >= 2 ? "" : "Vui lòng nhập họ tên (≥ 2 ký tự).",
+    );
+    this.setError(
+      f,
+      "email",
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "" : "Email chưa hợp lệ.",
+    );
+    this.setError(
+      f,
+      "subject",
+      subject.length >= 3 ? "" : "Chủ đề tối thiểu 3 ký tự.",
+    );
+    this.setError(
+      f,
+      "message",
+      message.length >= 10 ? "" : "Nội dung tối thiểu 10 ký tự.",
+    );
+    ["name", "email", "subject", "message"].forEach((n) => {
+      if (f.elements[n].closest(".field").classList.contains("invalid"))
+        ok = false;
+    });
+    return ok;
+  },
+  status(type, msg) {
+    const s = $("#form-status");
+    s.className = "form-status " + type;
+    s.textContent = msg;
+  },
+  async submit(f) {
+    if (this.val(f, "botcheck")) return; // honeypot
+    if (!this.validate(f)) {
+      this.status("err", "Vui lòng kiểm tra lại các trường được đánh dấu.");
+      return;
+    }
+    const key = CONFIG.WEB3FORMS_ACCESS_KEY;
+    if (!key || key === "YOUR_WEB3FORMS_ACCESS_KEY") {
+      this.status(
+        "warn",
+        "Form chưa được cấu hình Access Key. Mở script.js, thay CONFIG.WEB3FORMS_ACCESS_KEY bằng key của bạn (đăng ký miễn phí tại web3forms.com) để gửi email thật.",
+      );
+      return;
+    }
+    const btn = f.querySelector(".cf-submit");
+    btn.disabled = true;
+    btn.classList.add("loading");
+    btn.querySelector(".btn-label").textContent = "Đang gửi…";
+    this.status("info", "Đang gửi lời nhắn của bạn…");
+    const payload = {
+      access_key: key,
+      subject: "[Quảng Ngãi Tourism] " + this.val(f, "subject"),
+      from_name: "Website Du lịch Quảng Ngãi",
+      name: this.val(f, "name"),
+      email: this.val(f, "email"),
+      message: this.val(f, "message"),
+      botcheck: "",
+    };
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (data.success) {
+        this.status(
+          "ok",
+          "Cảm ơn bạn! Lời nhắn đã được gửi thành công. Chúng tôi sẽ phản hồi sớm nhất.",
+        );
+        f.reset();
+        Toast.show("Đã gửi liên hệ thành công!", "success");
+      } else {
+        this.status(
+          "err",
+          "Gửi thất bại: " + (data.message || "Vui lòng thử lại sau."),
+        );
+      }
+    } catch (err) {
+      this.status(
+        "err",
+        "Không thể kết nối máy chủ gửi. Kiểm tra Internet và thử lại.",
+      );
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove("loading");
+      btn.querySelector(".btn-label").textContent = "Gửi liên hệ";
+    }
+  },
+};
+
+/* ---------- FOOTER BINDINGS ---------- */
+const Footer = {
+  bind() {
+    const get = (path) =>
+      path.split(".").reduce((o, k) => (o ? o[k] : ""), Store.data);
+    $$("[data-bind]").forEach((el) => {
+      el.textContent = get(el.dataset.bind) || "";
+    });
+    $("#year").textContent = new Date().getFullYear();
+  },
+};
+
+/* ---------- LOADER ---------- */
+const Loader = {
+  hide() {
+    const wait = Math.max(0, 650 - (Date.now() - BOOT_T0));
+    setTimeout(() => $("#loader").classList.add("done"), wait);
+  },
+  fail() {
+    $("#loader-error").hidden = false;
+    const bar = $(".loader-bar");
+    if (bar) bar.hidden = true;
+  },
+};
+
+/* ---------- DATA ---------- */
+const DataService = {
+  async load() {
+    const res = await fetch(CONFIG.DATA_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (!data.destinations || !data.itineraries || !data.categories)
+      throw new Error("Sai cấu trúc data.json");
+    return data;
+  },
+};
+
+/* ---------- GLOBAL EVENTS (delegation) ---------- */
+const Events = {
+  _deb: {},
+  debounce(key, fn, ms) {
+    clearTimeout(this._deb[key]);
+    this._deb[key] = setTimeout(fn, ms || 240);
+  },
+  init() {
+    document.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-action]");
+      if (!t) return;
+      const a = t.dataset.action,
+        id = t.dataset.id;
+      switch (a) {
+        case "lang":
+          Translator.set(t.dataset.lang);
+          break;
+        case "login":
+          Details.login();
+          break;
+        case "menu-open":
+          Menu.open();
+          break;
+        case "menu-close":
+          Menu.close();
+          break;
+        case "cart-open":
+          Menu.close();
+          Cart.open();
+          break;
+        case "cart-close":
+          Cart.close();
+          break;
+        case "checkout-demo":
+          Toast.show(
+            "Thanh toán trực tuyến sẽ tích hợp ở giai đoạn sau. Giỏ hàng hiện là demo.",
+            "info",
+          );
+          break;
+        case "social":
+          Toast.show(
+            "Kênh " + t.dataset.network + " chính thức đang được cập nhật.",
+            "info",
+          );
+          break;
+        case "retry-boot":
+          location.reload();
+          break;
+        case "scroll-down": {
+          const s = $("#home-intro");
+          if (s) s.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth" });
+          break;
+        }
+        case "goto":
+          Menu.close();
+          Router.go(t.dataset.route, {
+            region: t.dataset.region,
+            category: t.dataset.category,
+            group: t.dataset.group,
+          });
+          break;
+        case "open-destination":
+          Menu.close();
+          Modal.close(true);
+          Router.goDetail("destination", id);
+          break;
+        case "open-itinerary":
+          Menu.close();
+          Modal.close(true);
+          Router.goDetail("itinerary", id);
+          break;
+        case "open-product":
+          Details.product(id);
+          break;
+        case "modal-close":
+          Modal.close();
+          break;
+        case "fav-toggle":
+          Favorites.toggle(id);
+          break;
+        case "share":
+          Share.do(t.dataset.title || "Quảng Ngãi");
+          break;
+        case "map-directions":
+          Menu.close();
+          Modal.close(true);
+          if (Router.current === "map" && MapPage.ready)
+            MapPage.openDirections(id);
+          else {
+            MapPage.state.routeTarget = id;
+            Router.go("map");
+          }
+          break;
+        case "view-on-map":
+          Modal.close(true);
+          MapPage.state.focus = id;
+          Router.go("map");
+          break;
+        case "gallery-set": {
+          const d = Store.dest(DestinationPage.currentId);
+          if (!d) break;
+          const i = parseInt(t.dataset.index, 10);
+          const im = d.images[i];
+          if (im) {
+            const main = $("#dd-main-img");
+            main.src = im.url;
+            main.alt = im.alt;
+            $$(".dd-thumb").forEach((x) =>
+              x.classList.toggle("active", x === t),
+            );
+            if (hasAnime())
+              window.anime({ targets: main, opacity: [0.4, 1], duration: 350 });
+          }
+          break;
+        }
+        case "lightbox-open": {
+          const d = Store.dest(DestinationPage.currentId);
+          if (d && d.images.length) Lightbox.open(d.images, 0);
+          break;
+        }
+        case "lightbox-close":
+          Lightbox.close();
+          break;
+        case "lightbox-prev":
+          Lightbox.step(-1);
+          break;
+        case "lightbox-next":
+          Lightbox.step(1);
+          break;
+        case "add-cart": {
+          const q = $("#modal-qty");
+          Cart.add(id, q ? q.value : 1);
+          const p = Store.prod(id);
+          Toast.show(
+            "Đã thêm “" + (p ? p.name : id) + "” vào giỏ demo.",
+            "success",
+          );
+          break;
+        }
+        case "qty-plus":
+        case "qty-minus": {
+          const q = $("#modal-qty");
+          if (q)
+            q.value = clamp(
+              (parseInt(q.value, 10) || 1) + (a === "qty-plus" ? 1 : -1),
+              1,
+              99,
+            );
+          break;
+        }
+        case "cart-inc": {
+          const it = Cart.items.find((i) => i.id === id);
+          if (it) Cart.setQty(id, it.qty + 1);
+          break;
+        }
+        case "cart-dec": {
+          const it = Cart.items.find((i) => i.id === id);
+          if (it) Cart.setQty(id, it.qty - 1);
+          break;
+        }
+        case "cart-remove":
+          Cart.remove(id);
+          break;
+        case "explore-region":
+          ExplorePage.state.region = t.dataset.region;
+          ExplorePage.state.shown = Store.data.explore.pageSize;
+          ExplorePage.syncControls();
+          ExplorePage.update();
+          break;
+        case "explore-cat": {
+          const c = t.dataset.cat,
+            arr = ExplorePage.state.categories;
+          const i = arr.indexOf(c);
+          if (i >= 0) arr.splice(i, 1);
+          else arr.push(c);
+          ExplorePage.state.shown = Store.data.explore.pageSize;
+          ExplorePage.syncControls();
+          ExplorePage.update();
+          break;
+        }
+        case "explore-season":
+          ExplorePage.state.season = t.dataset.season;
+          ExplorePage.state.shown = Store.data.explore.pageSize;
+          ExplorePage.syncControls();
+          ExplorePage.update();
+          break;
+        case "explore-suit": {
+          const s = t.dataset.suit,
+            arr = ExplorePage.state.suitable;
+          const i = arr.indexOf(s);
+          if (i >= 0) arr.splice(i, 1);
+          else arr.push(s);
+          ExplorePage.syncControls();
+          ExplorePage.update();
+          break;
+        }
+        case "explore-view":
+          ExplorePage.state.view = t.dataset.view;
+          ExplorePage.syncControls();
+          ExplorePage.update();
+          break;
+        case "explore-clear":
+          ExplorePage.state.query = "";
+          ExplorePage.syncControls();
+          ExplorePage.update();
+          break;
+        case "explore-more":
+          ExplorePage.state.shown += Store.data.explore.pageSize;
+          ExplorePage.update();
+          break;
+        case "explore-reset":
+          ExplorePage.state = {
+            query: "",
+            region: "all",
+            categories: [],
+            season: "all",
+            suitable: [],
+            sort: "featured",
+            view: ExplorePage.state.view,
+            shown: Store.data.explore.pageSize,
+          };
+          ExplorePage.syncControls();
+          ExplorePage.update();
+          break;
+        case "explore-filters-toggle":
+          $("#explore-filters").classList.toggle("open");
+          break;
+        case "shop-cat":
+          ShopPage.state.category = t.dataset.cat;
+          ShopPage.update();
+          break;
+        case "shop-reset":
+          ShopPage.state = { query: "", category: "all", sort: "default" };
+          ShopPage.update();
+          break;
+        case "itin-group":
+          ItinPage.state.group = t.dataset.group;
+          ItinPage.update();
+          break;
+        case "itin-region":
+          ItinPage.state.region = t.dataset.region;
+          ItinPage.update();
+          break;
+        case "itin-reset":
+          ItinPage.state = { group: "all", region: "all", theme: "all" };
+          ItinPage.update();
+          break;
+        case "map-region":
+          MapPage.setRegion(t.dataset.region);
+          break;
+        case "map-zoom":
+          MapPage.zoom(parseFloat(t.dataset.step));
+          break;
+        case "map-reset":
+          MapPage.reset();
+          break;
+        case "map-marker":
+          MapPage.focus(id);
+          break;
+        case "map-panel-close":
+          MapPage.closePanel();
+          break;
+        case "map-cat":
+          MapPage.state.cat = t.dataset.cat;
+          MapPage.applyFilter();
+          break;
+        case "map-locate":
+          MapLocator.locate();
+          break;
+        case "map-fullscreen":
+          MapPage.fullscreen();
+          break;
+        case "map-sidebar-toggle":
+          MapPage.toggleSidebar();
+          break;
+        case "map-sheet-toggle":
+          $("#map-shell").classList.toggle("sheet-open");
+          break;
+        case "map-retry":
+          MapPage.retry();
+          break;
+        case "map-route-close":
+          MapDirections.close();
+          break;
+        case "map-route-clear":
+          MapDirections.clearRoute();
+          break;
+        case "map-route-origin-geo":
+          MapLocator.locate((c) => {
+            MapDirections.origin = {
+              label: "Vị trí của tôi",
+              coords: [c.lng, c.lat],
+            };
+            MapDirections.syncOriginUI();
+          });
+          break;
+        case "map-route-profile":
+          MapDirections.profile = t.dataset.profile;
+          MapDirections.syncProfileUI();
+          if (MapDirections.route && MapDirections.origin) MapDirections.calc();
+          break;
+        case "map-route-calc":
+          MapDirections.calc();
+          break;
+        case "map-detail":
+          Router.goDetail("destination", id);
+          break;
+      }
+    });
+    document.addEventListener("input", (e) => {
+      const k = e.target.dataset.input;
+      if (!k) return;
+      const v = e.target.value;
+      this.debounce(k, () => {
+        if (k === "explore-search") {
+          ExplorePage.state.query = v;
+          ExplorePage.state.shown = Store.data.explore.pageSize;
+          const c = $(".search-clear");
+          if (c) c.hidden = !v;
+          ExplorePage.update();
+        }
+        if (k === "shop-search") {
+          ShopPage.state.query = v;
+          ShopPage.update();
+        }
+        if (k === "map-search") {
+          MapPage.state.query = v;
+          MapPage.applyFilter();
+        }
+      });
+    });
+    document.addEventListener("change", (e) => {
+      const k = e.target.dataset.change;
+      if (k === "explore-sort") {
+        ExplorePage.state.sort = e.target.value;
+        ExplorePage.update();
+      }
+      if (k === "shop-sort") {
+        ShopPage.state.sort = e.target.value;
+        ShopPage.update();
+      }
+      if (k === "itin-theme") {
+        ItinPage.state.theme = e.target.value;
+        ItinPage.update();
+      }
+      if (k === "map-route-origin") {
+        const d = e.target.value ? Store.dest(e.target.value) : null;
+        MapDirections.origin =
+          d && d.coordinates.lat != null
+            ? {
+                id: d.id,
+                label: d.name,
+                coords: [d.coordinates.lng, d.coordinates.lat],
+              }
+            : null;
+        MapDirections.syncOriginUI();
+      }
+      if (e.target.closest(".gtranslate_wrapper"))
+        Translator.syncUI(Translator.current());
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (Lightbox.isOpen) Lightbox.close();
+        else {
+          Modal.close();
+          Cart.close();
+          Menu.close();
+          if (Router.current === "map") {
+            MapPage.closePanel();
+            MapDirections.close();
+          }
+        }
+      }
+      if (Lightbox.isOpen && e.key === "ArrowLeft") Lightbox.step(-1);
+      if (Lightbox.isOpen && e.key === "ArrowRight") Lightbox.step(1);
+    });
+    document.addEventListener(
+      "error",
+      (e) => {
+        const el = e.target;
+        if (el && el.tagName === "IMG" && !el.dataset.fb) {
+          el.dataset.fb = "1";
+          el.src = CONFIG.FALLBACK_IMG;
+        }
+      },
+      true,
+    );
+    $$(".mm-links a").forEach((a) =>
+      a.addEventListener("click", () => Menu.close()),
+    );
+  },
+};
+
+/* ---------- APP ---------- */
+const App = {
+  async init() {
+    Reveal.init();
+    Events.init();
+    Cart.load();
+    Favorites.load();
+    try {
+      Store.data = await DataService.load();
+    } catch (err) {
+      console.error("Không tải được data.json:", err);
+      Loader.fail();
+      return;
+    }
+    Cart.sanitize();
+    Cart.badge();
+    Cart.render();
+    Footer.bind();
+    Navbar.init();
+    Translator.init();
+    ContactForm.init();
+    Router.init();
+    Loader.hide();
+  },
+};
+
+document.addEventListener("DOMContentLoaded", () => App.init());

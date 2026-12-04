@@ -1,0 +1,3544 @@
+{
+  "schemaVersion": "2.0",
+  "lastUpdated": "2026-12-04",
+  "site": {
+    "name": "QUẢNG NGÃI",
+    "slogan": "Chạm vào vẻ đẹp miền di sản.",
+    "description": "Website quảng bá du lịch tỉnh Quảng Ngãi mới (sáp nhập Kon Tum từ 01/07/2025). Đông biển đảo - Tây đại ngàn. Dữ liệu Giai đoạn 2 đang được kiểm chứng; mục chưa xác minh gắn cờ rõ ràng.",
+    "contact": {
+      "address": "Trung tâm Thông tin – Xúc tiến Du lịch Quảng Ngãi (đang cập nhật)",
+      "email": "lienhe@quangngai.travel (email minh họa - cần thay)",
+      "phone": "(đang cập nhật)",
+      "hours": "Thứ 2 – Thứ 6, 8:00 – 17:00 (minh họa)"
+    }
+  },
+  "meta": {
+    "notice": "Giá vé, giờ mở cửa và tọa độ chính xác chưa xác minh được gắn cờ riêng; không hiển thị như thông tin chính thức.",
+    "coordNote": "Tọa độ WGS84 mức approximate (ước lượng khu vực), chưa đo GPS thực địa; sẵn sàng hiệu chỉnh ở Giai đoạn 3.",
+    "imageNote": "Ảnh Pexels/Unsplash đã kiểm tra truy cập. Ảnh chụp đúng địa danh ghi isIllustrative=false; ảnh minh họa ghi isIllustrative=true và chú thích rõ."
+  },
+  "regions": [
+    {
+      "id": "east",
+      "name": "Đông Quảng Ngãi",
+      "tag": "Miền biển đảo & di sản",
+      "description": "Dải bờ biển và đặc khu Lý Sơn - cái nôi văn hóa Sa Huỳnh, làng chài, đồng muối, di tích lịch sử và những ngọn núi ven biển.",
+      "image": "https://images.pexels.com/photos/31700089/pexels-photo-31700089.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "highlights": [
+        "Đảo Lý Sơn",
+        "Biển Mỹ Khê – Sa Huỳnh",
+        "Đồng muối Tuyết Diêm",
+        "Thành cổ Châu Sa",
+        "Khu chứng tích Sơn Mỹ"
+      ]
+    },
+    {
+      "id": "west",
+      "name": "Tây Quảng Ngãi",
+      "tag": "Đại ngàn & cao nguyên",
+      "description": "Địa bàn Kon Tum cũ - cao nguyên Măng Đen, thác Pa Sỹ, nhà thờ gỗ trăm tuổi, không gian cồng chiêng, làng bản và đỉnh Ngọc Linh.",
+      "image": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1600&q=80",
+      "highlights": [
+        "Măng Đen",
+        "Thác Pa Sỹ – hồ Đăk Ke",
+        "Nhà thờ gỗ Kon Tum",
+        "Làng Kon Kơ Tu",
+        "Đỉnh Ngọc Linh"
+      ]
+    }
+  ],
+  "categories": [
+    { "id": "island", "name": "Biển đảo", "icon": "fa-solid fa-water" },
+    { "id": "beach", "name": "Bãi biển", "icon": "fa-solid fa-umbrella-beach" },
+    { "id": "mountain", "name": "Núi rừng", "icon": "fa-solid fa-mountain" },
+    { "id": "waterfall", "name": "Thác nước", "icon": "fa-solid fa-water" },
+    { "id": "lake", "name": "Hồ & đầm", "icon": "fa-solid fa-droplet" },
+    { "id": "historical", "name": "Lịch sử", "icon": "fa-solid fa-landmark" },
+    {
+      "id": "cultural",
+      "name": "Văn hóa",
+      "icon": "fa-solid fa-masks-theater"
+    },
+    {
+      "id": "spiritual",
+      "name": "Tâm linh",
+      "icon": "fa-solid fa-place-of-worship"
+    },
+    { "id": "ecotourism", "name": "Sinh thái", "icon": "fa-solid fa-leaf" },
+    { "id": "village", "name": "Làng nghề", "icon": "fa-solid fa-house" },
+    { "id": "food", "name": "Ẩm thực", "icon": "fa-solid fa-utensils" }
+  ],
+  "productCategories": [
+    { "id": "dac-san-bien", "label": "Đặc sản biển & đảo", "icon": "fa-fish" },
+    {
+      "id": "dac-san-nui-rung",
+      "label": "Đặc sản núi rừng",
+      "icon": "fa-tree"
+    },
+    { "id": "qua-luu-niem", "label": "Quà lưu niệm", "icon": "fa-gift" },
+    { "id": "san-pham-ocop", "label": "Sản phẩm OCOP", "icon": "fa-award" },
+    {
+      "id": "do-thu-cong",
+      "label": "Đồ thủ công",
+      "icon": "fa-hand-holding-heart"
+    }
+  ],
+  "suitability": [
+    { "id": "family", "name": "Gia đình", "icon": "fa-solid fa-people-roof" },
+    { "id": "photography", "name": "Chụp ảnh", "icon": "fa-solid fa-camera" },
+    { "id": "camping", "name": "Cắm trại", "icon": "fa-solid fa-campground" },
+    {
+      "id": "nature",
+      "name": "Khám phá thiên nhiên",
+      "icon": "fa-solid fa-binoculars"
+    }
+  ],
+  "seasons": [
+    { "id": "spring", "name": "Mùa xuân", "months": [2, 3, 4] },
+    { "id": "summer", "name": "Mùa hè", "months": [5, 6, 7] },
+    { "id": "autumn", "name": "Mùa thu", "months": [8, 9, 10] },
+    { "id": "winter", "name": "Mùa đông", "months": [11, 12, 1] }
+  ],
+  "destinations": [
+    {
+      "id": "ly-son",
+      "slug": "dao-ly-son",
+      "name": "Đảo Lý Sơn",
+      "region": "east",
+      "category": "island",
+      "categories": ["island", "cultural", "food"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Đặc khu Lý Sơn",
+        "localDescription": "Đảo Lớn (An Hải), cách cảng Sa Kỳ khoảng 15 hải lý"
+      },
+      "coordinates": {
+        "lat": 15.38,
+        "lng": 109.12,
+        "precision": "approximate",
+        "note": "Ước lượng khu vực đảo Lớn, chưa đo GPS"
+      },
+      "images": [
+        {
+          "url": "https://images.pexels.com/photos/39090224/pexels-photo-39090224.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Bờ biển đảo Lý Sơn nhìn từ trên cao",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/39090224/",
+          "isIllustrative": false
+        },
+        {
+          "url": "https://images.pexels.com/photos/34291922/pexels-photo-34291922.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Lối đi bộ trên đồi xanh đảo Lý Sơn",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/34291922/",
+          "isIllustrative": false
+        },
+        {
+          "url": "https://images.pexels.com/photos/34291907/pexels-photo-34291907.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Cột cờ trên đảo Lý Sơn",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/34291907/",
+          "isIllustrative": false
+        }
+      ],
+      "shortDescription": "Vương quốc tỏi giữa biển khơi - đảo núi lửa với di sản đội Hoàng Sa, vách đá bazan triệu năm và những cánh đồng tỏi trên đất san hô.",
+      "description": "Lý Sơn là huyện đảo cũ, nay là đặc khu duy nhất của tỉnh Quảng Ngãi mới, nằm cách đất liền khoảng 15 hải lý. Đảo được hình thành từ hoạt động núi lửa, để lại đất đỏ bazan pha cát san hô tạo nên hương vị tỏi cô đơn riêng biệt. Đây là quê hương của những cai đội Hoàng Sa năm xưa dong buồm ra Bắc Hải; Lễ khao lề thế lính Hoàng Sa được lưu giữ như một di sản văn hóa phi vật thể quốc gia. Vòng quanh đảo Lớn là Hang Câu, Cổng Tò Vò, đỉnh Thới Lới và chùa Hang; xa hơn là đảo Bé nước trong ngọc bích. Du khách đến Lý Sơn để ngắm biển, tìm hiểu văn hóa biển đảo và thưởng thức hải sản tươi như cua huỳnh đế, cá tà ma.",
+      "highlights": [
+        "Địa hình núi lửa & đất trồng tỏi",
+        "Di sản đội Hoàng Sa",
+        "Cột cờ chủ quyền trên đảo",
+        "Hải sản tươi đặc trưng"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Không gian đảo mở; vé tàu cao tốc Sa Kỳ – Lý Sơn tính riêng theo hãng tàu, chưa xác minh giá cố định.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Tham quan tự do trong ngày; tàu cao tốc chạy theo lịch hãng tàu.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [4, 5, 6, 7, 8],
+        "timeOfDay": ["morning", "afternoon"],
+        "seasonDescription": "Mùa khô, biển êm, nắng đẹp",
+        "weatherNotes": "Từ khoảng tháng 9 đến cuối năm biển động, tàu có thể ngừng chạy; theo dõi dự báo thời tiết."
+      },
+      "transportation": {
+        "recommendedVehicles": ["boat", "motorbike", "car"],
+        "roadType": "Tàu cao tốc ra đảo; đường bê tông/nhựa quanh đảo",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường đảo tốt, một số đoạn dốc lên đồi",
+        "notes": "Đặt vé tàu khứ hồi trước mùa cao điểm; thuê xe máy hoặc xe điện trên đảo."
+      },
+      "activities": [
+        "Ngắm bình minh Hang Câu",
+        "Tham quan di tích Hoàng Sa",
+        "Chụp ảnh Cổng Tò Vò hoàng hôn",
+        "Thưởng thức hải sản & tỏi Lý Sơn"
+      ],
+      "travelNotes": [
+        "Đặt vé tàu & phòng sớm mùa hè",
+        "Mang tiền mặt, ATM trên đảo hạn chế",
+        "Theo dõi thời tiết biển trước ngày đi"
+      ],
+      "tags": ["đảo", "tỏi", "hoàng sa", "núi lửa", "biển"],
+      "suitableFor": ["family", "photography", "nature"],
+      "featured": true,
+      "verification": {
+        "status": "verified",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-wiki-lyson", "src-vinpearl-lyson", "src-96list"]
+      }
+    },
+    {
+      "id": "dao-be",
+      "slug": "dao-be-an-binh",
+      "name": "Đảo Bé (An Bình)",
+      "region": "east",
+      "category": "island",
+      "categories": ["island", "beach", "ecotourism"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Đặc khu Lý Sơn",
+        "localDescription": "Đảo An Bình, phía tây bắc đảo Lớn"
+      },
+      "coordinates": {
+        "lat": 15.395,
+        "lng": 109.095,
+        "precision": "approximate",
+        "note": "Ước lượng khu vực đảo Bé"
+      },
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1505142468610-359e7d316be0?auto=format&fit=crop&w=1600&q=80",
+          "alt": "Bãi biển nhiệt đới nước trong (ảnh minh họa)",
+          "credit": "Unsplash",
+          "sourceUrl": "https://images.unsplash.com/photo-1505142468610-359e7d316be0",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Thiên đường lặn ngắm san hô với bãi tắm nước ngọc bích, cách đảo Lớn chừng 10 phút cano.",
+      "description": "Đảo Bé (An Bình) là hòn đảo nhỏ phía tây bắc đảo Lớn, chỉ khoảng trăm hộ dân sinh sống. Bãi tắm trước đảo có nước trong màu ngọc bích, rạn san hô nông phù hợp cho người mới lặn bằng kính hoặc thúng chai. Vách đá phía tây đảo là nơi ngắm hoàng hôn còn nguyên sơ. Nhịp sống làng chài yên bình, dịch vụ mộc mạc do người dân cung cấp. Từ đảo Lớn, du khách đi cano hoặc thuyền khoảng 10 phút để sang đảo Bé, kết hợp tắm biển và lặn ngắm san hô trong nửa ngày.",
+      "highlights": [
+        "Bãi tắm nước ngọc bích",
+        "Rạn san hô nông dễ lặn",
+        "Vách đá hoàng hôn phía tây",
+        "Làng chài yên bình"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Chi phí cano và dịch vụ lặn do người dân địa phương cung cấp, chưa xác minh giá.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Cano/thuyền chạy trong ngày, phụ thuộc thời tiết.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [4, 5, 6, 7, 8],
+        "timeOfDay": ["morning", "afternoon"],
+        "seasonDescription": "Mùa biển lặng, nước trong",
+        "weatherNotes": "Biển động không nên sang đảo; mặc áo phao khi lặn."
+      },
+      "transportation": {
+        "recommendedVehicles": ["boat", "walking"],
+        "roadType": "Cano/thuyền từ đảo Lớn; đi bộ quanh đảo",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường làng nhỏ, đi bộ là chính",
+        "notes": "Mang nước uống, dịch vụ trên đảo hạn chế."
+      },
+      "activities": [
+        "Lặn ngắm san hô",
+        "Tắm biển",
+        "Ngắm hoàng hôn vách đá",
+        "Đi thuyền thúng"
+      ],
+      "travelNotes": [
+        "Mặc áo phao khi xuống nước",
+        "Không giẫm đạp hay bẻ san hô",
+        "Đặt cano trước để chủ động giờ"
+      ],
+      "tags": ["đảo nhỏ", "lặn biển", "san hô", "hoàng hôn"],
+      "suitableFor": ["family", "photography", "nature"],
+      "featured": false,
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-wiki-lyson"]
+      }
+    },
+    {
+      "id": "cong-to-vo",
+      "slug": "cong-to-vo",
+      "name": "Cổng Tò Vò",
+      "region": "east",
+      "category": "island",
+      "categories": ["island", "ecotourism"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Đặc khu Lý Sơn",
+        "localDescription": "Gần chùa Đục, phía tây đảo Lớn"
+      },
+      "coordinates": {
+        "lat": 15.385,
+        "lng": 109.097,
+        "precision": "approximate",
+        "note": "Ước lượng khu vực cổng đá"
+      },
+      "images": [
+        {
+          "url": "https://images.pexels.com/photos/6588238/pexels-photo-6588238.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Vòm đá tự nhiên vươn ra biển (ảnh minh họa)",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/6588238/",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Vòm đá núi lửa tự nhiên vươn mình ra biển - biểu tượng hoàng hôn được săn đón bậc nhất Lý Sơn.",
+      "description": "Cổng Tò Vò là vòm dung nham bazan được sóng biển mài giũa qua hàng triệu năm, nằm ngay sát mép nước gần chùa Đục. Khi hoàng hôn buông, mặt trời lọt qua vòm đá tạo nên khung cảnh đặc trưng của Lý Sơn. Bãi đá bazan đen quanh cổng tương phản với màu xanh của biển, là điểm chụp ảnh yêu thích. Khu vực này tham quan tự do, đẹp nhất vào chiều muộn; du khách thường kết hợp với chùa Đục và đỉnh Thới Lới gần đó.",
+      "highlights": [
+        "Vòm dung nham tự nhiên",
+        "Hoàng hôn lọt qua cổng đá",
+        "Bãi đá bazan đen cạnh biển",
+        "Điểm check-in biểu tượng"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Không gian mở công cộng, chưa ghi nhận phí vào cổng chính thức.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Tham quan tự do; đẹp nhất khoảng chiều muộn tùy mùa.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [4, 5, 6, 7, 8],
+        "timeOfDay": ["afternoon", "evening"],
+        "seasonDescription": "Mùa khô, chiều hoàng hôn rõ",
+        "weatherNotes": "Cẩn thận sóng lớn khi chụp ảnh sát mép nước."
+      },
+      "transportation": {
+        "recommendedVehicles": ["motorbike", "walking"],
+        "roadType": "Đường đảo + đi bộ trên bãi đá",
+        "roadWidthMeters": null,
+        "roadCondition": "Bãi đá tự nhiên, gồ ghề",
+        "notes": "Mang giày bám tốt khi đi trên đá."
+      },
+      "activities": [
+        "Chụp ảnh hoàng hôn",
+        "Ngắm địa hình núi lửa",
+        "Kết hợp chùa Đục"
+      ],
+      "travelNotes": [
+        "Hạn chế leo lên vòm đá để bảo tồn cảnh quan",
+        "Giữ khoảng cách an toàn với sóng",
+        "Không xả rác trên bãi đá"
+      ],
+      "tags": ["vòm đá", "hoàng hôn", "núi lửa", "check-in"],
+      "suitableFor": ["photography", "nature"],
+      "featured": true,
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-wiki-lyson", "src-vinpearl-lyson"]
+      }
+    },
+    {
+      "id": "hang-cau",
+      "slug": "hang-cau",
+      "name": "Hang Câu",
+      "region": "east",
+      "category": "island",
+      "categories": ["island", "ecotourism"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Đặc khu Lý Sơn",
+        "localDescription": "Phía đông đảo Lớn, dưới chân núi Thới Lới"
+      },
+      "coordinates": {
+        "lat": 15.372,
+        "lng": 109.129,
+        "precision": "approximate",
+        "note": "Ước lượng khu vực vách đá"
+      },
+      "images": [
+        {
+          "url": "https://images.pexels.com/photos/38550277/pexels-photo-38550277.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Vách đá biển phủ cây xanh (ảnh minh họa)",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/38550277/",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Vách đá núi lửa bị sóng bào mòn thành hàm ếch khổng lồ, nước biển trong veo nhìn thấu đáy.",
+      "description": "Hang Câu nằm ở phía đông đảo Lớn, dưới chân núi Thới Lới, là tổ hợp vách đá bazan – san hô bị sóng khoét sâu qua hàng triệu năm tạo thành dạng hàm ếch. Nước biển ở đây trong, có thể nhìn thấy rong và san hô nông gần bờ. Gần Hang Câu là chùa Hang - ngôi chùa đặt trong hang đá tự nhiên. Đây là một trong những điểm ngắm bình minh đẹp trên đảo, đồng thời là nơi cảm nhận rõ nhất dấu vết địa chất núi lửa của Lý Sơn.",
+      "highlights": [
+        "Vách đá hàm ếch triệu năm",
+        "Nước trong thấy rong san hô",
+        "Gần chùa Hang",
+        "Điểm ngắm bình minh"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Không gian mở, chưa ghi nhận phí chính thức.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Tham quan tự do; nên đi buổi sáng, tránh triều cao.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [4, 5, 6, 7, 8],
+        "timeOfDay": ["morning"],
+        "seasonDescription": "Sáng sớm mùa biển êm",
+        "weatherNotes": "Đá trơn trượt, cẩn thận khi triều lên."
+      },
+      "transportation": {
+        "recommendedVehicles": ["motorbike", "walking"],
+        "roadType": "Đường đảo + đi bộ xuống bãi đá",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường xuống dốc, đá trơn",
+        "notes": "Mang giày bám, đi chậm đoạn cuối."
+      },
+      "activities": [
+        "Ngắm bình minh",
+        "Chụp ảnh vách đá",
+        "Tham quan chùa Hang gần đó"
+      ],
+      "travelNotes": [
+        "Mang giày bám tốt",
+        "Tránh giờ triều cao",
+        "Giữ gìn cảnh quan, không xả rác"
+      ],
+      "tags": ["vách đá", "bình minh", "địa chất", "chùa hang"],
+      "suitableFor": ["photography", "nature"],
+      "featured": false,
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-wiki-lyson"]
+      }
+    },
+    {
+      "id": "thoi-loi",
+      "slug": "nui-thoi-loi",
+      "name": "Núi Thới Lới",
+      "region": "east",
+      "category": "mountain",
+      "categories": ["island", "mountain"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Đặc khu Lý Sơn",
+        "localDescription": "Đỉnh núi lửa phía đông đảo Lớn"
+      },
+      "coordinates": {
+        "lat": 15.377,
+        "lng": 109.122,
+        "precision": "approximate",
+        "note": "Ước lượng đỉnh Thới Lới"
+      },
+      "images": [
+        {
+          "url": "https://images.pexels.com/photos/34291920/pexels-photo-34291920.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Toàn cảnh bờ biển Lý Sơn từ trên cao",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/34291920/",
+          "isIllustrative": false
+        }
+      ],
+      "shortDescription": "Ngọn núi lửa cao nhất Lý Sơn với miệng núi lửa, hồ nước ngọt trên đỉnh và cột cờ nhìn trọn biển đảo.",
+      "description": "Thới Lới là ngọn núi lửa cao nhất và lớn nhất Lý Sơn, cao khoảng 170 m so với mực nước biển. Trên đỉnh là miệng núi lửa đã tắt, nay đọng thành hồ nước ngọt, cùng cột cờ chủ quyền hướng ra biển. Từ đây có thể nhìn toàn cảnh đảo Lớn, cánh đồng tỏi và đường bờ biển uốn lượn. Đường lên đỉnh dốc nhưng xe máy hoặc xe điện có thể lên được; nhiều du khách chọn đón bình minh hoặc ngắm hoàng hôn trên đỉnh. Thới Lới là điểm lý tưởng để hiểu cấu trúc núi lửa đã tạo nên Lý Sơn.",
+      "highlights": [
+        "Miệng núi lửa & hồ nước ngọt trên đỉnh",
+        "Cột cờ chủ quyền",
+        "Toàn cảnh đảo từ trên cao",
+        "Điểm đón bình minh"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Không gian mở, chưa ghi nhận phí chính thức.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Tham quan tự do trong ngày.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [4, 5, 6, 7, 8],
+        "timeOfDay": ["morning", "evening"],
+        "seasonDescription": "Mùa khô, trời quang",
+        "weatherNotes": "Đỉnh gió mạnh, mang áo khoác nhẹ."
+      },
+      "transportation": {
+        "recommendedVehicles": ["motorbike", "car", "walking"],
+        "roadType": "Đường bê tông dốc lên đỉnh",
+        "roadWidthMeters": null,
+        "roadCondition": "Dốc, một số đoạn hẹp",
+        "notes": "Xe điện/xe máy lên được; đi chậm đoạn dốc."
+      },
+      "activities": [
+        "Ngắm toàn cảnh đảo",
+        "Đón bình minh",
+        "Tham quan cột cờ & hồ trên đỉnh"
+      ],
+      "travelNotes": [
+        "Gió mạnh trên đỉnh",
+        "Đường dốc, kiểm tra phanh xe",
+        "Mang nước uống"
+      ],
+      "tags": ["núi lửa", "cột cờ", "toàn cảnh", "bình minh"],
+      "suitableFor": ["photography", "nature"],
+      "featured": false,
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-vinpearl-lyson", "src-wiki-lyson"]
+      }
+    },
+    {
+      "id": "chua-hang",
+      "slug": "chua-hang-ly-son",
+      "name": "Chùa Hang (Lý Sơn)",
+      "region": "east",
+      "category": "spiritual",
+      "categories": ["island", "spiritual", "cultural"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Đặc khu Lý Sơn",
+        "localDescription": "Trong hang đá dưới chân núi Thới Lới, gần Hang Câu"
+      },
+      "coordinates": {
+        "lat": 15.372,
+        "lng": 109.128,
+        "precision": "approximate",
+        "note": "Ước lượng khu vực chùa Hang"
+      },
+      "images": [
+        {
+          "url": "https://images.pexels.com/photos/19578157/pexels-photo-19578157.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Chùa Việt giữa núi non (ảnh minh họa)",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/19578157/",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Ngôi chùa đặt trong hang đá núi lửa tự nhiên, nơi ngư dân gửi gắm đức tin trước những chuyến ra khơi.",
+      "description": "Chùa Hang nằm trong một hang đá bazan lớn dưới chân núi Thới Lới, mặt hướng ra biển gần khu Hang Câu. Tương truyền xưa kia người dân đảo thường đến chùa cầu bình an trước mỗi chuyến出海 đánh cá xa bờ. Không gian chùa hòa trong hang đá tự nhiên, có thạch nhũ và ánh sáng lọt qua khe đá tạo vẻ tĩnh mịch. Đây là điểm đến tâm linh kết hợp tham quan địa chất, thường được ghép với Hang Câu và đỉnh Thới Lới trong một buổi sáng khám phá phía đông đảo Lớn.",
+      "highlights": [
+        "Chùa trong hang đá tự nhiên",
+        "Không gian tâm linh hướng biển",
+        "Thạch nhũ & ánh sáng khe đá",
+        "Gắn với tín ngưỡng ngư dân"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Chùa tham quan tự do, công đức tùy tâm; chưa xác minh phí.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Theo giờ sinh hoạt của chùa; chưa có khung giờ chính thức.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [],
+        "timeOfDay": ["morning"],
+        "seasonDescription": "Quanh năm, buổi sáng yên tĩnh",
+        "weatherNotes": "Đường xuống hang có bậc đá, cẩn thận trơn."
+      },
+      "transportation": {
+        "recommendedVehicles": ["motorbike", "walking"],
+        "roadType": "Đường đảo + bậc đá xuống hang",
+        "roadWidthMeters": null,
+        "roadCondition": "Bậc đá trong hang",
+        "notes": "Đi bộ đoạn cuối xuống hang."
+      },
+      "activities": [
+        "Lễ Phật cầu bình an",
+        "Tham quan hang đá",
+        "Kết hợp Hang Câu"
+      ],
+      "travelNotes": [
+        "Trang phục kín đáo, giữ im lặng",
+        "Cẩn thận bậc đá trơn",
+        "Tôn trọng không gian thờ tự"
+      ],
+      "tags": ["chùa", "hang đá", "tâm linh", "ngư dân"],
+      "suitableFor": ["family", "photography"],
+      "featured": false,
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-wiki-lyson"]
+      }
+    },
+    {
+      "id": "my-khe",
+      "slug": "bien-my-khe",
+      "name": "Biển Mỹ Khê",
+      "region": "east",
+      "category": "beach",
+      "categories": ["beach"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Xã Tịnh Khê",
+        "localDescription": "Bãi biển phía đông, gần khu chứng tích Sơn Mỹ"
+      },
+      "coordinates": {
+        "lat": 15.187,
+        "lng": 108.906,
+        "precision": "approximate",
+        "note": "Ước lượng bãi biển Mỹ Khê (Quảng Ngãi)"
+      },
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1600&q=80",
+          "alt": "Bãi cát trắng nước trong (ảnh minh họa)",
+          "credit": "Unsplash",
+          "sourceUrl": "https://images.unsplash.com/photo-1519046904884-53103b34b206",
+          "isIllustrative": true
+        },
+        {
+          "url": "https://images.pexels.com/photos/31700089/pexels-photo-31700089.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Bờ biển Quảng Ngãi lúc chạng vạng",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/31700089/",
+          "isIllustrative": false
+        }
+      ],
+      "shortDescription": "Bãi cát trắng mịn trải dài, rừng dương chắn gió và hải sản tươi ngay bờ biển - khác với Mỹ Khê của Đà Nẵng.",
+      "description": "Mỹ Khê của Quảng Ngãi (thuộc xã Tịnh Khê, không phải Mỹ Khê Đà Nẵng) là bãi biển dài, cát trắng mịn, nước trong và sóng vừa phải. Rặng dương ven bờ chắn gió, những quán hải sản bình dân và nhịp sống làng chài khiến nơi đây hợp cho nghỉ dưỡng chậm. Bãi biển gần khu chứng tích Sơn Mỹ nên thường được ghép trong một tuyến tham quan phía đông. Du khách đến tắm biển, dạo bờ cát, ăn hải sản và ngắm bình minh; dịch vụ còn mộc mạc, phù hợp gia đình muốn không gian yên tĩnh.",
+      "highlights": [
+        "Bãi cát trắng dài, thoải",
+        "Rừng dương ven biển",
+        "Hải sản tươi tại bãi",
+        "Gần khu chứng tích Sơn Mỹ"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Bãi biển công cộng; phí tắm nước ngọt, ghế dù tính riêng, chưa xác minh.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Không gian mở; tắm biển nên trong khung ban ngày.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [4, 5, 6, 7, 8, 9],
+        "timeOfDay": ["morning", "afternoon"],
+        "seasonDescription": "Mùa khô, biển êm",
+        "weatherNotes": "Mùa mưa bão biển động; tắm trong khu có cứu hộ."
+      },
+      "transportation": {
+        "recommendedVehicles": ["car", "motorbike", "bus"],
+        "roadType": "Đường nhựa từ trung tâm Quảng Ngãi",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường tốt, ô tô đến được bãi",
+        "notes": "Có chỗ đỗ xe gần bãi; hỏi giá hải sản trước khi gọi."
+      },
+      "activities": [
+        "Tắm biển",
+        "Dạo bờ cát ngắm bình minh",
+        "Ăn hải sản",
+        "Kết hợp Sơn Mỹ"
+      ],
+      "travelNotes": [
+        "Tắm trong khu vực có phao/cứu hộ",
+        "Mang kem chống nắng",
+        "Hỏi giá dịch vụ trước"
+      ],
+      "tags": ["bãi tắm", "cát trắng", "hải sản", "gia đình"],
+      "suitableFor": ["family", "photography"],
+      "featured": true,
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-96list", "src-dulichqngai"]
+      }
+    },
+    {
+      "id": "sa-huynh",
+      "slug": "bien-sa-huynh",
+      "name": "Biển Sa Huỳnh",
+      "region": "east",
+      "category": "beach",
+      "categories": ["beach", "cultural", "historical"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Phường Sa Huỳnh",
+        "localDescription": "Cực nam tỉnh, gần đầm An Khê và đồng muối Tuyết Diêm"
+      },
+      "coordinates": {
+        "lat": 14.678,
+        "lng": 109.063,
+        "precision": "approximate",
+        "note": "Ước lượng khu vực Sa Huỳnh"
+      },
+      "images": [
+        {
+          "url": "https://images.pexels.com/photos/39112386/pexels-photo-39112386.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Thuyền thúng trên biển lúc bình minh (ảnh minh họa làng chài Việt Nam)",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/39112386/",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Cái nôi văn hóa Sa Huỳnh hàng nghìn năm tuổi, nơi biển, đầm nước và làng chài cùng kể chuyện miền cực nam tỉnh.",
+      "description": "Sa Huỳnh là nơi phát hiện nền khảo cổ học Sa Huỳnh đầu thế kỷ XX, mở ra chương đầu tiên cho lịch sử vùng đất Quảng Ngãi. Ngày nay biển Sa Huỳnh níu chân du khách bằng bãi cát thoải, đầm An Khê và những mẻ cá cơm của làng chài. Gần đó là đồng muối Tuyết Diêm với nghề làm muối đã được ghi danh di sản văn hóa phi vật thể quốc gia. Không gian Sa Huỳnh kết hợp cảnh quan biển, dấu tích khảo cổ và đời sống diêm dân, phù hợp cho hành trình văn hóa – sinh thái phía nam tỉnh.",
+      "highlights": [
+        "Cái nôi văn hóa Sa Huỳnh",
+        "Bãi biển & đầm An Khê",
+        "Làng chài cá cơm",
+        "Gần đồng muối Tuyết Diêm"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Không gian mở công cộng, chưa ghi nhận phí vào cổng.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Tham quan tự do trong ngày.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [2, 3, 4, 5, 6, 7, 8],
+        "timeOfDay": ["morning", "afternoon"],
+        "seasonDescription": "Mùa khô, cũng là mùa muối",
+        "weatherNotes": "Mùa mưa bão cuối năm biển động."
+      },
+      "transportation": {
+        "recommendedVehicles": ["car", "motorbike", "bus"],
+        "roadType": "QL1 & đường ven biển; ga Sa Huỳnh tuyến Bắc–Nam",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường tốt",
+        "notes": "Cách trung tâm Quảng Ngãi khoảng 60 km về phía nam."
+      },
+      "activities": [
+        "Tắm biển",
+        "Tìm hiểu văn hóa Sa Huỳnh",
+        "Ngắm bình minh làng chài",
+        "Tham quan đồng muối gần đó"
+      ],
+      "travelNotes": [
+        "Tôn trọng không gian khảo cổ",
+        "Xin phép khi chụp ảnh diêm dân",
+        "Mang nón, kem chống nắng"
+      ],
+      "tags": ["khảo cổ", "biển", "làng chài", "sa huỳnh"],
+      "suitableFor": ["family", "photography", "nature"],
+      "featured": true,
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-96list", "src-baovanhoa-salt"]
+      }
+    },
+    {
+      "id": "dong-muoi-sa-huynh",
+      "slug": "dong-muoi-tuyet-diem",
+      "name": "Đồng muối Sa Huỳnh (Tuyết Diêm)",
+      "region": "east",
+      "category": "village",
+      "categories": ["village", "cultural"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Phường Sa Huỳnh",
+        "localDescription": "Đồng muối Tuyết Diêm (trước 2025 thuộc phường Phổ Thạnh, TX Đức Phổ)"
+      },
+      "coordinates": {
+        "lat": 14.66,
+        "lng": 109.07,
+        "precision": "approximate",
+        "note": "Ước lượng khu vực đồng muối"
+      },
+      "images": [
+        {
+          "url": "https://images.pexels.com/photos/40505449/pexels-photo-40505449.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Diêm dân trên đồng muối phản chiếu (ảnh minh họa nghề muối Việt Nam)",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/40505449/",
+          "isIllustrative": true
+        },
+        {
+          "url": "https://images.pexels.com/photos/41338648/pexels-photo-41338648.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Diêm dân gánh muối lúc hoàng hôn (ảnh minh họa)",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/41338648/",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Vựa muối lớn của miền Trung với nghề làm muối hơn 200 năm, nay là di sản văn hóa phi vật thể quốc gia.",
+      "description": "Đồng muối Sa Huỳnh (khu Tuyết Diêm) rộng khoảng 105–106 ha, là một trong những vựa muối quan trọng của dải ven biển Nam Trung Bộ. Nghề làm muối Sa Huỳnh đã được Bộ VHTTDL đưa vào danh mục di sản văn hóa phi vật thể quốc gia. Diêm dân vẫn dùng kỹ thuật phơi nước biển trên nền đất/nắng gió để kết tinh hạt muối trắng. Khung cảnh đồng muối phản chiếu trời, bóng người gánh muối lúc bình minh và hoàng hôn rất được nhiếp ảnh gia yêu thích. Đây là điểm đến văn hóa – làng nghề, không phải bãi tắm.",
+      "highlights": [
+        "Nghề muối di sản quốc gia",
+        "Đồng muối phản chiếu trời",
+        "Kỹ thuật phơi muối truyền thống",
+        "Đời sống diêm dân"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Không gian sản xuất của diêm dân; chưa xác minh phí tham quan/dịch vụ.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Hoạt động theo mùa muối và giờ lao động của diêm dân.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [2, 3, 4, 5, 6, 7],
+        "timeOfDay": ["morning", "evening"],
+        "seasonDescription": "Mùa nắng làm muối",
+        "weatherNotes": "Mưa nhiều muối kém; nắng gắt cần che chắn."
+      },
+      "transportation": {
+        "recommendedVehicles": ["car", "motorbike", "bicycle"],
+        "roadType": "Đường ven biển & đường nội đồng",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường nội đồng hẹp, đi bộ khi vào ô muối",
+        "notes": "Xin phép diêm dân trước khi vào khu sản xuất."
+      },
+      "activities": [
+        "Chụp ảnh đồng muối bình minh/hoàng hôn",
+        "Tìm hiểu nghề muối",
+        "Trải nghiệm đời sống diêm dân"
+      ],
+      "travelNotes": [
+        "Xin phép trước khi chụp ảnh người lao động",
+        "Không giẫm lên ô muối đang kết tinh",
+        "Mang nón, nước, kem chống nắng"
+      ],
+      "tags": ["đồng muối", "làng nghề", "di sản", "nhiếp ảnh"],
+      "suitableFor": ["photography", "nature"],
+      "featured": false,
+      "verification": {
+        "status": "verified",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-baovanhoa-salt", "src-96list"]
+      }
+    },
+    {
+      "id": "thanh-co-chau-sa",
+      "slug": "thanh-co-chau-sa",
+      "name": "Thành cổ Châu Sa",
+      "region": "east",
+      "category": "historical",
+      "categories": ["historical", "cultural"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Xã Tịnh Khê",
+        "localDescription": "Bên sông Trà Khúc (trước 2025 thuộc xã Tịnh Châu, TP Quảng Ngãi)"
+      },
+      "coordinates": {
+        "lat": 15.14,
+        "lng": 108.86,
+        "precision": "approximate",
+        "note": "Ước lượng khu vực thành cổ"
+      },
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1600&q=80",
+          "alt": "Phong cảnh sông nước Việt Nam (ảnh minh họa)",
+          "credit": "Unsplash",
+          "sourceUrl": "https://images.unsplash.com/photo-1528127269322-539801943592",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Tòa thành đất của vương quốc Champa bên sông Trà Khúc - dấu tích kiến trúc quân sự Chăm hiếm hoi còn lại.",
+      "description": "Thành cổ Châu Sa là tòa thành bằng đất được xây dựng dưới thời vương quốc Champa, nằm bên sông Trà Khúc. Đây là một trong số ít thành đất Chăm còn dấu vết khá rõ, phản ánh kỹ thuật đắp thành và tổ chức phòng thủ của cư dân cổ. Các đợt khai quật khảo cổ đã phát hiện nhiều tư liệu, hiện vật quý giúp giải mã lịch sử khu thành. Với du khách yêu khảo cổ và lịch sử, Châu Sa là điểm đến để hình dung lớp trầm tích Champa trên vùng đất Quảng Ngãi, trước khi vùng đất chuyển về Đại Việt.",
+      "highlights": [
+        "Thành đất Champa bên sông Trà",
+        "Kỹ thuật đắp thành cổ",
+        "Tư liệu khai quật khảo cổ",
+        "Dấu ấn văn hóa Chăm"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Di tích tham quan; chưa xác minh phí chính thức.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Chưa có khung giờ mở cửa chính thức được xác minh.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [],
+        "timeOfDay": ["morning", "afternoon"],
+        "seasonDescription": "Quanh năm, mùa khô dễ đi",
+        "weatherNotes": "Khu đất trống, nắng gắt cần che chắn."
+      },
+      "transportation": {
+        "recommendedVehicles": ["car", "motorbike", "walking"],
+        "roadType": "Đường liên xã + đi bộ vào di tích",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường làng, đoạn cuối đi bộ",
+        "notes": "Kết hợp tuyến Thiên Ấn – Mỹ Khê."
+      },
+      "activities": [
+        "Tham quan di tích thành đất",
+        "Tìm hiểu văn hóa Champa",
+        "Chụp ảnh khảo cổ"
+      ],
+      "travelNotes": [
+        "Không đào bới, lấy hiện vật",
+        "Đi theo lối được phép",
+        "Tôn trọng khu bảo vệ di tích"
+      ],
+      "tags": ["champa", "thành cổ", "khảo cổ", "lịch sử"],
+      "suitableFor": ["photography", "nature"],
+      "featured": false,
+      "verification": {
+        "status": "verified",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-dantoc-chausa", "src-96list"]
+      }
+    },
+    {
+      "id": "son-my",
+      "slug": "khu-chung-tich-son-my",
+      "name": "Khu chứng tích Sơn Mỹ",
+      "region": "east",
+      "category": "historical",
+      "categories": ["historical"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Xã Tịnh Khê",
+        "localDescription": "Thôn Tư Cung, gần biển Mỹ Khê"
+      },
+      "coordinates": {
+        "lat": 15.178,
+        "lng": 108.868,
+        "precision": "approximate",
+        "note": "Ước lượng khu chứng tích"
+      },
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1600&q=80",
+          "alt": "Rừng cây yên tĩnh (ảnh minh họa không gian tưởng niệm)",
+          "credit": "Unsplash",
+          "sourceUrl": "https://images.unsplash.com/photo-1447752875215-b2761acb3c5d",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Nơi tưởng niệm 504 thường dân trong thảm sát Sơn Mỹ (16/3/1968) - điểm đến của hòa bình và ký ức.",
+      "description": "Khu chứng tích Sơn Mỹ lưu giữ dấu tích và câu chuyện về vụ thảm sát 504 thường dân ngày 16/3/1968. Không gian tưởng niệm yên tĩnh dưới những hàng cây, với nhà chứng tích, bia tưởng niệm và các dấu tích xóm thôn xưa, là lời nhắc nhở về giá trị hòa bình. Nơi đây thu hút nhiều du khách quốc tế đến tìm hiểu lịch sử chiến tranh và tưởng niệm các nạn nhân. Đây là không gian trang nghiêm, không phải điểm vui chơi; du khách cần giữ trật tự và ăn mặc lịch sự.",
+      "highlights": [
+        "Nhà chứng tích & bia tưởng niệm",
+        "Dấu tích xóm thôn xưa",
+        "Không gian tưởng niệm hòa bình",
+        "Tư liệu lịch sử"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Chưa xác minh phí chính thức; nhiều nguồn ghi miễn phí nhưng cần kiểm tra lại.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Theo giờ mở cửa khu chứng tích; chưa xác minh khung giờ chính thức.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [],
+        "timeOfDay": ["morning", "afternoon"],
+        "seasonDescription": "Quanh năm; buổi sáng yên tĩnh",
+        "weatherNotes": "Không gian ngoài trời, mang nón khi nắng."
+      },
+      "transportation": {
+        "recommendedVehicles": ["car", "motorbike", "bus"],
+        "roadType": "Đường nhựa từ trung tâm Quảng Ngãi",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường tốt, ô tô đến được",
+        "notes": "Kết hợp tuyến biển Mỹ Khê."
+      },
+      "activities": [
+        "Tham quan khu chứng tích",
+        "Tưởng niệm",
+        "Tìm hiểu lịch sử"
+      ],
+      "travelNotes": [
+        "Trang phục lịch sự, giữ trật tự",
+        "Không chụp ảnh phản cảm",
+        "Đây là không gian tưởng niệm"
+      ],
+      "tags": ["di tích", "hòa bình", "lịch sử", "ký ức"],
+      "suitableFor": ["family"],
+      "featured": false,
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-96list", "src-dulichqngai"]
+      }
+    },
+    {
+      "id": "thac-trang",
+      "slug": "thac-trang-minh-long",
+      "name": "Thác Trắng (Minh Long)",
+      "region": "east",
+      "category": "waterfall",
+      "categories": ["waterfall", "ecotourism", "mountain"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Xã Minh Long",
+        "localDescription": "Vùng núi phía tây nam trung tâm Quảng Ngãi, rừng chè lâu năm"
+      },
+      "coordinates": {
+        "lat": 15.03,
+        "lng": 108.73,
+        "precision": "approximate",
+        "note": "Ước lượng khu vực thác, chưa đo GPS"
+      },
+      "images": [
+        {
+          "url": "https://images.pexels.com/photos/4870771/pexels-photo-4870771.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Thác nước giữa rừng xanh (ảnh minh họa)",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/4870771/",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Dải lụa trắng giữa núi rừng Minh Long, gắn với rừng chè lâu năm và cung trekking sinh thái phía đông.",
+      "description": "Thác Trắng nằm ở vùng núi xã Minh Long, cách trung tâm Quảng Ngãi khoảng vài chục km về phía tây nam. Sở VHTTDL tỉnh giới thiệu đây là điểm du lịch trekking với nhiều tầng thác, trong đó thác đầu tiên cao khoảng 15 m; chiều cao tổng các nguồn ghi khác nhau (khoảng 40–60 m). Điểm nhấn của khu vực là rừng chè lâu năm xanh tươi - chè cũng là đặc sản của Minh Long. Không gian rừng núi, suối và thác phù hợp cho người ưa khám phá thiên nhiên, cắm trại nhẹ và trải nghiệm văn hóa vùng núi Hrê, Co.",
+      "highlights": [
+        "Nhiều tầng thác giữa rừng",
+        "Rừng chè lâu năm",
+        "Cung trekking sinh thái",
+        "Văn hóa vùng núi Minh Long"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Khu du lịch sinh thái; chưa xác minh giá vé/dịch vụ hiện hành.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Theo hoạt động của khu du lịch; chưa xác minh khung giờ.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [3, 4, 5, 6, 7, 8],
+        "timeOfDay": ["morning", "afternoon"],
+        "seasonDescription": "Mùa khô dễ đi, nước trong",
+        "weatherNotes": "Mùa mưa thác mạnh nhưng đường trơn, suối lũ; cẩn thận."
+      },
+      "transportation": {
+        "recommendedVehicles": ["motorbike", "car", "walking"],
+        "roadType": "Đường miền núi + đi bộ/trek vào thác",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường đèo dốc, đoạn cuối đi bộ trên đá",
+        "notes": "Mang giày bám; kiểm tra thời tiết trước khi trek."
+      },
+      "activities": [
+        "Trekking vào thác",
+        "Tắm suối (khu an toàn)",
+        "Cắm trại nhẹ",
+        "Khám phá rừng chè"
+      ],
+      "travelNotes": [
+        "Đá trơn, mang giày bám",
+        "Không tắm khu nước xoáy",
+        "Mang đủ nước, thuốc côn trùng"
+      ],
+      "tags": ["thác", "trekking", "rừng chè", "sinh thái"],
+      "suitableFor": ["camping", "nature", "photography"],
+      "featured": false,
+      "verification": {
+        "status": "verified",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-sovhttdl-thactrang", "src-wiki-minhlong"]
+      }
+    },
+    {
+      "id": "thien-an",
+      "slug": "chua-thien-an",
+      "name": "Chùa Thiên Ấn & núi Thiên Ấn",
+      "region": "east",
+      "category": "spiritual",
+      "categories": ["spiritual", "mountain", "cultural"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Phường Trương Quang Trọng",
+        "localDescription": "Đỉnh núi Thiên Ấn bên sông Trà Khúc, có mộ cụ Huỳnh Thúc Kháng"
+      },
+      "coordinates": {
+        "lat": 15.15,
+        "lng": 108.82,
+        "precision": "approximate",
+        "note": "Ước lượng núi Thiên Ấn"
+      },
+      "images": [
+        {
+          "url": "https://images.pexels.com/photos/19578157/pexels-photo-19578157.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Chùa Việt giữa núi non (ảnh minh họa)",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/19578157/",
+          "isIllustrative": true
+        },
+        {
+          "url": "https://images.pexels.com/photos/31658766/pexels-photo-31658766.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Đồi núi đá xanh Quảng Ngãi",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/31658766/",
+          "isIllustrative": false
+        }
+      ],
+      "shortDescription": "Đệ nhất thắng cảnh xứ Quảng - chùa cổ hơn 300 năm trên đỉnh núi bằng phẳng, gắn huyền tích chuông thần, giếng Phật.",
+      "description": "Núi Thiên Ấn nằm bên sông Trà Khúc, cao khoảng 106 m, đỉnh bằng phẳng bốn mặt vuông vức nên có tên Thiên Ấn (ấn trời). Trên đỉnh là chùa Thiên Ấn, dựng từ cuối thế kỷ XVII (khoảng 1694–1695), cùng quần thể tháp mộ các thiền sư và mộ cụ Huỳnh Thúc Kháng. Chùa gắn với huyền tích chuông thần, giếng Phật và được mệnh danh đệ nhất thắng cảnh xứ Quảng, là di tích lịch sử cấp quốc gia. Từ đỉnh núi nhìn xuống sông Trà và vùng đồng bằng Quảng Ngãi; đây là điểm đến tâm linh, lịch sử và ngắm cảnh tiêu biểu của phía đông.",
+      "highlights": [
+        "Chùa cổ hơn 300 năm",
+        "Huyền tích chuông thần, giếng Phật",
+        "Mộ cụ Huỳnh Thúc Kháng",
+        "Thắng cảnh Thiên Ấn niêm hà"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Chùa tham quan, công đức tùy tâm; chưa xác minh phí.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Theo giờ sinh hoạt của chùa; chưa xác minh khung giờ chính thức.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [],
+        "timeOfDay": ["morning", "afternoon"],
+        "seasonDescription": "Quanh năm; sáng sớm và chiều mát",
+        "weatherNotes": "Đường lên đỉnh có bậc, mang giày thoải mái."
+      },
+      "transportation": {
+        "recommendedVehicles": ["car", "motorbike", "walking"],
+        "roadType": "Đường lên chân núi + bậc/đường bộ lên đỉnh",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường tốt đến chân núi, đi bộ đoạn lên đỉnh",
+        "notes": "Có thể đi xe lên gần đỉnh rồi đi bộ."
+      },
+      "activities": [
+        "Lễ Phật",
+        "Thăm mộ Huỳnh Thúc Kháng",
+        "Ngắm sông Trà từ đỉnh",
+        "Tìm hiểu huyền tích"
+      ],
+      "travelNotes": [
+        "Trang phục kín đáo",
+        "Giữ im lặng trong chùa",
+        "Mang nước khi đi bộ lên đỉnh"
+      ],
+      "tags": ["chùa", "thắng cảnh", "tâm linh", "huỳnh thúc kháng"],
+      "suitableFor": ["family", "photography"],
+      "featured": false,
+      "verification": {
+        "status": "verified",
+        "lastChecked": "2026-12-04",
+        "sources": [
+          "src-phuong-tqt",
+          "src-dulichqngai",
+          "src-vietnamnet-thienan"
+        ]
+      }
+    },
+    {
+      "id": "mang-den",
+      "slug": "mang-den",
+      "name": "Măng Đen",
+      "region": "west",
+      "category": "mountain",
+      "categories": ["mountain", "ecotourism", "food"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Xã Măng Đen",
+        "localDescription": "Cao nguyên thuộc dãy Trường Sơn Nam (trước 2025: H. Kon Plông, Kon Tum)"
+      },
+      "coordinates": {
+        "lat": 12.152,
+        "lng": 108.291,
+        "precision": "approximate",
+        "note": "Ước lượng trung tâm Măng Đen"
+      },
+      "images": [
+        {
+          "url": "https://images.pexels.com/photos/33666439/pexels-photo-33666439.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Mai anh đào và rừng thông Măng Đen",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/33666439/",
+          "isIllustrative": false
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1600&q=80",
+          "alt": "Đồi núi sương sớm (ảnh minh họa cao nguyên)",
+          "credit": "Unsplash",
+          "sourceUrl": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Đà Lạt thứ hai ở độ cao khoảng 1.200 m - rừng thông, mai anh đào và truyền thuyết bảy hồ ba thác.",
+      "description": "Măng Đen là cao nguyên thuộc dãy Trường Sơn Nam, cách trung tâm Kon Tum cũ khoảng 60 km, quanh năm mát lạnh với rừng thông và những hồ, thác ẩn trong sương. Nơi đây gắn với truyền thuyết bảy hồ ba thác, trong đó có hồ Đăk Ke và thác Pa Sỹ. Mùa xuân mai anh đào nở hồng triền đồi; mùa hè là điểm tránh nóng lý tưởng. Ẩm thực Măng Đen nổi với gà nướng, cơm lam, rau xứ lạnh và rượu cần. Không khí trong lành, nhịp sống chậm khiến Măng Đen hợp cho nghỉ dưỡng, chụp ảnh và khám phá thiên nhiên của phía tây Quảng Ngãi.",
+      "highlights": [
+        "Rừng thông & mai anh đào",
+        "Truyền thuyết bảy hồ ba thác",
+        "Khí hậu cao nguyên mát lạnh",
+        "Ẩm thực gà nướng, cơm lam"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Vào thị trấn tự do; từng điểm tham quan có thể thu phí riêng, chưa xác minh.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Không gian mở; các điểm dịch vụ hoạt động ban ngày.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [1, 2, 3, 6, 7, 8, 11, 12],
+        "timeOfDay": ["morning", "afternoon"],
+        "seasonDescription": "Xuân mai anh đào & dã quỳ cuối năm; hè tránh nóng",
+        "weatherNotes": "Đêm lạnh quanh năm; đèo sương mù, đi chậm."
+      },
+      "transportation": {
+        "recommendedVehicles": ["car", "motorbike"],
+        "roadType": "QL24 & đèo Violak từ Kon Tum cũ",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường đèo dốc, nhiều sương",
+        "notes": "Khoảng 60 km từ trung tâm Kon Tum cũ; mang áo ấm."
+      },
+      "activities": [
+        "Dạo rừng thông",
+        "Ngắm mai anh đào",
+        "Thưởng thức gà nướng cơm lam",
+        "Săn mây sáng sớm"
+      ],
+      "travelNotes": [
+        "Mang áo ấm kể cả mùa hè",
+        "Đèo sương mù đi chậm, bật đèn",
+        "Đặt phòng trước mùa hoa"
+      ],
+      "tags": ["cao nguyên", "thông", "mai anh đào", "nghỉ dưỡng"],
+      "suitableFor": ["family", "photography", "nature", "camping"],
+      "featured": true,
+      "verification": {
+        "status": "verified",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-vnexpress-mangden", "src-96list"]
+      }
+    },
+    {
+      "id": "ho-dak-ke",
+      "slug": "ho-dak-ke",
+      "name": "Hồ Đăk Ke",
+      "region": "west",
+      "category": "lake",
+      "categories": ["lake", "ecotourism"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Xã Măng Đen",
+        "localDescription": "Một trong các hồ của truyền thuyết bảy hồ ba thác Măng Đen"
+      },
+      "coordinates": {
+        "lat": 12.148,
+        "lng": 108.286,
+        "precision": "approximate",
+        "note": "Ước lượng khu vực hồ"
+      },
+      "images": [
+        {
+          "url": "https://images.pexels.com/photos/805452/pexels-photo-805452.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Hồ nước giữa đồi thông (ảnh minh họa)",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/805452/",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Mặt hồ phẳng như gương soi bóng đồi thông - điểm dạo bộ và picnic yên ả giữa Măng Đen.",
+      "description": "Hồ Đăk Ke là một trong những hồ nước của truyền thuyết bảy hồ ba thác Măng Đen, nằm giữa đồi thông lộng gió. Mặt hồ tĩnh lặng phản chiếu rừng cây, thích hợp dạo bộ, đạp xe và những buổi picnic chậm rãi. Sương sớm bảng lảng trên mặt hồ tạo khung cảnh rất được yêu thích vào sáng sớm và chiều tà. Đây là điểm đến nhẹ nhàng, phù hợp gia đình và người muốn nghỉ dưỡng, thường được ghép với thác Pa Sỹ và trung tâm Măng Đen trong một buổi.",
+      "highlights": [
+        "Hồ nước soi bóng rừng thông",
+        "Đường dạo ven hồ",
+        "Không gian picnic",
+        "Sương sớm bảng lảng"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Chưa xác minh phí dịch vụ nếu có.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Không gian mở; đẹp nhất sáng sớm và chiều tà.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [1, 2, 3, 11, 12],
+        "timeOfDay": ["morning", "evening"],
+        "seasonDescription": "Mùa khô, sương sớm đẹp",
+        "weatherNotes": "Sáng sớm lạnh, mang áo ấm."
+      },
+      "transportation": {
+        "recommendedVehicles": ["car", "motorbike", "bicycle", "walking"],
+        "roadType": "Đường Măng Đen + đi bộ/xe đạp ven hồ",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường tốt, ven hồ đi bộ",
+        "notes": "Gần trung tâm Măng Đen."
+      },
+      "activities": ["Dạo bộ ven hồ", "Picnic", "Chụp ảnh sương sớm", "Đạp xe"],
+      "travelNotes": [
+        "Không xả rác xuống hồ",
+        "Trẻ em cần người lớn đi cùng",
+        "Giữ ấm buổi sáng"
+      ],
+      "tags": ["hồ", "picnic", "thông", "sương sớm"],
+      "suitableFor": ["family", "photography", "camping"],
+      "featured": false,
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-vnexpress-mangden"]
+      }
+    },
+    {
+      "id": "thac-pa-sy",
+      "slug": "thac-pa-sy",
+      "name": "Thác Pa Sỹ",
+      "region": "west",
+      "category": "waterfall",
+      "categories": ["waterfall", "ecotourism"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Xã Măng Đen",
+        "localDescription": "Khu du lịch sinh thái Măng Đen"
+      },
+      "coordinates": {
+        "lat": 12.14,
+        "lng": 108.303,
+        "precision": "approximate",
+        "note": "Ước lượng khu vực thác"
+      },
+      "images": [
+        {
+          "url": "https://images.pexels.com/photos/4870771/pexels-photo-4870771.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Thác nước giữa rừng nguyên sinh (ảnh minh họa)",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/4870771/",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Dải thác trắng xóa giữa rừng nguyên sinh - trái tim của khu du lịch sinh thái Măng Đen.",
+      "description": "Thác Pa Sỹ đổ xuống giữa rừng già Măng Đen, được ví như dải lụa trắng của đại ngàn. Đường đá dẫn xuống thác rợp bóng cây; quanh khu vực còn có vườn tượng gỗ Tây Nguyên và không gian văn hóa bản địa. Thác thuộc khu du lịch sinh thái Măng Đen, là điểm nhấn thiên nhiên tiêu biểu của phía tây Quảng Ngãi. Sau mùa mưa thác đầy nước, đổ mạnh; mùa khô nước trong và đường dễ đi hơn. Du khách thường kết hợp Pa Sỹ với hồ Đăk Ke và các điểm tâm linh, làng bản quanh Măng Đen.",
+      "highlights": [
+        "Thác giữa rừng nguyên sinh",
+        "Đường đá xuyên rừng",
+        "Vườn tượng gỗ Tây Nguyên",
+        "Không khí mát lạnh"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Theo giá khu du lịch sinh thái; chưa xác minh giá hiện hành.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Theo giờ khu du lịch; chưa xác minh khung giờ chính thức.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [10, 11, 12, 1, 2, 3],
+        "timeOfDay": ["morning", "afternoon"],
+        "seasonDescription": "Sau mùa mưa thác nhiều nước; mùa khô dễ đi",
+        "weatherNotes": "Bậc đá trơn, mang giày bám."
+      },
+      "transportation": {
+        "recommendedVehicles": ["car", "motorbike", "walking"],
+        "roadType": "Đường Măng Đen + đi bộ xuống chân thác",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường tốt đến KDL, bậc đá xuống thác",
+        "notes": "Khoảng vài km từ trung tâm Măng Đen."
+      },
+      "activities": [
+        "Ngắm thác",
+        "Đi bộ xuyên rừng",
+        "Tham quan vườn tượng gỗ",
+        "Chụp ảnh"
+      ],
+      "travelNotes": [
+        "Bậc đá trơn, mang giày bám",
+        "Không tắm khu nước xoáy",
+        "Giữ gìn rừng, không xả rác"
+      ],
+      "tags": ["thác", "rừng già", "sinh thái", "măng đen"],
+      "suitableFor": ["nature", "photography", "family"],
+      "featured": true,
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-vnexpress-mangden"]
+      }
+    },
+    {
+      "id": "duc-me-mang-den",
+      "slug": "duc-me-mang-den",
+      "name": "Trung tâm hành hương Đức Mẹ Măng Đen",
+      "region": "west",
+      "category": "spiritual",
+      "categories": ["spiritual", "cultural"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Xã Măng Đen",
+        "localDescription": "Khu vực đường đi thác Pa Sỹ, Măng Đen"
+      },
+      "coordinates": {
+        "lat": 12.146,
+        "lng": 108.295,
+        "precision": "approximate",
+        "note": "Ước lượng khu vực trung tâm hành hương"
+      },
+      "images": [
+        {
+          "url": "https://images.pexels.com/photos/19578157/pexels-photo-19578157.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Không gian tâm linh giữa núi rừng (ảnh minh họa)",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/19578157/",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Điểm hành hương Công giáo giữa đại ngàn, với tượng Đức Mẹ Fatima được nhiều người tìm đến cầu nguyện.",
+      "description": "Trung tâm hành hương Đức Mẹ Măng Đen (còn gọi Đức Mẹ Kon Plông) là điểm đến tôn giáo giữa cao nguyên Măng Đen. Tượng Đức Mẹ Fatima tại đây gắn với nhiều câu chuyện được người tín hữu truyền tụng; việc tổ chức hành hương đã được cơ quan chức năng tỉnh Kon Tum cũ chấp thuận. Không gian nằm giữa rừng thông, yên tĩnh, thu hút cả người hành hương lẫn du khách muốn tìm hiểu đời sống đức tin vùng cao. Đây là điểm đến tâm linh, cần giữ sự trang nghiêm khi tham quan.",
+      "highlights": [
+        "Điểm hành hương giữa đại ngàn",
+        "Tượng Đức Mẹ Fatima",
+        "Không gian rừng thông tĩnh mịch",
+        "Đời sống đức tin vùng cao"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Điểm hành hương; chưa xác minh phí, công đức tùy tâm.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Theo giờ sinh hoạt tôn giáo; chưa xác minh khung giờ.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [],
+        "timeOfDay": ["morning", "afternoon"],
+        "seasonDescription": "Quanh năm; các dịp lễ Công giáo đông người hành hương",
+        "weatherNotes": "Trời lạnh, mang áo ấm; giữ trật tự dịp lễ."
+      },
+      "transportation": {
+        "recommendedVehicles": ["car", "motorbike", "walking"],
+        "roadType": "Đường Măng Đen + đi bộ",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường tốt",
+        "notes": "Gần đường đi thác Pa Sỹ."
+      },
+      "activities": [
+        "Hành hương, cầu nguyện",
+        "Tham quan không gian tâm linh",
+        "Kết hợp thác Pa Sỹ"
+      ],
+      "travelNotes": [
+        "Trang phục kín đáo, giữ im lặng",
+        "Tôn trọng nghi lễ tôn giáo",
+        "Đông người dịp lễ, chú ý tư trang"
+      ],
+      "tags": ["hành hương", "công giáo", "tâm linh", "măng đen"],
+      "suitableFor": ["family", "photography"],
+      "featured": false,
+      "verification": {
+        "status": "verified",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-wiki-ducme", "src-khamphamangden"]
+      }
+    },
+    {
+      "id": "nha-tho-go",
+      "slug": "nha-tho-go-kon-tum",
+      "name": "Nhà thờ gỗ Kon Tum",
+      "region": "west",
+      "category": "cultural",
+      "categories": ["cultural", "spiritual", "historical"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Phường Kon Tum",
+        "localDescription": "13 Nguyễn Huệ (trước 2025: phường Thống Nhất, TP Kon Tum)"
+      },
+      "coordinates": {
+        "lat": 14.354,
+        "lng": 108.0,
+        "precision": "approximate",
+        "note": "Ước lượng vị trí nhà thờ"
+      },
+      "images": [
+        {
+          "url": "https://images.pexels.com/photos/34503141/pexels-photo-34503141.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Nhà thờ gỗ Kon Tum nhìn bên ngoài",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/34503141/",
+          "isIllustrative": false
+        },
+        {
+          "url": "https://images.pexels.com/photos/35299266/pexels-photo-35299266.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Nhà thờ gỗ Kon Tum dưới trời xanh",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/35299266/",
+          "isIllustrative": false
+        },
+        {
+          "url": "https://images.pexels.com/photos/34468737/pexels-photo-34468737.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Tháp nhà thờ Kon Tum",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/34468737/",
+          "isIllustrative": false
+        }
+      ],
+      "shortDescription": "Nhà thờ Chánh tòa bằng gỗ cà chít hơn 100 năm tuổi - giao thoa kiến trúc Roman và nhà sàn Ba Na.",
+      "description": "Nhà thờ Chánh tòa Kon Tum (nhà thờ gỗ) nằm tại 13 Nguyễn Huệ, được khởi dựng năm 1913 và hoàn thành khoảng 1918. Công trình làm chủ yếu từ gỗ cà chít, tường trộn đất rơm theo lối nhà sàn bản địa, kết hợp phong cách Roman với mái nhà rông Tây Nguyên. Hoa văn thổ cẩm xuất hiện trên các chi tiết và kính màu, tạo nên một nhà thờ gỗ độc đáo bậc nhất Việt Nam. Đây là trung tâm Công giáo của Giáo phận Kon Tum, đồng thời là điểm tham quan kiến trúc – văn hóa tiêu biểu của phía tây Quảng Ngãi.",
+      "highlights": [
+        "Kết cấu gỗ cà chít trăm tuổi",
+        "Roman × nhà sàn Ba Na",
+        "Hoa văn thổ cẩm trên kính màu",
+        "Trung tâm Giáo phận Kon Tum"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Tham quan tự do, công đức tùy tâm; chưa xác minh phí.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Theo giờ lễ; tránh giờ hành lễ khi tham quan.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [],
+        "timeOfDay": ["morning", "afternoon"],
+        "seasonDescription": "Quanh năm; sáng có nắng xiên đẹp",
+        "weatherNotes": "Giữ im lặng, trang phục kín đáo."
+      },
+      "transportation": {
+        "recommendedVehicles": ["car", "motorbike", "walking", "bicycle"],
+        "roadType": "Đường nội thị Kon Tum",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường tốt",
+        "notes": "Kết hợp cầu treo Kon Klor, Ngục Kon Tum."
+      },
+      "activities": [
+        "Tham quan kiến trúc gỗ",
+        "Tìm hiểu văn hóa Công giáo bản địa",
+        "Chụp ảnh",
+        "Dự lễ (đúng giờ)"
+      ],
+      "travelNotes": [
+        "Trang phục kín đáo, giữ im lặng",
+        "Xin phép trước khi chụp ảnh bên trong",
+        "Tránh giờ hành lễ"
+      ],
+      "tags": ["kiến trúc", "nhà thờ", "trăm tuổi", "ba na"],
+      "suitableFor": ["family", "photography"],
+      "featured": true,
+      "verification": {
+        "status": "verified",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-wiki-church", "src-vov-church", "src-96list"]
+      }
+    },
+    {
+      "id": "kon-klor",
+      "slug": "nha-rong-kon-klor",
+      "name": "Nhà rông & cầu treo Kon Klor",
+      "region": "west",
+      "category": "cultural",
+      "categories": ["cultural", "village"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Phường Kon Tum",
+        "localDescription": "Bên sông Đăk Bla (trước 2025: phường Thắng Lợi, TP Kon Tum)"
+      },
+      "coordinates": {
+        "lat": 14.357,
+        "lng": 108.027,
+        "precision": "approximate",
+        "note": "Ước lượng khu vực cầu/nhà rông"
+      },
+      "images": [
+        {
+          "url": "https://images.pexels.com/photos/35186448/pexels-photo-35186448.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Cầu treo Kon Klor bắc qua sông Đăk Bla",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/35186448/",
+          "isIllustrative": false
+        }
+      ],
+      "shortDescription": "Cầu treo vàng bắc qua sông Đăk Bla, nối vào làng Ba Na với nhà rông cao vút bên bờ sông.",
+      "description": "Cầu treo Kon Klor bắc qua dòng Đăk Bla, nối trung tâm Kon Tum với làng Kon Klor của người Ba Na. Nhà rông Kon Klor là nhà sinh hoạt cộng đồng cao lớn, biểu tượng kiến trúc Tây Nguyên, nơi dân làng tụ họp và tổ chức lễ hội. Qua cầu là nếp sống làng bản với nghề dệt và những buổi chiều vàng rực bên sông. Cụm cầu treo – nhà rông – sông Đăk Bla là điểm đến văn hóa dễ tiếp cận ngay gần trung tâm, hợp cho buổi chiều dạo bộ và chụp ảnh hoàng hôn.",
+      "highlights": [
+        "Cầu treo qua sông Đăk Bla",
+        "Nhà rông Ba Na cao lớn",
+        "Hoàng hôn trên sông",
+        "Đời sống làng bản"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Không gian mở công cộng; chưa ghi nhận phí.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Tham quan tự do; cầu đông người qua lại, chú ý xe máy.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [11, 12, 1, 2, 3, 4],
+        "timeOfDay": ["afternoon", "evening"],
+        "seasonDescription": "Mùa khô, chiều hoàng hôn đẹp",
+        "weatherNotes": "Cầu rung nhẹ khi đông người, đi giữa cầu."
+      },
+      "transportation": {
+        "recommendedVehicles": ["car", "motorbike", "walking", "bicycle"],
+        "roadType": "Đường nội thị + đi bộ qua cầu",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường tốt; cầu treo đi bộ/xe máy",
+        "notes": "Cách trung tâm Kon Tum vài km."
+      },
+      "activities": [
+        "Dạo cầu treo",
+        "Tham quan nhà rông",
+        "Ngắm hoàng hôn sông Đăk Bla",
+        "Tìm hiểu văn hóa Ba Na"
+      ],
+      "travelNotes": [
+        "Đi giữa cầu khi đông người",
+        "Tôn trọng phong tục khi vào làng",
+        "Xin phép khi chụp ảnh người dân"
+      ],
+      "tags": ["cầu treo", "nhà rông", "ba na", "sông đăk bla"],
+      "suitableFor": ["family", "photography"],
+      "featured": false,
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-96list", "src-dantoc-kontu"]
+      }
+    },
+    {
+      "id": "kon-ko-tu",
+      "slug": "lang-kon-ko-tu",
+      "name": "Làng du lịch cộng đồng Kon Kơ Tu",
+      "region": "west",
+      "category": "village",
+      "categories": ["village", "cultural", "ecotourism"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Xã Đăk Rơ Wa",
+        "localDescription": "Làng cổ Ba Na bên sông Đăk Bla, cách trung tâm Kon Tum cũ khoảng 6 km về đông"
+      },
+      "coordinates": {
+        "lat": 14.352,
+        "lng": 108.045,
+        "precision": "approximate",
+        "note": "Ước lượng vị trí làng"
+      },
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1426604966848-d7adac402bff?auto=format&fit=crop&w=1600&q=80",
+          "alt": "Thung lũng xanh yên bình (ảnh minh họa làng bản)",
+          "credit": "Unsplash",
+          "sourceUrl": "https://images.unsplash.com/photo-1426604966848-d7adac402bff",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Làng cổ của người Ba Na bên dòng Đăk Bla, nơi lưu giữ nhà rông, nghề dệt và nếp sống cộng đồng.",
+      "description": "Kon Kơ Tu (Kon K'tu) là làng cổ của người Ba Na nằm bên sông Đăk Bla, cách trung tâm Kon Tum cũ khoảng 6 km về hướng đông. Làng giữ được không gian nhà sàn, nhà rông và nghề dệt thổ cẩm truyền thống, được xem như một khoảng lặng yên bình giữa nhịp sống phố thị. Những năm gần đây làng phát triển du lịch cộng đồng: khách có thể tìm hiểu đời sống Ba Na, thưởng thức ẩm thực bản địa và trải nghiệm dệt. Đây là điểm đến để chạm vào văn hóa Tây Nguyên một cách trực tiếp, tôn trọng cộng đồng chủ nhà.",
+      "highlights": [
+        "Làng cổ Ba Na bên sông",
+        "Nhà rông & nhà sàn",
+        "Nghề dệt thổ cẩm",
+        "Du lịch cộng đồng"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Theo dịch vụ cộng đồng; chưa xác minh giá.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Theo sắp xếp của làng; nên liên hệ trước.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [11, 12, 1, 2, 3, 4],
+        "timeOfDay": ["morning", "afternoon"],
+        "seasonDescription": "Mùa khô Tây Nguyên",
+        "weatherNotes": "Đường làng nhỏ; tôn trọng phong tục."
+      },
+      "transportation": {
+        "recommendedVehicles": ["car", "motorbike", "bicycle", "walking"],
+        "roadType": "Đường liên xã ven sông + đi bộ trong làng",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường làng, đi bộ là chính",
+        "notes": "Có thể đi xe đạp ven sông từ trung tâm."
+      },
+      "activities": [
+        "Tìm hiểu văn hóa Ba Na",
+        "Xem dệt thổ cẩm",
+        "Ẩm thực bản địa",
+        "Dạo làng ven sông"
+      ],
+      "travelNotes": [
+        "Liên hệ làng trước khi đến",
+        "Xin phép khi chụp ảnh",
+        "Tôn trọng không gian sinh hoạt cộng đồng"
+      ],
+      "tags": ["làng cổ", "ba na", "du lịch cộng đồng", "dệt"],
+      "suitableFor": ["family", "photography", "nature"],
+      "featured": false,
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-dantoc-kontu", "src-96list"]
+      }
+    },
+    {
+      "id": "dak-bla",
+      "slug": "song-dak-bla",
+      "name": "Sông Đăk Bla",
+      "region": "west",
+      "category": "ecotourism",
+      "categories": ["ecotourism", "cultural"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "",
+        "localDescription": "Chảy qua phường Kon Tum và xã Đăk Rơ Wa; dòng sông chảy ngược về phía tây"
+      },
+      "coordinates": {
+        "lat": 14.35,
+        "lng": 108.01,
+        "precision": "approximate",
+        "note": "Ước lượng đoạn sông qua trung tâm"
+      },
+      "images": [
+        {
+          "url": "https://images.pexels.com/photos/35671679/pexels-photo-35671679.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Thuyền gỗ trên sông lúc hoàng hôn (ảnh minh họa sông Việt Nam)",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/35671679/",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Dòng sông chảy ngược nổi tiếng của Tây Nguyên, ôm lấy Kon Tum và là trục cảnh quan của nhiều điểm đến.",
+      "description": "Đăk Bla là dòng sông đặc biệt của Tây Nguyên, nổi tiếng vì chảy ngược về phía tây thay vì đổ ra biển theo hướng đông. Sông ôm lấy trung tâm Kon Tum, gắn với cầu treo Kon Klor, làng Kon Kơ Tu và di tích Ngục Kon Tum ở hạ lưu. Bờ sông là không gian dạo bộ, cà phê và ngắm hoàng hôn được người dân lẫn du khách yêu thích. Đăk Bla không phải một điểm đến đơn lẻ mà là trục cảnh quan – văn hóa kết nối nhiều địa điểm phía tây Quảng Ngãi, mang lại chiều sâu cho hành trình khám phá Kon Tum.",
+      "highlights": [
+        "Dòng sông chảy ngược",
+        "Trục cảnh quan Kon Tum",
+        "Hoàng hôn bờ sông",
+        "Gắn với cầu treo & làng bản"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Không gian mở công cộng.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Tham quan tự do; đẹp nhất chiều hoàng hôn.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [11, 12, 1, 2, 3, 4],
+        "timeOfDay": ["evening", "morning"],
+        "seasonDescription": "Mùa khô, chiều hoàng hôn",
+        "weatherNotes": "Mùa mưa nước lớn, cẩn thận bờ sông."
+      },
+      "transportation": {
+        "recommendedVehicles": ["walking", "bicycle", "motorbike"],
+        "roadType": "Đường ven sông nội thị",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường tốt, dạo bộ/xe đạp",
+        "notes": "Kết hợp cầu Kon Klor, làng Kon Kơ Tu."
+      },
+      "activities": [
+        "Dạo bờ sông",
+        "Ngắm hoàng hôn",
+        "Cà phê ven sông",
+        "Chụp ảnh cầu treo"
+      ],
+      "travelNotes": [
+        "Cẩn thận bờ sông mùa nước lớn",
+        "Không xả rác xuống sông",
+        "Đi cùng nhóm buổi tối"
+      ],
+      "tags": ["sông", "chảy ngược", "hoàng hôn", "kon tum"],
+      "suitableFor": ["family", "photography"],
+      "featured": false,
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-dantoc-kontu"]
+      }
+    },
+    {
+      "id": "nguc-kon-tum",
+      "slug": "nguc-kon-tum",
+      "name": "Di tích Nhà ngục Kon Tum",
+      "region": "west",
+      "category": "historical",
+      "categories": ["historical", "cultural"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Phường Kon Tum",
+        "localDescription": "Hạ lưu sông Đăk Bla (trước 2025: phường Quyết Thắng, TP Kon Tum)"
+      },
+      "coordinates": {
+        "lat": 14.348,
+        "lng": 107.995,
+        "precision": "approximate",
+        "note": "Ước lượng khu di tích, cần kiểm tra thực địa"
+      },
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1600&q=80",
+          "alt": "Không gian tưởng niệm yên tĩnh (ảnh minh họa)",
+          "credit": "Unsplash",
+          "sourceUrl": "https://images.unsplash.com/photo-1447752875215-b2761acb3c5d",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Di tích quốc gia đặc biệt - nhà ngục thực dân Pháp, nơi ra đời chi bộ Đảng đầu tiên ở Bắc Tây Nguyên.",
+      "description": "Nhà ngục Kon Tum (Nhà đày Kon Tum) do thực dân Pháp xây dựng trong khoảng những năm 1905–1917, nằm ở hạ lưu sông Đăk Bla. Đây là nơi giam giữ tù chính trị, gắn với những năm đầu thập niên 1930 và sự ra đời của chi bộ Đảng đầu tiên tại Bắc Tây Nguyên. Di tích đã được xếp hạng Di tích quốc gia đặc biệt, là địa chỉ đỏ về lịch sử cách mạng của vùng. Với du khách, Ngục Kon Tum là điểm đến để hiểu một giai đoạn lịch sử đấu tranh gian khổ của Tây Nguyên, mang tính tưởng niệm và giáo dục truyền thống.",
+      "highlights": [
+        "Di tích quốc gia đặc biệt",
+        "Nhà ngục thực dân Pháp đầu thế kỷ XX",
+        "Chi bộ Đảng đầu tiên Bắc Tây Nguyên",
+        "Địa chỉ đỏ lịch sử"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Chưa xác minh phí chính thức.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Theo giờ mở cửa khu di tích; chưa xác minh khung giờ.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [],
+        "timeOfDay": ["morning", "afternoon"],
+        "seasonDescription": "Quanh năm",
+        "weatherNotes": "Không gian trang nghiêm, giữ trật tự."
+      },
+      "transportation": {
+        "recommendedVehicles": ["car", "motorbike", "walking"],
+        "roadType": "Đường nội thị Kon Tum",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường tốt",
+        "notes": "Gần bờ sông Đăk Bla, kết hợp nhà thờ gỗ."
+      },
+      "activities": [
+        "Tham quan di tích",
+        "Tìm hiểu lịch sử cách mạng",
+        "Tưởng niệm"
+      ],
+      "travelNotes": [
+        "Giữ trật tự, trang phục lịch sự",
+        "Đây là không gian tưởng niệm",
+        "Đi theo hướng dẫn của khu di tích"
+      ],
+      "tags": ["di tích", "lịch sử", "cách mạng", "quốc gia đặc biệt"],
+      "suitableFor": ["family"],
+      "featured": false,
+      "verification": {
+        "status": "verified",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-dsvh-nguc", "src-dcs-nguc", "src-96list"]
+      }
+    },
+    {
+      "id": "chu-mom-ray",
+      "slug": "vuon-quoc-gia-chu-mom-ray",
+      "name": "Vườn quốc gia Chư Mom Ray",
+      "region": "west",
+      "category": "mountain",
+      "categories": ["mountain", "ecotourism"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Xã Sa Thầy",
+        "localDescription": "Vùng rừng núi phía tây (trước 2025: H. Sa Thầy, Kon Tum)"
+      },
+      "coordinates": {
+        "lat": 14.48,
+        "lng": 107.72,
+        "precision": "approximate",
+        "note": "Ước lượng khu vực vườn quốc gia"
+      },
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1600&q=80",
+          "alt": "Đường rừng nguyên sinh (ảnh minh họa)",
+          "credit": "Unsplash",
+          "sourceUrl": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Vườn di sản ASEAN rộng lớn phía tây Ngọc Linh - kho tàng đa dạng sinh học của đại ngàn biên giới.",
+      "description": "Chư Mom Ray là vườn quốc gia được công nhận Vườn di sản ASEAN, nằm trên vùng chuyển tiếp giữa Tây Nguyên và Đông Dương, thuộc khu vực Sa Thầy. Vườn sở hữu hệ động thực vật phong phú cùng cảnh quan rừng núi biên giới hùng vĩ. Đây là điểm đến cho người yêu thiên nhiên, xem chim và trek có hướng dẫn; việc vào một số khu vực cần đăng ký với Ban quản lý. Chư Mom Ray đại diện cho hệ sinh thái rừng phía tây của tỉnh Quảng Ngãi mới, khác biệt với cao nguyên thông Măng Đen ở phía đông của vùng tây.",
+      "highlights": [
+        "Vườn di sản ASEAN",
+        "Đa dạng sinh học rừng chuyển tiếp",
+        "Cảnh quan núi biên giới",
+        "Xem chim, trek có hướng dẫn"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Liên hệ Ban quản lý; một số khu vực cần đăng ký, chưa xác minh phí.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Theo quy định Ban quản lý vườn.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [11, 12, 1, 2, 3, 4],
+        "timeOfDay": ["morning"],
+        "seasonDescription": "Mùa khô dễ đi rừng",
+        "weatherNotes": "Mùa mưa đường trơn, vắt nhiều; cần hướng dẫn."
+      },
+      "transportation": {
+        "recommendedVehicles": ["car", "motorbike", "walking"],
+        "roadType": "Đường đến bìa rừng + trek bộ",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường rừng, đi bộ cùng hướng dẫn",
+        "notes": "Đăng ký Ban quản lý trước khi vào lõi rừng."
+      },
+      "activities": [
+        "Trek có hướng dẫn",
+        "Xem chim",
+        "Khám phá đa dạng sinh học",
+        "Cắm trại (được phép)"
+      ],
+      "travelNotes": [
+        "Đăng ký trước với Ban quản lý",
+        "Không tự ý đi sâu vào lõi rừng",
+        "Mang đủ nước, thuốc côn trùng"
+      ],
+      "tags": ["vườn quốc gia", "asean", "trek", "đa dạng sinh học"],
+      "suitableFor": ["nature", "camping", "photography"],
+      "featured": false,
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-96list"]
+      }
+    },
+    {
+      "id": "ngoc-linh",
+      "slug": "dinh-ngoc-linh",
+      "name": "Đỉnh Ngọc Linh",
+      "region": "west",
+      "category": "mountain",
+      "categories": ["mountain", "ecotourism"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Xã Ngọc Linh",
+        "localDescription": "Dãy Ngọc Linh, giáp ranh Nam Trà My (Đà Nẵng); tiếp cận từ phía Kon Tum cũ"
+      },
+      "coordinates": {
+        "lat": 15.07,
+        "lng": 107.985,
+        "precision": "approximate",
+        "note": "Ước lượng khu vực đỉnh, cần kiểm tra thực địa"
+      },
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1600&q=80",
+          "alt": "Dãy núi mây phủ (ảnh minh họa)",
+          "credit": "Unsplash",
+          "sourceUrl": "https://images.unsplash.com/photo-1454496522488-7a8e488e8606",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Nóc nhà Tây Nguyên 2.598 m - xứ sở sâm Ngọc Linh và những biển mây trên sống núi.",
+      "description": "Ngọc Linh là khối núi cao nhất Tây Nguyên, đỉnh khoảng 2.598 m, nằm giáp ranh giữa vùng Kon Tum cũ và Nam Trà My (nay thuộc Đà Nẵng). Đây là xứ sở của sâm Ngọc Linh quý hiếm và là vùng đất linh thiêng với người Xê Đăng. Cung trek chinh phục đỉnh đi qua rừng rêu, thảm thực vật lùn và biển mây, dành cho người ưa thử thách có chuẩn bị thể lực và đi cùng đội có kinh nghiệm. Việc vào rừng cần tuân thủ quy định địa phương. Ngọc Linh là điểm đến thiên nhiên đỉnh cao của phía tây Quảng Ngãi mới.",
+      "highlights": [
+        "Đỉnh cao nhất Tây Nguyên 2.598 m",
+        "Rừng rêu & biển mây",
+        "Vùng sâm Ngọc Linh",
+        "Ý nghĩa linh thiêng với người Xê Đăng"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Cần đăng ký & hướng dẫn; chưa xác minh phí/dịch vụ.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Theo tour trek nhiều ngày và quy định địa phương.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [11, 12, 1, 2, 3, 4],
+        "timeOfDay": ["morning"],
+        "seasonDescription": "Mùa khô săn mây",
+        "weatherNotes": "Thời tiết thay đổi nhanh, lạnh; cần đồ giữ ấm."
+      },
+      "transportation": {
+        "recommendedVehicles": ["car", "walking"],
+        "roadType": "Ô tô đến chân núi + trek bộ nhiều ngày",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường rừng núi, trek khó",
+        "notes": "Đi cùng porter/hướng dẫn; làm thủ tục vào rừng."
+      },
+      "activities": [
+        "Trek chinh phục đỉnh",
+        "Săn mây",
+        "Cắm trại đón bình minh",
+        "Khám phá rừng rêu"
+      ],
+      "travelNotes": [
+        "Thể lực tốt, đi cùng đội kinh nghiệm",
+        "Thủ tục vào rừng theo quy định",
+        "Mang đồ giữ ấm, thời tiết đổi nhanh"
+      ],
+      "tags": ["trek", "săn mây", "sâm", "2598m"],
+      "suitableFor": ["nature", "camping", "photography"],
+      "featured": false,
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-mia-ngoclinh", "src-96list"]
+      }
+    },
+    {
+      "id": "kon-pring",
+      "slug": "lang-kon-pring",
+      "name": "Làng du lịch cộng đồng Kon Pring",
+      "region": "west",
+      "category": "village",
+      "categories": ["village", "cultural", "ecotourism"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Xã Măng Đen",
+        "localDescription": "Làng người Mơ Nâm gần Măng Đen (trước 2025: xã Đắk Long, H. Kon Plông)"
+      },
+      "coordinates": {
+        "lat": 12.135,
+        "lng": 108.27,
+        "precision": "approximate",
+        "note": "Ước lượng vị trí làng"
+      },
+      "images": [
+        {
+          "url": "https://images.pexels.com/photos/32727686/pexels-photo-32727686.jpeg?auto=compress&cs=tinysrgb&w=1600",
+          "alt": "Nghề đan thủ công truyền thống (ảnh minh họa làng nghề)",
+          "credit": "Pexels",
+          "sourceUrl": "https://www.pexels.com/photo/32727686/",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Làng người Mơ Nâm làm du lịch cộng đồng - homestay, cồng chiêng và nghề dệt bên suối.",
+      "description": "Kon Pring là làng của đồng bào Mơ Nâm (một nhánh Xơ Đăng) gần Măng Đen, nơi bà con mở homestay, biểu diễn cồng chiêng, dệt thổ cẩm và đãi khách rượu cần, cơm lam. Khác với các điểm tham quan tự do, Kon Pring vận hành theo mô hình du lịch cộng đồng: khách đặt dịch vụ để làng chuẩn bị chương trình. Đây là cách chạm vào văn hóa Tây Nguyên trực tiếp và tử tế, đồng thời tạo sinh kế cho cộng đồng. Làng phù hợp cho nhóm muốn trải nghiệm đời sống bản địa qua một đêm homestay.",
+      "highlights": [
+        "Homestay cộng đồng Mơ Nâm",
+        "Đêm cồng chiêng & rượu cần",
+        "Nghề dệt thổ cẩm",
+        "Ẩm thực cơm lam, cá suối"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Theo dịch vụ cộng đồng (homestay, chương trình); chưa xác minh giá.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Theo đặt dịch vụ của làng; nên đặt trước.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [11, 12, 1, 2, 3, 4],
+        "timeOfDay": ["afternoon", "evening"],
+        "seasonDescription": "Mùa khô; tối lạnh",
+        "weatherNotes": "Mang áo ấm cho đêm homestay."
+      },
+      "transportation": {
+        "recommendedVehicles": ["car", "motorbike", "walking"],
+        "roadType": "Đường Măng Đen + đường làng",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường làng nhỏ",
+        "notes": "Cách trung tâm Măng Đen vài km; đặt trước."
+      },
+      "activities": [
+        "Homestay nhà sàn",
+        "Đêm cồng chiêng",
+        "Xem dệt thổ cẩm",
+        "Ẩm thực bản địa"
+      ],
+      "travelNotes": [
+        "Đặt dịch vụ trước để làng chuẩn bị",
+        "Xin phép khi chụp ảnh người dân",
+        "Tôn trọng phong tục, không gian thờ tự"
+      ],
+      "tags": ["homestay", "cồng chiêng", "mơ nâm", "du lịch cộng đồng"],
+      "suitableFor": ["family", "photography", "nature"],
+      "featured": false,
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-vnexpress-mangden", "src-96list"]
+      }
+    },
+    {
+      "id": "nga-ba-dong-duong",
+      "slug": "nga-ba-dong-duong",
+      "name": "Cột mốc ngã ba Đông Dương",
+      "region": "west",
+      "category": "historical",
+      "categories": ["historical", "mountain"],
+      "address": {
+        "province": "Quảng Ngãi",
+        "commune": "Xã Bờ Y",
+        "localDescription": "Ngã ba biên giới Việt Nam – Lào – Campuchia (trước 2025: xã Pờ Y, H. Ngọc Hồi)"
+      },
+      "coordinates": {
+        "lat": 14.69,
+        "lng": 107.55,
+        "precision": "approximate",
+        "note": "Ước lượng khu vực cột mốc, cần kiểm tra thực địa"
+      },
+      "images": [
+        {
+          "url": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=80",
+          "alt": "Núi rừng biên giới (ảnh minh họa)",
+          "credit": "Unsplash",
+          "sourceUrl": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b",
+          "isIllustrative": true
+        }
+      ],
+      "shortDescription": "Nơi một tiếng gà gáy ba nước cùng nghe - cột mốc ngã ba biên giới Việt Nam, Lào, Campuchia.",
+      "description": "Cột mốc ngã ba Đông Dương nằm ở khu vực xã Bờ Y, là điểm tiếp giáp biên giới của ba nước Việt Nam, Lào và Campuchia. Nơi đây gắn với câu nói nổi tiếng một tiếng gà gáy ba nước cùng nghe, là điểm check-in mang ý nghĩa chủ quyền và địa lý đặc biệt của vùng tây Quảng Ngãi. Khu vực đồi núi, cửa khẩu quốc tế Bờ Y gần đó tạo nên không gian biên giới riêng biệt. Du khách đến để chụp ảnh cột mốc, cảm nhận vị trí ngã ba Đông Dương và tìm hiểu vùng đất biên giới; cần tuân thủ quy định khu vực biên giới.",
+      "highlights": [
+        "Ngã ba biên giới ba nước",
+        "Cột mốc chủ quyền",
+        "Câu nói một tiếng gà gáy ba nước",
+        "Không gian biên giới Tây Nguyên"
+      ],
+      "ticket": {
+        "price": null,
+        "currency": "VND",
+        "description": "Chưa xác minh phí; khu vực biên giới cần tuân thủ quy định.",
+        "isVerified": false
+      },
+      "openingHours": {
+        "description": "Tham quan theo quy định khu vực biên giới; chưa xác minh khung giờ.",
+        "isVerified": false
+      },
+      "bestTimeToVisit": {
+        "months": [11, 12, 1, 2, 3, 4],
+        "timeOfDay": ["morning", "afternoon"],
+        "seasonDescription": "Mùa khô Tây Nguyên",
+        "weatherNotes": "Mang giấy tờ tùy thân; tuân thủ quy định biên giới."
+      },
+      "transportation": {
+        "recommendedVehicles": ["car", "motorbike"],
+        "roadType": "Đường đến khu vực cửa khẩu Bờ Y",
+        "roadWidthMeters": null,
+        "roadCondition": "Đường tốt; một số đoạn đồi",
+        "notes": "Mang giấy tờ; hỏi quy định khu vực biên giới trước khi đi."
+      },
+      "activities": [
+        "Chụp ảnh cột mốc",
+        "Tìm hiểu địa lý ngã ba Đông Dương",
+        "Tham quan vùng biên giới"
+      ],
+      "travelNotes": [
+        "Mang giấy tờ tùy thân",
+        "Tuân thủ quy định khu vực biên giới",
+        "Không vượt rào/khu vực cấm"
+      ],
+      "tags": ["biên giới", "cột mốc", "ngã ba đông dương", "check-in"],
+      "suitableFor": ["photography", "nature"],
+      "featured": false,
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-96list"]
+      }
+    }
+  ],
+  "itineraries": [
+    {
+      "id": "ly-son-2n1d",
+      "slug": "ly-son-2-ngay-1-dem",
+      "title": "Lý Sơn - đảo thiêng giữa biển",
+      "region": "east",
+      "duration": { "days": 2, "nights": 1 },
+      "shortDescription": "Một đêm trên đảo núi lửa: Hang Câu, chùa Hang, đỉnh Thới Lới, Cổng Tò Vò và đảo Bé.",
+      "coverImage": "https://images.pexels.com/photos/34291922/pexels-photo-34291922.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "tags": ["biển đảo", "văn hóa", "2 ngày 1 đêm"],
+      "estimatedBudget": {
+        "min": null,
+        "max": null,
+        "currency": "VND",
+        "note": "Chưa đủ căn cứ ước tính chi phí."
+      },
+      "themes": ["nature", "cultural"],
+      "days": [
+        {
+          "day": 1,
+          "title": "Vòng quanh đảo Lớn",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "ly-son",
+              "activity": "Tàu cao tốc Sa Kỳ ra Lý Sơn, nhận phòng",
+              "durationMinutes": null,
+              "notes": "Giờ tàu theo hãng, đặt trước; không cố định giờ."
+            },
+            {
+              "time": "Trưa",
+              "destinationId": "hang-cau",
+              "activity": "Hang Câu & chùa Hang",
+              "durationMinutes": null,
+              "notes": "Ăn trưa hải sản trên đảo."
+            },
+            {
+              "time": "Chiều",
+              "destinationId": "thoi-loi",
+              "activity": "Đỉnh Thới Lới & cột cờ",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Hoàng hôn",
+              "destinationId": "cong-to-vo",
+              "activity": "Ngắm hoàng hôn Cổng Tò Vò",
+              "durationMinutes": null,
+              "notes": "Đẹp nhất chiều muộn."
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "title": "Đảo Bé & trở về",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "dao-be",
+              "activity": "Cano sang đảo Bé, lặn ngắm san hô",
+              "durationMinutes": null,
+              "notes": "Phụ thuộc thời tiết biển."
+            },
+            {
+              "time": "Trưa",
+              "destinationId": "ly-son",
+              "activity": "Về đảo Lớn, mua tỏi & đặc sản",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Chiều",
+              "destinationId": null,
+              "activity": "Tàu về Sa Kỳ, kết thúc",
+              "durationMinutes": null,
+              "notes": "Đặt vé khứ hồi trước."
+            }
+          ]
+        }
+      ],
+      "importantNotes": [
+        "Đặt vé tàu khứ hồi & phòng trước 1–2 tuần mùa hè",
+        "Theo dõi thời tiết, dự phòng ngày trễ tàu",
+        "Mang tiền mặt & thuốc say sóng"
+      ],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-wiki-lyson", "src-vinpearl-lyson"]
+      }
+    },
+    {
+      "id": "east-heritage-1-day",
+      "slug": "dong-quang-ngai-1-ngay",
+      "title": "Một ngày di sản Đông Quảng Ngãi",
+      "region": "east",
+      "duration": { "days": 1, "nights": 0 },
+      "shortDescription": "Thiên Ấn, thành cổ Châu Sa, khu chứng tích Sơn Mỹ và biển Mỹ Khê trong một ngày gọn nhẹ.",
+      "coverImage": "https://images.pexels.com/photos/31658766/pexels-photo-31658766.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "tags": ["lịch sử", "văn hóa", "1 ngày"],
+      "estimatedBudget": {
+        "min": null,
+        "max": null,
+        "currency": "VND",
+        "note": "Chưa ước tính."
+      },
+      "themes": ["cultural", "nature"],
+      "days": [
+        {
+          "day": 1,
+          "title": "Di sản & biển",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "thien-an",
+              "activity": "Chùa Thiên Ấn & ngắm sông Trà",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Trưa",
+              "destinationId": "thanh-co-chau-sa",
+              "activity": "Thành cổ Châu Sa",
+              "durationMinutes": null,
+              "notes": "Ăn trưa gần khu vực."
+            },
+            {
+              "time": "Chiều",
+              "destinationId": "son-my",
+              "activity": "Khu chứng tích Sơn Mỹ",
+              "durationMinutes": null,
+              "notes": "Giữ trang nghiêm."
+            },
+            {
+              "time": "Cuối chiều",
+              "destinationId": "my-khe",
+              "activity": "Tắm biển Mỹ Khê, ăn hải sản",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        }
+      ],
+      "importantNotes": [
+        "Các điểm gần nhau, ô tô/xe máy thuận tiện",
+        "Trang phục lịch sự khi vào di tích, chùa",
+        "Mang đồ bơi cho cuối chiều"
+      ],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-phuong-tqt", "src-dulichqngai"]
+      }
+    },
+    {
+      "id": "east-coast-3n2d",
+      "slug": "bien-muoi-dong-quang-ngai",
+      "title": "Biển & muối Đông Quảng Ngãi",
+      "region": "east",
+      "duration": { "days": 3, "nights": 2 },
+      "shortDescription": "Mỹ Khê – Sơn Mỹ – Sa Huỳnh – đồng muối Tuyết Diêm: trục biển và văn hóa phía đông.",
+      "coverImage": "https://images.pexels.com/photos/40505449/pexels-photo-40505449.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "tags": ["biển", "làng nghề", "3 ngày 2 đêm"],
+      "estimatedBudget": {
+        "min": null,
+        "max": null,
+        "currency": "VND",
+        "note": "Chưa ước tính."
+      },
+      "themes": ["nature", "cultural"],
+      "days": [
+        {
+          "day": 1,
+          "title": "Mỹ Khê & Sơn Mỹ",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "my-khe",
+              "activity": "Tắm biển Mỹ Khê",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Chiều",
+              "destinationId": "son-my",
+              "activity": "Khu chứng tích Sơn Mỹ",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Tối",
+              "destinationId": null,
+              "activity": "Nghỉ đêm trung tâm Quảng Ngãi",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "title": "Về Sa Huỳnh",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": null,
+              "activity": "Di chuyển Sa Huỳnh (~60 km)",
+              "durationMinutes": null,
+              "notes": "Ô tô thuận tiện."
+            },
+            {
+              "time": "Trưa",
+              "destinationId": "sa-huynh",
+              "activity": "Biển Sa Huỳnh & đầm An Khê",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Chiều",
+              "destinationId": "dong-muoi-sa-huynh",
+              "activity": "Đồng muối Tuyết Diêm hoàng hôn",
+              "durationMinutes": null,
+              "notes": "Xin phép diêm dân."
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "title": "Làng chài & trở về",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "dong-muoi-sa-huynh",
+              "activity": "Đồng muối bình minh",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Trưa",
+              "destinationId": "sa-huynh",
+              "activity": "Mua muối, cá cơm làm quà",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Chiều",
+              "destinationId": null,
+              "activity": "Về Quảng Ngãi, kết thúc",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        }
+      ],
+      "importantNotes": [
+        "Mùa muối đẹp nhất mùa nắng",
+        "Xin phép trước khi chụp diêm dân",
+        "Chặng Quảng Ngãi – Sa Huỳnh ~60 km"
+      ],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-baovanhoa-salt", "src-96list"]
+      }
+    },
+    {
+      "id": "mang-den-2n1d",
+      "slug": "mang-den-2-ngay-1-dem",
+      "title": "Măng Đen - bản tình ca đại ngàn",
+      "region": "west",
+      "duration": { "days": 2, "nights": 1 },
+      "shortDescription": "Hai ngày sống chậm giữa rừng thông: thác Pa Sỹ, hồ Đăk Ke, Đức Mẹ Măng Đen và làng Kon Pring.",
+      "coverImage": "https://images.pexels.com/photos/33666439/pexels-photo-33666439.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "tags": ["núi rừng", "sinh thái", "2 ngày 1 đêm"],
+      "estimatedBudget": {
+        "min": null,
+        "max": null,
+        "currency": "VND",
+        "note": "Chưa ước tính."
+      },
+      "themes": ["nature", "cultural"],
+      "days": [
+        {
+          "day": 1,
+          "title": "Thác & hồ",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "mang-den",
+              "activity": "Đến Măng Đen, cà phê rừng thông",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Trưa",
+              "destinationId": "thac-pa-sy",
+              "activity": "KDL sinh thái & thác Pa Sỹ",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Chiều",
+              "destinationId": "ho-dak-ke",
+              "activity": "Dạo hồ Đăk Ke",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Tối",
+              "destinationId": null,
+              "activity": "Gà nướng cơm lam, rượu cần",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "title": "Tâm linh & làng bản",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "duc-me-mang-den",
+              "activity": "Trung tâm hành hương Đức Mẹ Măng Đen",
+              "durationMinutes": null,
+              "notes": "Giữ trang nghiêm."
+            },
+            {
+              "time": "Trưa",
+              "destinationId": "kon-pring",
+              "activity": "Làng Kon Pring: dệt, chuyện Mơ Nâm",
+              "durationMinutes": null,
+              "notes": "Đặt dịch vụ trước."
+            },
+            {
+              "time": "Chiều",
+              "destinationId": null,
+              "activity": "Mua đặc sản, xuống đèo về",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        }
+      ],
+      "importantNotes": [
+        "Mang áo ấm kể cả mùa hè",
+        "Đặt homestay Kon Pring trước",
+        "Đèo sương mù đi chậm"
+      ],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-vnexpress-mangden", "src-wiki-ducme"]
+      }
+    },
+    {
+      "id": "kon-tum-culture-2n1d",
+      "slug": "van-hoa-kon-tum",
+      "title": "Văn hóa Kon Tum - nhà thờ, làng bản & ký ức",
+      "region": "west",
+      "duration": { "days": 2, "nights": 1 },
+      "shortDescription": "Nhà thờ gỗ, Ngục Kon Tum, cầu treo Kon Klor, làng Kon Kơ Tu và sông Đăk Bla.",
+      "coverImage": "https://images.pexels.com/photos/34503141/pexels-photo-34503141.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "tags": ["văn hóa", "lịch sử", "2 ngày 1 đêm"],
+      "estimatedBudget": {
+        "min": null,
+        "max": null,
+        "currency": "VND",
+        "note": "Chưa ước tính."
+      },
+      "themes": ["cultural"],
+      "days": [
+        {
+          "day": 1,
+          "title": "Trung tâm Kon Tum",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "nha-tho-go",
+              "activity": "Nhà thờ gỗ trăm tuổi",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Trưa",
+              "destinationId": "nguc-kon-tum",
+              "activity": "Di tích Nhà ngục Kon Tum",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Chiều",
+              "destinationId": "kon-klor",
+              "activity": "Cầu treo & nhà rông Kon Klor",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Hoàng hôn",
+              "destinationId": "dak-bla",
+              "activity": "Ngắm hoàng hôn sông Đăk Bla",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "title": "Làng bản ven sông",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "kon-ko-tu",
+              "activity": "Làng Kon Kơ Tu: dệt, đời sống Ba Na",
+              "durationMinutes": null,
+              "notes": "Liên hệ làng trước."
+            },
+            {
+              "time": "Trưa",
+              "destinationId": null,
+              "activity": "Ẩm thực bản địa, mua thổ cẩm",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Chiều",
+              "destinationId": null,
+              "activity": "Kết thúc hoặc nối tuyến Măng Đen",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        }
+      ],
+      "importantNotes": [
+        "Các điểm gần trung tâm, đi bộ/xe đạp được",
+        "Trang phục kín đáo khi vào nhà thờ, di tích",
+        "Liên hệ làng Kon Kơ Tu trước"
+      ],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-wiki-church", "src-dsvh-nguc", "src-dantoc-kontu"]
+      }
+    },
+    {
+      "id": "east-west-4n3d",
+      "slug": "xuyen-dong-tay",
+      "title": "Xuyên Đông – Tây Quảng Ngãi",
+      "region": "both",
+      "duration": { "days": 4, "nights": 3 },
+      "shortDescription": "Hành trình biểu tượng của tỉnh mới: biển Mỹ Khê, văn hóa Kon Tum rồi lên cao nguyên Măng Đen.",
+      "coverImage": "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1600&q=80",
+      "tags": ["xuyên vùng", "thiên nhiên", "4 ngày 3 đêm"],
+      "estimatedBudget": {
+        "min": null,
+        "max": null,
+        "currency": "VND",
+        "note": "Chưa ước tính."
+      },
+      "themes": ["nature", "cultural"],
+      "days": [
+        {
+          "day": 1,
+          "title": "Phía Đông",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "thien-an",
+              "activity": "Chùa Thiên Ấn",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Chiều",
+              "destinationId": "my-khe",
+              "activity": "Biển Mỹ Khê",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Tối",
+              "destinationId": null,
+              "activity": "Nghỉ đêm Quảng Ngãi",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "title": "Vượt lên Tây Nguyên",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": null,
+              "activity": "Ô tô theo QL24 lên Kon Tum (~200 km)",
+              "durationMinutes": null,
+              "notes": "Chặng dài, thuê xe có tài xế kinh nghiệm."
+            },
+            {
+              "time": "Chiều",
+              "destinationId": "nha-tho-go",
+              "activity": "Nhà thờ gỗ Kon Tum",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Hoàng hôn",
+              "destinationId": "kon-klor",
+              "activity": "Cầu treo Kon Klor & sông Đăk Bla",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "title": "Măng Đen",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "mang-den",
+              "activity": "Vượt đèo lên Măng Đen, rừng thông",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Trưa",
+              "destinationId": "thac-pa-sy",
+              "activity": "Thác Pa Sỹ & cơm lam gà nướng",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Chiều",
+              "destinationId": "ho-dak-ke",
+              "activity": "Hồ Đăk Ke",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "title": "Tâm linh & trở về",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "duc-me-mang-den",
+              "activity": "Đức Mẹ Măng Đen",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Trưa",
+              "destinationId": null,
+              "activity": "Mua đặc sản, kết thúc hành trình",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        }
+      ],
+      "importantNotes": [
+        "Chặng dài nhất ~200 km đường đèo",
+        "Giãn thêm 1 ngày nếu đi trẻ nhỏ",
+        "Đặt xe & phòng trước mùa cao điểm"
+      ],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-vnexpress-mangden", "src-wiki-church"]
+      }
+    }
+  ],
+  "cultureArticles": [
+    {
+      "id": "sa-huynh-culture",
+      "title": "Văn hóa Sa Huỳnh",
+      "region": "east",
+      "tag": "Khảo cổ",
+      "summary": "Nền văn hóa khảo cổ rực rỡ của miền Trung, đặt tên theo phát hiện tại Sa Huỳnh đầu thế kỷ XX.",
+      "content": [
+        "Những mộ chum gốm, trang sức mã não và công cụ sắt được phát hiện tại Sa Huỳnh đầu thế kỷ XX đã đặt tên cho một nền văn hóa khảo cổ tồn tại cách đây khoảng 2.500–3.000 năm.",
+        "Cư dân Sa Huỳnh biết làm muối, trồng lúa, đúc gốm và giao thương rộng; nhiều kỹ thuật làm muối cổ còn được diêm dân Sa Huỳnh kế thừa đến ngày nay."
+      ],
+      "image": "https://images.pexels.com/photos/40505426/pexels-photo-40505426.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "verification": { "status": "partial", "sources": ["src-baovanhoa-salt"] }
+    },
+    {
+      "id": "champa-chau-sa",
+      "title": "Dấu ấn Champa & thành cổ Châu Sa",
+      "region": "east",
+      "tag": "Lịch sử",
+      "summary": "Tòa thành đất Chăm bên sông Trà Khúc kể về một lớp trầm tích Champa trên vùng đất Quảng Ngãi.",
+      "content": [
+        "Trước khi về Đại Việt, vùng đất Quảng Ngãi mang dấu ấn vương quốc Champa. Thành cổ Châu Sa là tòa thành đất hiếm hoi còn dấu vết khá rõ, phản ánh kỹ thuật đắp thành và tổ chức phòng thủ của cư dân cổ.",
+        "Các đợt khai quật đã phát hiện nhiều hiện vật quý, giúp hình dung đời sống và tín ngưỡng Champa trên lưu vực sông Trà Khúc."
+      ],
+      "image": "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1200&q=80",
+      "verification": { "status": "partial", "sources": ["src-dantoc-chausa"] }
+    },
+    {
+      "id": "hoang-sa-flotilla",
+      "title": "Đội Hoàng Sa & lễ khao lề thế lính",
+      "region": "east",
+      "tag": "Biển đảo",
+      "summary": "Lý Sơn là quê của những cai đội Hoàng Sa dong buồm ra Bắc Hải, để lại lễ khao lề tri ân người lính biển.",
+      "content": [
+        "Từ thế kỷ XVII, những cai đội Hoàng Sa quê Lý Sơn dong thuyền ra quần đảo Hoàng Sa và Bắc Hải đo đạc, hải trình và khai thác hải vật. Nhiều người một đi không trở lại.",
+        "Lễ khao lề thế lính Hoàng Sa là nghi lễ tri ân và thế mạng cho người lính biển xưa, được ghi danh di sản văn hóa phi vật thể quốc gia, với đoàn thuyền lễ và hình nhân thả biển."
+      ],
+      "image": "https://images.pexels.com/photos/34291907/pexels-photo-34291907.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "verification": { "status": "partial", "sources": ["src-wiki-lyson"] }
+    },
+    {
+      "id": "tay-nguyen-gong",
+      "title": "Không gian văn hóa cồng chiêng Tây Nguyên",
+      "region": "west",
+      "tag": "Di sản UNESCO",
+      "summary": "Tiếng chiêng, vòng xoang và nhà rông - không gian văn hóa đã được UNESCO ghi danh.",
+      "content": [
+        "Phía tây Quảng Ngãi (Kon Tum cũ) nằm trong Không gian văn hóa cồng chiêng Tây Nguyên, di sản đã được UNESCO ghi danh. Cồng chiêng gắn với lễ hội, vòng xoang quanh nhà rông và đời sống tâm linh của nhiều cộng đồng.",
+        "Mỗi dân tộc có cách đánh chiêng, bài chiêng và nghi lễ riêng; cồng chiêng không chỉ là nhạc cụ mà là phương tiện giao tiếp với thần linh và cộng đồng."
+      ],
+      "image": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80",
+      "verification": {
+        "status": "partial",
+        "sources": ["src-vnexpress-mangden"]
+      }
+    },
+    {
+      "id": "ba-na-people",
+      "title": "Người Ba Na & nhà rông",
+      "region": "west",
+      "tag": "Cộng đồng",
+      "summary": "Cộng đồng Ba Na quanh Kon Tum với nhà rông, nghề dệt và nếp sống làng bản ven sông Đăk Bla.",
+      "content": [
+        "Người Ba Na sinh sống tập trung quanh Kon Tum, tiêu biểu là các làng Kon Klor, Kon Kơ Tu bên sông Đăk Bla. Nhà rông là nhà sinh hoạt cộng đồng cao lớn, biểu tượng kiến trúc và là nơi tụ họp, lễ hội của làng.",
+        "Người Ba Na có nghề dệt thổ cẩm, ẩm thực cơm lam, rượu cần và các lễ hội nông nghiệp riêng, khác biệt với các cộng đồng Xơ Đăng hay Mơ Nâm lân cận."
+      ],
+      "image": "https://images.pexels.com/photos/35186448/pexels-photo-35186448.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "verification": { "status": "partial", "sources": ["src-dantoc-kontu"] }
+    },
+    {
+      "id": "xo-dang-mo-nam",
+      "title": "Người Xơ Đăng & nhánh Mơ Nâm",
+      "region": "west",
+      "tag": "Cộng đồng",
+      "summary": "Cộng đồng Xơ Đăng và nhánh Mơ Nâm ở vùng Kon Plông, gắn với cồng chiêng, dệt và du lịch cộng đồng.",
+      "content": [
+        "Người Xơ Đăng cư trú rộng ở phía tây, trong đó nhánh Mơ Nâm sinh sống quanh Kon Plông – Măng Đen. Làng Kon Pring là ví dụ về cộng đồng Mơ Nâm làm du lịch cộng đồng với homestay, cồng chiêng và nghề dệt.",
+        "Văn hóa Xơ Đăng/Mơ Nâm có nhà sàn, lễ hội mừng lúa mới và tri thức rừng núi phong phú, gắn với vùng sâm và dược liệu quý của cao nguyên."
+      ],
+      "image": "https://images.pexels.com/photos/32727686/pexels-photo-32727686.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "verification": {
+        "status": "partial",
+        "sources": ["src-vnexpress-mangden", "src-mia-ngoclinh"]
+      }
+    },
+    {
+      "id": "hre-co-people",
+      "title": "Người Hrê & người Co vùng núi phía đông",
+      "region": "east",
+      "tag": "Cộng đồng",
+      "summary": "Các cộng đồng Hrê, Co ở Trà Bồng, Minh Long, Sơn Tây - vùng núi và văn hóa riêng của phía đông.",
+      "content": [
+        "Không chỉ có biển, phía đông Quảng Ngãi còn có vùng núi của người Hrê (Sơn Hà, Minh Long) và người Co (Trà Bồng, Bắc Trà My giáp ranh). Mỗi cộng đồng có tiếng nói, trang phục và lễ hội riêng.",
+        "Người Co gắn với vùng quế Trà Bồng; người Hrê có nghề trồng chè, lúa nước và văn hóa cồng chiêng riêng ở vùng núi Minh Long, gần thác Trắng."
+      ],
+      "image": "https://images.pexels.com/photos/31658766/pexels-photo-31658766.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "verification": {
+        "status": "partial",
+        "sources": ["src-sovhttdl-thactrang"]
+      }
+    },
+    {
+      "id": "traditional-crafts",
+      "title": "Làng nghề truyền thống hai miền",
+      "region": "both",
+      "tag": "Làng nghề",
+      "summary": "Kẹo gương, đường phèn, thổ cẩm, đan gùi - những nghề thủ công gói trọn vị và hồn Quảng Ngãi.",
+      "content": [
+        "Phía đông có nghề kẹo gương, mạch nha, đường phèn gắn với vùng mía đường xứ Quảng; phía tây có nghề dệt thổ cẩm Ba Na, Xơ Đăng và đan gùi tre nứa.",
+        "Các làng nghề vừa tạo sinh kế vừa lưu giữ kỹ thuật thủ công truyền thống; nhiều sản phẩm đã thành đặc sản và quà du lịch, là cầu nối giữa văn hóa và trải nghiệm du khách."
+      ],
+      "image": "https://images.pexels.com/photos/2928381/pexels-photo-2928381.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "verification": { "status": "partial", "sources": ["src-dulichqngai"] }
+    },
+    {
+      "id": "two-region-cuisine",
+      "title": "Ẩm thực hai miền Đông – Tây",
+      "region": "both",
+      "tag": "Ẩm thực",
+      "summary": "Từ don sông Trà, cá bống kho tiêu đến gỏi lá, cơm lam, rượu cần - bản đồ vị giác của tỉnh mới.",
+      "content": [
+        "Phía đông nổi với don, cá bống sông Trà kho tiêu, tỏi Lý Sơn, kẹo gương, đường phèn và hải sản biển. Phía tây là gỏi lá, gà nướng cơm lam, xôi măng, rượu cần và rau xứ lạnh Măng Đen.",
+        "Sự khác biệt nguyên liệu và cách chế biến giữa biển và rừng tạo nên bản đồ ẩm thực phong phú, là lý do để du khách đi trọn cả hai miền trong một hành trình."
+      ],
+      "image": "https://images.pexels.com/photos/5865653/pexels-photo-5865653.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "verification": { "status": "partial", "sources": ["src-dulichqngai"] }
+    }
+  ],
+  "festivals": [
+    {
+      "id": "khao-le-hoang-sa",
+      "name": "Lễ khao lề thế lính Hoàng Sa",
+      "region": "east",
+      "description": "Nghi lễ tri ân và thế mạng cho lính Hoàng Sa xưa, với đoàn thuyền lễ và hình nhân thả biển; di sản văn hóa phi vật thể quốc gia.",
+      "location": "Đặc khu Lý Sơn (đình làng An Hải)",
+      "time": {
+        "type": "lunar",
+        "description": "Khoảng tháng 3 âm lịch hằng năm; ngày cụ thể thay đổi theo năm, chưa quy đổi ngày dương lịch."
+      },
+      "activities": [
+        "Rước thuyền lễ",
+        "Nghi lễ thế lính",
+        "Thả hình nhân xuống biển"
+      ],
+      "images": [],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-wiki-lyson"]
+      }
+    },
+    {
+      "id": "dua-thuyen-tu-linh",
+      "name": "Lễ hội đua thuyền tứ linh Lý Sơn",
+      "region": "east",
+      "description": "Bốn thuyền Long – Lân – Quy – Phụng đua trên biển đầu năm, cầu mưa thuận gió hòa cho mùa biển mới.",
+      "location": "Đặc khu Lý Sơn",
+      "time": {
+        "type": "lunar",
+        "description": "Dịp Tết Nguyên đán (khoảng mùng 4–8 tháng Giêng âm lịch); lịch âm, không cố định ngày dương."
+      },
+      "activities": ["Đua thuyền tứ linh", "Lễ cầu ngư đầu năm"],
+      "images": [],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-wiki-lyson"]
+      }
+    },
+    {
+      "id": "nghinh-ong",
+      "name": "Lễ nghinh Ông (cá Ông) ven biển",
+      "region": "east",
+      "description": "Tín ngưỡng thờ cá Ông của cư dân vạn chài, cầu bình an cho người đi biển; tổ chức tại các lăng Ông ven biển.",
+      "location": "Các làng chài ven biển Quảng Ngãi",
+      "time": {
+        "type": "lunar",
+        "description": "Theo lịch lễ hội từng lăng Ông (lịch âm); ngày thay đổi theo năm và địa phương."
+      },
+      "activities": [
+        "Rước sắc thần",
+        "Nghinh Ông",
+        "Hát bả trạo / nghi lễ biển"
+      ],
+      "images": [],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-dulichqngai"]
+      }
+    },
+    {
+      "id": "mung-lua-moi",
+      "name": "Lễ mừng lúa mới & cồng chiêng Tây Nguyên",
+      "region": "west",
+      "description": "Lễ hội nông nghiệp của các cộng đồng Ba Na, Xơ Đăng, Mơ Nâm: tạ ơn thần linh, vòng xoang quanh nhà rông, rượu cần và tiếng chiêng.",
+      "location": "Các làng bản phía tây (Kon Tum cũ)",
+      "time": {
+        "type": "seasonal",
+        "description": "Sau mùa thu hoạch, theo lịch nông nghiệp và từng cộng đồng; không cố định một ngày dương lịch."
+      },
+      "activities": [
+        "Đánh cồng chiêng",
+        "Múa xoang",
+        "Uống rượu cần, lễ tạ ơn"
+      ],
+      "images": [],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-vnexpress-mangden"]
+      }
+    },
+    {
+      "id": "dien-truong-ba",
+      "name": "Lễ hội điện Trường Bà",
+      "region": "east",
+      "description": "Ngôi điện thờ giao thoa tín ngưỡng Việt – Chăm – Co ở Trà Bồng; lễ hội là dịp gặp gỡ của cộng đồng các dân tộc vùng quế.",
+      "location": "Trà Bồng",
+      "time": {
+        "type": "lunar",
+        "description": "Theo lịch lễ hội địa phương (lịch âm); chưa xác minh ngày cụ thể, cần kiểm tra từng năm."
+      },
+      "activities": ["Nghi lễ tế", "Hoạt động văn hóa dân gian"],
+      "images": [],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-dulichqngai"]
+      }
+    },
+    {
+      "id": "mang-den-festival",
+      "name": "Ngày hội văn hóa – du lịch Măng Đen",
+      "region": "west",
+      "description": "Sự kiện văn hóa, du lịch và hoa mai anh đào của cao nguyên Măng Đen những năm gần đây; quảng bá hình ảnh và sản vật địa phương.",
+      "location": "Xã Măng Đen",
+      "time": {
+        "type": "seasonal",
+        "description": "Thường gắn mùa hoa mai anh đào (xuân) hoặc dịp du lịch; ngày tổ chức thay đổi theo năm, chưa cố định."
+      },
+      "activities": [
+        "Trình diễn văn hóa các dân tộc",
+        "Trưng bày sản vật",
+        "Ngắm hoa mai anh đào"
+      ],
+      "images": [],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-vnexpress-mangden"]
+      }
+    }
+  ],
+  "products": [
+    {
+      "id": "toi-ly-son",
+      "name": "Tỏi Lý Sơn",
+      "category": "dac-san-bien",
+      "price": 120000,
+      "unit": "kg",
+      "image": "https://images.pexels.com/photos/4033042/pexels-photo-4033042.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "summary": "Tỏi trồng trên đất núi lửa pha cát san hô, thơm cay nồng đặc trưng của đảo.",
+      "description": "Được trồng trên đất đỏ bazan pha cát san hô và bón bằng rong biển, tỏi Lý Sơn có tép nhỏ, trắng, thơm và cay dịu khác biệt. Tỏi cô đơn (một tép) là loại được săn đón nhất.",
+      "origin": "Đặc khu Lý Sơn",
+      "status": "demo",
+      "badge": "Đặc sản đảo"
+    },
+    {
+      "id": "ca-com-say",
+      "name": "Cá cơm sấy Lý Sơn",
+      "category": "dac-san-bien",
+      "price": 95000,
+      "unit": "hộp 300 g",
+      "image": "https://images.pexels.com/photos/26051220/pexels-photo-26051220.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "summary": "Cá cơm than phơi nắng gió biển, sấy giòn - kho tiêu hay rim mắm đều đưa cơm.",
+      "description": "Cá cơm than đánh bắt quanh đảo Lý Sơn, phơi trên nong tre dưới nắng gió biển rồi sấy giòn. Vị ngọt mặn tự nhiên, hợp món cá cơm kho tiêu, rim mắm tỏi hoặc rang giòn ăn chơi.",
+      "origin": "Đặc khu Lý Sơn",
+      "status": "demo",
+      "badge": "Vị biển"
+    },
+    {
+      "id": "muoi-sa-huynh",
+      "name": "Muối tinh Sa Huỳnh",
+      "category": "dac-san-bien",
+      "price": 25000,
+      "unit": "hũ 500 g",
+      "image": "https://images.pexels.com/photos/7599057/pexels-photo-7599057.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "summary": "Hạt muối trắng từ đồng muối Tuyết Diêm - nghề trăm năm của diêm dân Sa Huỳnh.",
+      "description": "Muối Sa Huỳnh kết tinh trên đồng muối Tuyết Diêm dưới nắng gió miền Trung, hạt trắng, vị mặn hậu ngọt. Món quà nhỏ mang theo cả cánh đồng muối trắng và nghề diêm dân lâu đời.",
+      "origin": "Phường Sa Huỳnh",
+      "status": "demo",
+      "badge": "Đồng muối"
+    },
+    {
+      "id": "mat-ong-mang-den",
+      "name": "Mật ong rừng Măng Đen",
+      "category": "dac-san-nui-rung",
+      "price": 320000,
+      "unit": "chai 500 ml",
+      "image": "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=1200&q=80",
+      "summary": "Mật ong vàng sánh từ rừng hoa cao nguyên, thơm dịu vị hoa rừng xứ lạnh.",
+      "description": "Ong hút mật từ rừng hoa quanh cao nguyên Măng Đen cho mật màu vàng hổ phách, sánh và thơm nhẹ. Dùng pha nước ấm, ướp nướng hoặc làm quà sức khỏe đều hợp.",
+      "origin": "Măng Đen",
+      "status": "demo",
+      "badge": "Cao nguyên"
+    },
+    {
+      "id": "sam-day",
+      "name": "Sâm dây (Đảng sâm) Măng Đen",
+      "category": "dac-san-nui-rung",
+      "price": 180000,
+      "unit": "hộp 200 g khô",
+      "image": "https://images.pexels.com/photos/16122309/pexels-photo-16122309.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "summary": "Rễ sâm dây phơi khô, thơm ngọt - hãm trà hay hầm canh bồi bổ đều quý.",
+      "description": "Sâm dây mọc dưới tán rừng ẩm vùng Kon Plông, được bà con thu hái và phơi khô. Rễ sâm thơm, vị ngọt dịu, thường dùng hãm trà, ngâm mật ong hoặc hầm gà. (Không phải sâm Ngọc Linh.)",
+      "origin": "Kon Plông (cũ)",
+      "status": "demo",
+      "badge": "Rừng quý"
+    },
+    {
+      "id": "mac-ca-mang-den",
+      "name": "Mắc ca Măng Đen",
+      "category": "dac-san-nui-rung",
+      "price": 165000,
+      "unit": "hộp 500 g",
+      "image": "https://images.pexels.com/photos/8162043/pexels-photo-8162043.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "summary": "Hạt mắc ca trồng trên cao nguyên xứ lạnh, bùi béo, sấy mộc giữ vị tự nhiên.",
+      "description": "Cây mắc ca bén rễ trên cao nguyên Kon Plông, cho hạt tròn, vỏ nâu bóng, nhân bùi béo. Sấy mộc, nứt vỏ sẵn tiện dùng - món quà sức khỏe của núi rừng phía Tây.",
+      "origin": "Măng Đen",
+      "status": "demo",
+      "badge": "Hạt quý"
+    },
+    {
+      "id": "que-tra-bong",
+      "name": "Quế Trà Bồng",
+      "category": "san-pham-ocop",
+      "price": 85000,
+      "unit": "hộp 100 g",
+      "image": "https://images.pexels.com/photos/10487740/pexels-photo-10487740.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "summary": "Vỏ quế dày, thơm nồng từ vùng quế Trà Bồng - gia vị và dược liệu quý của xứ Quảng.",
+      "description": "Vùng quế Trà Bồng nổi tiếng với hàm lượng tinh dầu cao, vỏ quế dày và thơm nồng. Dùng trong ẩm thực, pha trà quế mật ong hoặc làm hương liệu tự nhiên.",
+      "origin": "Trà Bồng",
+      "status": "demo",
+      "badge": "OCOP"
+    },
+    {
+      "id": "ruou-sim",
+      "name": "Rượu vang sim Măng Đen",
+      "category": "san-pham-ocop",
+      "price": 210000,
+      "unit": "chai 500 ml",
+      "image": "https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=1200&q=80",
+      "summary": "Vang sim tím hồng lên men từ quả sim rừng cao nguyên - ngọt hậu, thơm dịu.",
+      "description": "Quả sim chín mọng trên đồi Măng Đen được lên men thành thứ vang tím hồng đặc trưng, vị chát nhẹ ngọt hậu. Thức quà của cao nguyên, dùng chừng mực trong bữa tiệc ấm cúng.",
+      "origin": "Măng Đen",
+      "status": "demo",
+      "badge": "OCOP"
+    },
+    {
+      "id": "keo-guong",
+      "name": "Kẹo gương Thu Xà",
+      "category": "qua-luu-niem",
+      "price": 28000,
+      "unit": "hộp 200 g",
+      "image": "https://images.pexels.com/photos/5865653/pexels-photo-5865653.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "summary": "Kẹo trong veo như gương, đậu phộng mè vàng - ngọt giòn ký ức xứ Quảng.",
+      "description": "Nghề kẹo gương xứ Quảng có tuổi đời hàng trăm năm: mạch nha nấu khéo kéo thành lớp kẹo trong veo nhìn thấu, điểm đậu phộng và mè. Giòn tan, ngọt thanh, hợp trà xanh.",
+      "origin": "Quảng Ngãi (làng nghề truyền thống)",
+      "status": "demo",
+      "badge": "Làng nghề"
+    },
+    {
+      "id": "duong-phen",
+      "name": "Đường phèn Quảng Ngãi",
+      "category": "qua-luu-niem",
+      "price": 45000,
+      "unit": "túi 500 g",
+      "image": "https://images.pexels.com/photos/6998567/pexels-photo-6998567.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "summary": "Tinh thể đường vàng óng, ngọt thanh - chưng yến, nấu chè, ướp món đều hợp.",
+      "description": "Quảng Ngãi là xứ sở của những lò đường phèn kết tinh thủ công: tinh thể vàng óng như hổ phách, vị ngọt thanh không gắt. Chưng yến, nấu chè, kho cá hay pha nước đều thấy khác biệt.",
+      "origin": "Quảng Ngãi (lò đường truyền thống)",
+      "status": "demo",
+      "badge": "Ngọt thanh"
+    },
+    {
+      "id": "tho-cam",
+      "name": "Khăn thổ cẩm Tây Nguyên",
+      "category": "do-thu-cong",
+      "price": 350000,
+      "unit": "tấm khăn dệt tay",
+      "image": "https://images.pexels.com/photos/2928381/pexels-photo-2928381.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "summary": "Hoa văn Xơ Đăng – Ba Na dệt tay trên khung cửi, mỗi tấm là một câu chuyện đại ngàn.",
+      "description": "Các nghệ nhân Xơ Đăng, Ba Na dệt thổ cẩm trên khung cửi truyền thống với hoa văn mô phỏng núi rừng, muông thú. Mỗi tấm khăn là hàng tuần lễ tỉ mỉ - món quà mang hồn Tây Quảng Ngãi.",
+      "origin": "Làng bản Tây Quảng Ngãi",
+      "status": "demo",
+      "badge": "Dệt tay"
+    },
+    {
+      "id": "gui-tre-dan",
+      "name": "Gùi & giỏ tre đan thủ công",
+      "category": "do-thu-cong",
+      "price": 150000,
+      "unit": "chiếc (size trang trí)",
+      "image": "https://images.pexels.com/photos/32727686/pexels-photo-32727686.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "summary": "Nghề đan tre nứa của làng bản - bản mini của chiếc gùi theo chân người Tây Nguyên.",
+      "description": "Chiếc gùi gắn với nương rẫy và lễ hội của đồng bào Tây Nguyên. Bản thu nhỏ đan thủ công bằng tre nứa, giữ đúng kỹ thuật nan cài, hợp trang trí bàn làm việc hay góc nhà.",
+      "origin": "Làng bản Tây Quảng Ngãi",
+      "status": "demo",
+      "badge": "Thủ công"
+    }
+  ],
+  "home": {
+    "hero": {
+      "image": "https://images.pexels.com/photos/39090224/pexels-photo-39090224.jpeg?auto=compress&cs=tinysrgb&w=2000",
+      "kicker": "Tỉnh Quảng Ngãi mới · Biển & Đại ngàn",
+      "titleLines": ["Chạm vào vẻ đẹp", "miền di sản."],
+      "subtitle": "Từ đảo Lý Sơn nắng gió đến cao nguyên Măng Đen mây phủ - một Quảng Ngãi mở rộng, hai miền Đông–Tây hội tụ trong cùng một hành trình.",
+      "coords": "15.12°N · 108.80°E - Việt Nam"
+    },
+    "marquee": [
+      "Lý Sơn",
+      "Măng Đen",
+      "Sa Huỳnh",
+      "Mỹ Khê",
+      "Kon Tum",
+      "Ngọc Linh",
+      "Trà Bồng",
+      "Pa Sỹ"
+    ],
+    "intro": {
+      "kicker": "01 - Miền đất mới",
+      "title": "Một tỉnh, <em>hai miền</em> thiên nhiên",
+      "lead": "Ngày 01/07/2025, Quảng Ngãi và Kon Tum về chung một nhà. Lần đầu tiên, một tỉnh miền Trung sở hữu trọn vẹn hai thế giới: biển đảo phía Đông và đại ngàn phía Tây.",
+      "paragraphs": [
+        "Phía Đông là cái nôi văn hóa Sa Huỳnh, quê hương đội Hoàng Sa và những cánh đồng tỏi trên đất núi lửa. Phía Tây là không gian cồng chiêng, nhà rông, rừng thông Măng Đen và đỉnh Ngọc Linh.",
+        "Ở giữa là con người xứ Quảng mộc mạc, bền bỉ, hiếu khách - cùng nền ẩm thực đi từ don sông Trà đến gỏi lá rừng, từ kẹo gương đến rượu cần Tây Nguyên."
+      ],
+      "images": [
+        {
+          "src": "https://images.pexels.com/photos/34291920/pexels-photo-34291920.jpeg?auto=compress&cs=tinysrgb&w=1200",
+          "alt": "Bờ biển đảo Lý Sơn từ trên cao",
+          "caption": "Đảo Lý Sơn - phía Đông"
+        },
+        {
+          "src": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1000&q=80",
+          "alt": "Cao nguyên mây phủ (ảnh minh họa)",
+          "caption": "Cao nguyên - phía Tây (minh họa)"
+        }
+      ],
+      "stats": [
+        { "value": "14.832", "unit": "km²", "label": "Diện tích tự nhiên" },
+        { "value": "2,16", "unit": "triệu", "label": "Dân số (2025)" },
+        { "value": "96", "unit": "", "label": "Xã · phường · đặc khu" },
+        { "value": "2", "unit": "miền", "label": "Đông biển - Tây rừng" }
+      ],
+      "quote": "Từ đỉnh Ngọc Linh mây phủ đến đảo Lý Sơn nắng gió - chỉ một hành trình."
+    },
+    "featured": {
+      "kicker": "02 - Điểm đến",
+      "title": "Những tọa độ <em>phải chạm</em>",
+      "limit": 6
+    },
+    "regionsSection": {
+      "kicker": "03 - Hai miền",
+      "title": "Chọn miền của bạn"
+    },
+    "itinerariesSection": {
+      "kicker": "04 - Lịch trình",
+      "title": "Gợi ý cho <em>chuyến đi đầu tiên</em>",
+      "ids": ["ly-son-2n1d", "mang-den-2n1d", "east-west-4n3d"]
+    },
+    "productsSection": {
+      "kicker": "05 - Đặc sản",
+      "title": "Mang theo <em>vị của đất</em>",
+      "ids": ["toi-ly-son", "keo-guong", "mat-ong-mang-den", "que-tra-bong"]
+    },
+    "cta": {
+      "title": "Sẵn sàng <em>chạm vào</em> Quảng Ngãi?",
+      "text": "Mở bản đồ, chọn một miền và để hành trình bắt đầu. Dữ liệu đang được kiểm chứng và cập nhật liên tục."
+    }
+  },
+  "explore": {
+    "hero": {
+      "image": "https://images.pexels.com/photos/31700089/pexels-photo-31700089.jpeg?auto=compress&cs=tinysrgb&w=1800",
+      "kicker": "Khám phá",
+      "title": "KHÁM PHÁ QUẢNG NGÃI",
+      "subtitle": "Những hành trình, cảnh sắc và câu chuyện đang chờ bạn khám phá."
+    },
+    "pageSize": 9
+  },
+  "map": {
+    "notice": "Bản đồ minh họa (chưa tích hợp Google Maps API). Marker đặt theo tọa độ approximate, vị trí tương đối; sẵn sàng hiệu chỉnh ở Giai đoạn 3."
+  },
+  "itinerariesPage": {
+    "hero": {
+      "image": "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1800&q=80",
+      "kicker": "Lịch trình mẫu",
+      "title": "Những hành trình được kể lại",
+      "subtitle": "Từ một ngày chạm biển đến bốn ngày xuyên Đông–Tây. Mỗi lịch trình là một câu chuyện có nhịp điệu riêng."
+    }
+  },
+  "shop": {
+    "hero": {
+      "image": "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=1800&q=80",
+      "kicker": "Đặc sản & quà tặng",
+      "title": "Cửa hàng đặc sản",
+      "subtitle": "Tỏi Lý Sơn, kẹo gương, mật ong Măng Đen… Những thức quà gói trọn hai miền."
+    },
+    "notice": "Cửa hàng demo Giai đoạn 1: giá minh họa, giỏ hàng lưu trên trình duyệt, chưa thanh toán trực tuyến."
+  },
+  "about": {
+    "hero": {
+      "image": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1800&q=80",
+      "kicker": "Giới thiệu",
+      "title": "Quảng Ngãi - miền di sản mới",
+      "subtitle": "Câu chuyện về vùng đất nơi biển gặp rừng, nơi lịch sử ba nghìn năm gặp một quyết định lịch sử của năm 2025."
+    },
+    "overview": {
+      "title": "Tổng quan tỉnh Quảng Ngãi mới",
+      "paragraphs": [
+        "Từ 01/07/2025, tỉnh Quảng Ngãi được hình thành trên cơ sở sáp nhập toàn bộ tỉnh Kon Tum: diện tích khoảng 14.832 km², dân số hơn 2,16 triệu, 96 đơn vị hành chính cấp xã (86 xã, 9 phường, 1 đặc khu Lý Sơn).",
+        "Đây là tỉnh hiếm hoi của miền Trung ôm trọn hai hệ sinh thái: bờ biển với đảo núi lửa Lý Sơn phía Đông, và Trường Sơn Nam với cao nguyên Măng Đen, đỉnh Ngọc Linh phía Tây.",
+        "Du lịch vì thế không còn là chọn biển hay rừng - mà là hành trình đi qua cả hai, nối bằng những cung đường đèo và những câu chuyện văn hóa."
+      ],
+      "image": "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1200&q=80"
+    },
+    "history": [
+      {
+        "year": "~3.000 năm trước",
+        "title": "Chủ nhân văn hóa Sa Huỳnh",
+        "text": "Cư dân cổ dựng làng, đúc gốm, chế tác trang sức mã não dọc bờ biển Sa Huỳnh - chương đầu của vùng đất."
+      },
+      {
+        "year": "Thế kỷ IX – X",
+        "title": "Thành cổ Châu Sa",
+        "text": "Vương quốc Champa dựng tòa thành đất bên sông Trà Khúc, dấu mốc kiến trúc quân sự hiếm hoi còn lại."
+      },
+      {
+        "year": "1832",
+        "title": "Tỉnh Quảng Ngãi ra đời",
+        "text": "Dưới triều Minh Mạng, tỉnh Quảng Ngãi được thành lập trong cuộc cải cách hành chính lớn."
+      },
+      {
+        "year": "1913 – 1918",
+        "title": "Nhà thờ gỗ Kon Tum",
+        "text": "Công trình gỗ cà chít kết hợp nhà sàn Ba Na được dựng nên ở phía Tây, nay đã hơn trăm tuổi."
+      },
+      {
+        "year": "1930",
+        "title": "Chi bộ Đảng đầu tiên Bắc Tây Nguyên",
+        "text": "Tại Ngục Kon Tum, những tù chính trị gieo mầm phong trào cách mạng vùng Tây Nguyên."
+      },
+      {
+        "year": "16/03/1968",
+        "title": "Ký ức Sơn Mỹ",
+        "text": "504 thường dân thiệt mạng trong thảm sát Sơn Mỹ - nơi hôm nay là khu chứng tích vì hòa bình."
+      },
+      {
+        "year": "01/07/2025",
+        "title": "Quảng Ngãi mới",
+        "text": "Sáp nhập toàn bộ tỉnh Kon Tum vào Quảng Ngãi: một tỉnh vừa có biển vừa có đại ngàn, 96 đơn vị cấp xã gồm đặc khu Lý Sơn."
+      }
+    ],
+    "cuisine": [
+      {
+        "name": "Don",
+        "desc": "Món họ hến sông Trà, nước ngọt thanh, ăn kèm bánh tráng sống - linh hồn ẩm thực xứ Quảng.",
+        "icon": "fa-bowl-rice"
+      },
+      {
+        "name": "Cá bống sông Trà kho tiêu",
+        "desc": "Cá bống nhỏ kho keo trong niêu đất, tiêu cay nồng, đưa cơm ngày lạnh.",
+        "icon": "fa-fish"
+      },
+      {
+        "name": "Gỏi lá Kon Tum",
+        "desc": "Hàng chục loại lá rừng cuốn tôm thịt, chấm nước sốt đặc biệt - rừng núi trên bàn ăn.",
+        "icon": "fa-leaf"
+      },
+      {
+        "name": "Gà nướng cơm lam",
+        "desc": "Gà bản nướng than, cơm nếp nướng ống tre - hương vị lễ hội Tây Nguyên.",
+        "icon": "fa-drumstick-bite"
+      },
+      {
+        "name": "Tỏi Lý Sơn",
+        "desc": "Tép tỏi trắng thơm trên đất núi lửa, gia vị làm nên thương hiệu đảo.",
+        "icon": "fa-seedling"
+      },
+      {
+        "name": "Xôi măng",
+        "desc": "Măng rừng xào cuộn trong xôi nếp nương, món sáng ấm bụng vùng cao.",
+        "icon": "fa-bowl-food"
+      },
+      {
+        "name": "Kẹo gương",
+        "desc": "Kẹo mạch nha trong veo đậu phộng mè - ngọt giòn bên tách trà xanh.",
+        "icon": "fa-candy-cane"
+      },
+      {
+        "name": "Rượu cần",
+        "desc": "Men lá rừng ủ trong ghè, uống bằng cần tre - tình thân của đại ngàn.",
+        "icon": "fa-wine-bottle"
+      }
+    ],
+    "people": {
+      "title": "Con người & cộng đồng",
+      "text": "Người Kinh miền biển cần cù; người Hrê, Co bên vùng núi Trà Bồng, Minh Long; người Xơ Đăng (Mơ Nâm), Ba Na giữ lửa nhà rông phía Tây. Mỗi cộng đồng một giọng nói, chung một sự hiếu khách.",
+      "groups": [
+        "Kinh",
+        "Hrê",
+        "Co",
+        "Xơ Đăng (Mơ Nâm)",
+        "Ba Na",
+        "Gia Rai",
+        "Giẻ Triêng",
+        "Brâu",
+        "Rơ Mâm"
+      ]
+    },
+    "eastWest": {
+      "east": {
+        "title": "Đông - miền biển đảo",
+        "text": "Biển Mỹ Khê, Sa Huỳnh, đảo Lý Sơn, văn hóa Sa Huỳnh và dấu ấn Hoàng Sa."
+      },
+      "west": {
+        "title": "Tây - miền đại ngàn",
+        "text": "Măng Đen, thác Pa Sỹ, nhà thờ gỗ Kon Tum, cồng chiêng và đỉnh Ngọc Linh."
+      }
+    },
+    "quote": {
+      "text": "Biển kể chuyện nghìn năm ra khơi, rừng kể chuyện nghìn năm giữ lửa. Quảng Ngãi mới là nơi hai câu chuyện gặp nhau.",
+      "author": "Cảm hứng từ hành trình Đông – Tây"
+    }
+  },
+  "dataSources": [
+    {
+      "id": "src-96list",
+      "title": "Chi tiết tên gọi, trụ sở 96 xã, phường, đặc khu tỉnh Quảng Ngãi sau sáp nhập",
+      "url": "https://vietnamnet.vn/chi-tiet-ten-goi-tru-so-96-xa-phuong-dac-khu-cua-tinh-quang-ngai-sau-sap-nhap-2415975.html",
+      "publisher": "VietNamNet",
+      "type": "news"
+    },
+    {
+      "id": "src-nq1677",
+      "title": "Nghị quyết 1677/NQ-UBTVQH15 (2025) sắp xếp ĐVHC cấp xã tỉnh Quảng Ngãi",
+      "url": "https://thuvienphapluat.vn/phap-luat/toan-bo-dien-tich-dan-so-96-phuong-xa-tinh-quang-ngai-sau-sap-xep-day-du-nhat-theo-cong-van-2896-523654-280509.html",
+      "publisher": "UBTVQH / Thư viện Pháp luật",
+      "type": "legal"
+    },
+    {
+      "id": "src-dulichqngai",
+      "title": "Cổng thông tin du lịch Quảng Ngãi",
+      "url": "https://dulichquangngai.vn/",
+      "publisher": "Trung tâm Xúc tiến Du lịch Quảng Ngãi",
+      "type": "official"
+    },
+    {
+      "id": "src-sovhttdl-thactrang",
+      "title": "Du lịch trekking ở Thác Trắng",
+      "url": "https://sovhttdl.quangngai.gov.vn/danh-muc-cot-phai/tin-tuc/hoat-dong-du-lich/du-lich-trekking-o-thac-trang.html",
+      "publisher": "Sở VHTTDL Quảng Ngãi",
+      "type": "official"
+    },
+    {
+      "id": "src-phuong-tqt",
+      "title": "Giới thiệu phường Trương Quang Trọng (núi & chùa Thiên Ấn)",
+      "url": "https://truongquangtrong.quangngai.gov.vn/thong-tin-ke-hoach/gioi-thieu",
+      "publisher": "UBND phường Trương Quang Trọng",
+      "type": "official"
+    },
+    {
+      "id": "src-dsvh-nguc",
+      "title": "Nhà ngục Kon Tum - Di tích quốc gia đặc biệt",
+      "url": "https://dsvh.gov.vn/nha-nguc-kon-tum-tinh-quang-ngai-22358",
+      "publisher": "Cục Di sản văn hóa",
+      "type": "official"
+    },
+    {
+      "id": "src-dcs-nguc",
+      "title": "Hành trình về địa chỉ đỏ Nhà ngục Kon Tum",
+      "url": "https://dangcongsan.org.vn/quangngai/xay-dung-dang/hanh-trinh-ve-dia-chi-do-nha-nguc-kon-tum.html",
+      "publisher": "Báo điện tử Đảng Cộng sản Việt Nam",
+      "type": "news"
+    },
+    {
+      "id": "src-wiki-lyson",
+      "title": "Lý Sơn (đặc khu) - Wikipedia",
+      "url": "https://vi.wikipedia.org/wiki/L%C3%BD_S%C6%A1n",
+      "publisher": "Wikipedia tiếng Việt",
+      "type": "reference"
+    },
+    {
+      "id": "src-wiki-church",
+      "title": "Nhà thờ chính tòa Kon Tum - Wikipedia",
+      "url": "https://vi.wikipedia.org/wiki/Nh%C3%A0_th%E1%BB%9D_ch%C3%ADnh_t%C3%B2a_Kon_Tum",
+      "publisher": "Wikipedia tiếng Việt",
+      "type": "reference"
+    },
+    {
+      "id": "src-vov-church",
+      "title": "Độc đáo kiến trúc nhà thờ gỗ 100 tuổi ở Kon Tum",
+      "url": "https://vov.vn/du-lich/doc-dao-kien-truc-nha-tho-go-100-tuoi-o-kon-tum-494082.vov",
+      "publisher": "VOV",
+      "type": "news"
+    },
+    {
+      "id": "src-wiki-ducme",
+      "title": "Đức Mẹ Măng Đen - Wikipedia",
+      "url": "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%A9c_M%E1%BA%B9_M%C4%83ng_%C4%90en",
+      "publisher": "Wikipedia tiếng Việt",
+      "type": "reference"
+    },
+    {
+      "id": "src-khamphamangden",
+      "title": "Trung tâm hành hương Đức Mẹ Măng Đen",
+      "url": "https://khamphamangden.vn/duc-me-mang-den/",
+      "publisher": "Khám Phá Măng Đen",
+      "type": "reference"
+    },
+    {
+      "id": "src-wiki-minhlong",
+      "title": "Minh Long (xã) - Wikipedia",
+      "url": "https://vi.wikipedia.org/wiki/Minh_Long_(x%C3%A3)",
+      "publisher": "Wikipedia tiếng Việt",
+      "type": "reference"
+    },
+    {
+      "id": "src-baovanhoa-salt",
+      "title": "Làng muối Tuyết Diêm hướng đến phát triển du lịch cộng đồng",
+      "url": "https://baovanhoa.vn/lang-muoi-tuyet-diem-huong-den-phat-trien-du-lich-cong-dong-121762.html",
+      "publisher": "Báo Văn Hóa",
+      "type": "news"
+    },
+    {
+      "id": "src-dantoc-kontu",
+      "title": "Làng cổ của người Ba Na bên dòng sông Đăk Bla (Kon K'tu)",
+      "url": "https://dantocphattrien.vietnamnet.vn/lang-co-cua-nguoi-ba-na-ben-dong-song-dak-bla-30656.html",
+      "publisher": "Báo Dân tộc & Phát triển (VietNamNet)",
+      "type": "news"
+    },
+    {
+      "id": "src-dantoc-chausa",
+      "title": "Phát hiện nhiều tư liệu quý giá giải mã Thành cổ Châu Sa",
+      "url": "https://dantocmiennui.baotintuc.vn/phat-hien-nhieu-tu-lieu-quy-gia-giai-ma-thanh-co-chau-sa-post1384123.html",
+      "publisher": "Báo Tin Tức (Dân tộc & Miền núi)",
+      "type": "news"
+    },
+    {
+      "id": "src-vnexpress-mangden",
+      "title": "Cẩm nang Du lịch Măng Đen",
+      "url": "https://vnexpress.net/cam-nang-du-lich-mang-den-4619200.html",
+      "publisher": "VnExpress",
+      "type": "news"
+    },
+    {
+      "id": "src-vinpearl-lyson",
+      "title": "Đảo Lý Sơn Quảng Ngãi: Kinh nghiệm khám phá",
+      "url": "https://vinpearl.com/vi/dao-ly-son",
+      "publisher": "Vinpearl",
+      "type": "reference"
+    },
+    {
+      "id": "src-vietnamnet-thienan",
+      "title": "Huyền tích chuông thần, giếng Phật ở ngôi chùa hơn 300 tuổi trên đỉnh Thiên Ấn",
+      "url": "https://vietnamnet.vn/huyen-tich-chuong-than-gieng-phat-o-ngoi-chua-hon-300-tuoi-tren-dinh-thien-an-2567203.html",
+      "publisher": "VietNamNet",
+      "type": "news"
+    },
+    {
+      "id": "src-mia-ngoclinh",
+      "title": "Trekking núi Ngọc Linh",
+      "url": "https://mia.vn/cam-nang-du-lich/trekking-nui-ngoc-linh-kham-pha-chon-linh-thieng-cua-nguoi-xe-dang-7684",
+      "publisher": "MIA.vn",
+      "type": "reference"
+    },
+    {
+      "id": "src-pexels",
+      "title": "Pexels - ảnh miễn phí (Pexels License)",
+      "url": "https://www.pexels.com/",
+      "publisher": "Pexels",
+      "type": "images"
+    },
+    {
+      "id": "src-unsplash",
+      "title": "Unsplash - ảnh miễn phí (Unsplash License)",
+      "url": "https://unsplash.com/",
+      "publisher": "Unsplash",
+      "type": "images"
+    }
+  ]
+}

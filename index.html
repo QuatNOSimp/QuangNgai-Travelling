@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quảng Ngãi - Chạm vào vẻ đẹp miền di sản</title>
+    <meta
+      name="description"
+      content="Khám phá tỉnh Quảng Ngãi mới: biển đảo Lý Sơn, Sa Huỳnh, Mỹ Khê và đại ngàn Măng Đen, Kon Tum. Bản đồ, lịch trình, đặc sản và cảm hứng du lịch miền di sản."
+    />
+    <meta name="theme-color" content="#173F37" />
+    <meta
+      property="og:title"
+      content="Quảng Ngãi - Chạm vào vẻ đẹp miền di sản"
+    />
+    <meta
+      property="og:description"
+      content="Một hành trình, hai miền Đông – Tây: biển đảo và đại ngàn của tỉnh Quảng Ngãi mới."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://images.pexels.com/photos/39090224/pexels-photo-39090224.jpeg?auto=compress&cs=tinysrgb&w=1200"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23173F37'/%3E%3Cpath d='M14 38 L26 20 L34 32 L40 24 L50 38 Z' fill='%23E8D8B8'/%3E%3Cpath d='M12 44 Q20 40 28 44 T44 44 T58 44' stroke='%23438D83' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='44' cy='16' r='4' fill='%23BD7954'/%3E%3C/svg%3E"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://images.pexels.com" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.gtranslate.net" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"
+    />
+
+    <!-- script.js chạy trước (defer theo thứ tự) để khai báo window.gtranslateSettings,
+       sau đó widget GTranslate chính thức mới khởi tạo. Không cần inline JS. -->
+    <script defer src="config.js"></script>
+    <script src="script.js" defer></script>
+    <script
+      src="https://cdn.gtranslate.net/widgets/latest/dropdown.js"
+      defer
+    ></script>
+    <script
+      defer
+      src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"
+      defer
+    ></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content"
+      >Bỏ qua điều hướng, đến nội dung chính</a
+    >
+
+    <!-- ===== MÀN HÌNH CHỜ ===== -->
+    <div id="loader" class="loader" aria-hidden="true">
+      <div class="loader-inner">
+        <svg class="loader-mark" viewBox="0 0 64 64">
+          <use href="#logo-mark"></use>
+        </svg>
+        <p class="loader-word notranslate">QUẢNG NGÃI</p>
+        <p class="loader-tag">Chạm vào vẻ đẹp miền di sản.</p>
+        <span class="loader-bar"><span class="loader-bar-fill"></span></span>
+        <div id="loader-error" class="loader-error" hidden>
+          <p>
+            <i class="fa-solid fa-triangle-exclamation"></i> Không tải được
+            <strong>data.json</strong>.
+          </p>
+          <p class="loader-hint">
+            Website cần chạy qua máy chủ cục bộ (localhost), không mở trực tiếp
+            bằng file://. Xem hướng dẫn ở cuối báo cáo.
+          </p>
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-action="retry-boot"
+          >
+            <i class="fa-solid fa-rotate-right"></i> Thử lại
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== LOGO TẠM ===== -->
+    <svg class="svg-defs" aria-hidden="true" focusable="false">
+      <symbol id="logo-mark" viewBox="0 0 64 64">
+        <circle
+          cx="32"
+          cy="32"
+          r="29"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+        ></circle>
+        <path
+          d="M13 39 L26 19 L34 31 L40 23 L51 39 Z"
+          fill="currentColor"
+        ></path>
+        <circle cx="45" cy="15" r="3.6" fill="#BD7954"></circle>
+        <path
+          d="M12 45 Q19 41 26 45 T40 45 T54 45"
+          fill="none"
+          stroke="#438D83"
+          stroke-width="2.6"
+          stroke-linecap="round"
+        ></path>
+        <path
+          d="M16 51 Q23 47 30 51 T44 51"
+          fill="none"
+          stroke="#438D83"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          opacity=".65"
+        ></path>
+      </symbol>
+    </svg>
+
+    <!-- ===== NAVBAR ===== -->
+    <header id="navbar" class="navbar">
+      <div class="nav-inner container-wide">
+        <a class="nav-logo" href="#home" aria-label="Quảng Ngãi - Trang chủ">
+          <svg class="nav-mark" viewBox="0 0 64 64">
+            <use href="#logo-mark"></use>
+          </svg>
+          <span class="nav-brand notranslate">
+            <strong>QUẢNG NGÃI</strong>
+            <em data-bind="site.slogan">Chạm vào vẻ đẹp miền di sản.</em>
+          </span>
+        </a>
+
+        <nav class="nav-links" aria-label="Điều hướng chính">
+          <a class="nav-link" href="#home" data-route="home">Trang chủ</a>
+          <a class="nav-link" href="#explore" data-route="explore">Khám phá</a>
+          <a class="nav-link" href="#map" data-route="map">Bản đồ</a>
+          <a class="nav-link" href="#itineraries" data-route="itineraries"
+            >Lịch trình</a
+          >
+          <a class="nav-link" href="#shop" data-route="shop">Đặc sản</a>
+          <a class="nav-link" href="#about" data-route="about">Giới thiệu</a>
+        </nav>
+
+        <div class="nav-actions">
+          <div class="lang-toggle" role="group" aria-label="Chuyển ngôn ngữ">
+            <button
+              type="button"
+              class="lang-btn active"
+              data-action="lang"
+              data-lang="vi"
+            >
+              VI
+            </button>
+            <button
+              type="button"
+              class="lang-btn"
+              data-action="lang"
+              data-lang="en"
+            >
+              EN
+            </button>
+          </div>
+          <button
+            type="button"
+            id="cart-btn"
+            class="nav-icon-btn"
+            data-action="cart-open"
+            aria-label="Mở giỏ hàng demo"
+          >
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span id="cart-badge" class="cart-badge" hidden>0</span>
+          </button>
+          <button type="button" class="nav-login" data-action="login">
+            <i class="fa-regular fa-user"></i><span>Đăng nhập</span>
+          </button>
+          <button
+            type="button"
+            id="menu-btn"
+            class="nav-burger"
+            data-action="menu-open"
+            aria-label="Mở menu"
+          >
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== MENU MOBILE ===== -->
+    <div id="mobile-menu" class="mobile-menu" aria-hidden="true">
+      <div class="mm-head">
+        <span class="mm-brand notranslate">QUẢNG NGÃI</span>
+        <button
+          type="button"
+          class="mm-close"
+          data-action="menu-close"
+          aria-label="Đóng menu"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <nav class="mm-links" aria-label="Điều hướng di động">
+        <a href="#home" data-route="home"><span>01</span>Trang chủ</a>
+        <a href="#explore" data-route="explore"><span>02</span>Khám phá</a>
+        <a href="#map" data-route="map"><span>03</span>Bản đồ</a>
+        <a href="#itineraries" data-route="itineraries"
+          ><span>04</span>Lịch trình</a
+        >
+        <a href="#shop" data-route="shop"><span>05</span>Đặc sản</a>
+        <a href="#about" data-route="about"><span>06</span>Giới thiệu</a>
+      </nav>
+      <div class="mm-actions">
+        <button type="button" class="btn btn-sand" data-action="login">
+          <i class="fa-regular fa-user"></i> Đăng nhập
+        </button>
+        <button
+          type="button"
+          class="btn btn-line-light"
+          data-action="cart-open"
+        >
+          <i class="fa-solid fa-bag-shopping"></i> Giỏ hàng demo
+        </button>
+      </div>
+      <p class="mm-foot notranslate">Chạm vào vẻ đẹp miền di sản.</p>
+    </div>
+
+    <!-- Widget GTranslate chính thức -->
+    <div class="gtranslate-host" aria-hidden="true">
+      <div class="gtranslate_wrapper"></div>
+    </div>
+
+    <!-- ===== 6 TRANG SPA ĐỘC LẬP (JS chỉ render trang đang chọn) ===== -->
+    <main id="main-content">
+      <section
+        id="page-home"
+        class="page"
+        data-page="home"
+        aria-label="Trang chủ"
+      ></section>
+      <section
+        id="page-explore"
+        class="page"
+        data-page="explore"
+        aria-label="Khám phá"
+      ></section>
+      <section
+        id="page-map"
+        class="page"
+        data-page="map"
+        aria-label="Bản đồ"
+      ></section>
+      <section
+        id="page-itineraries"
+        class="page"
+        data-page="itineraries"
+        aria-label="Lịch trình"
+      ></section>
+      <section
+        id="page-shop"
+        class="page"
+        data-page="shop"
+        aria-label="Đặc sản"
+      ></section>
+      <section
+        id="page-about"
+        class="page"
+        data-page="about"
+        aria-label="Giới thiệu"
+      ></section>
+      <section
+        id="page-destination"
+        class="page"
+        data-page="destination"
+        aria-label="Chi tiết địa điểm"
+      ></section>
+      <section
+        id="page-itinerary"
+        class="page"
+        data-page="itinerary"
+        aria-label="Chi tiết lịch trình"
+      ></section>
+    </main>
+
+    <!-- ===== FOOTER (nhất quán mọi trang) ===== -->
+    <footer id="site-footer" class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="f-col f-brand">
+            <a class="f-logo" href="#home">
+              <svg viewBox="0 0 64 64"><use href="#logo-mark"></use></svg>
+              <span class="notranslate">QUẢNG NGÃI</span>
+            </a>
+            <p class="f-slogan" data-bind="site.slogan">
+              Chạm vào vẻ đẹp miền di sản.
+            </p>
+            <p class="f-blurb" data-bind="site.description"></p>
+            <div class="f-socials">
+              <button
+                type="button"
+                data-action="social"
+                data-network="Facebook"
+                aria-label="Facebook (đang cập nhật)"
+              >
+                <i class="fa-brands fa-facebook-f"></i>
+              </button>
+              <button
+                type="button"
+                data-action="social"
+                data-network="YouTube"
+                aria-label="YouTube (đang cập nhật)"
+              >
+                <i class="fa-brands fa-youtube"></i>
+              </button>
+              <button
+                type="button"
+                data-action="social"
+                data-network="Instagram"
+                aria-label="Instagram (đang cập nhật)"
+              >
+                <i class="fa-brands fa-instagram"></i>
+              </button>
+            </div>
+          </div>
+
+          <nav class="f-col" aria-label="Điều hướng nhanh">
+            <h4>Điều hướng</h4>
+            <a href="#home">Trang chủ</a>
+            <a href="#explore">Khám phá</a>
+            <a href="#map">Bản đồ</a>
+            <a href="#itineraries">Lịch trình</a>
+            <a href="#shop">Đặc sản</a>
+            <a href="#about">Giới thiệu</a>
+          </nav>
+
+          <div class="f-col">
+            <h4>Liên hệ</h4>
+            <p>
+              <i class="fa-solid fa-location-dot"></i
+              ><span data-bind="site.contact.address"></span>
+            </p>
+            <p>
+              <i class="fa-solid fa-envelope"></i
+              ><span data-bind="site.contact.email"></span>
+            </p>
+            <p>
+              <i class="fa-solid fa-phone"></i
+              ><span data-bind="site.contact.phone"></span>
+            </p>
+            <p>
+              <i class="fa-regular fa-clock"></i
+              ><span data-bind="site.contact.hours"></span>
+            </p>
+          </div>
+
+          <div class="f-col f-form-col">
+            <h4>Gửi lời nhắn cho chúng tôi</h4>
+            <form id="contact-form" novalidate>
+              <input
+                type="text"
+                name="botcheck"
+                class="hp-field"
+                tabindex="-1"
+                autocomplete="off"
+                aria-hidden="true"
+              />
+              <div class="field">
+                <label for="cf-name">Họ và tên</label>
+                <input
+                  id="cf-name"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  placeholder="Nguyễn Văn A"
+                />
+                <small class="field-error"></small>
+              </div>
+              <div class="field">
+                <label for="cf-email">Email</label>
+                <input
+                  id="cf-email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="ban@email.com"
+                />
+                <small class="field-error"></small>
+              </div>
+              <div class="field">
+                <label for="cf-subject">Chủ đề</label>
+                <input
+                  id="cf-subject"
+                  name="subject"
+                  type="text"
+                  placeholder="Tư vấn lịch trình, hợp tác..."
+                />
+                <small class="field-error"></small>
+              </div>
+              <div class="field">
+                <label for="cf-message">Nội dung</label>
+                <textarea
+                  id="cf-message"
+                  name="message"
+                  rows="3"
+                  placeholder="Lời nhắn của bạn (tối thiểu 10 ký tự)..."
+                ></textarea>
+                <small class="field-error"></small>
+              </div>
+              <button type="submit" class="btn btn-sand cf-submit">
+                <span class="btn-label">Gửi liên hệ</span>
+                <i class="fa-solid fa-paper-plane btn-ico"></i>
+                <i
+                  class="fa-solid fa-circle-notch fa-spin btn-spin"
+                  aria-hidden="true"
+                ></i>
+              </button>
+              <p
+                id="form-status"
+                class="form-status"
+                role="status"
+                aria-live="polite"
+              ></p>
+              <p id="form-config-note" class="form-note" hidden>
+                <i class="fa-solid fa-gear"></i> Cần cấu hình
+                <code>CONFIG.WEB3FORMS_ACCESS_KEY</code> trong
+                <code>script.js</code> để gửi email thật.
+              </p>
+            </form>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p>
+            © <span id="year">2026</span> QUẢNG NGÃI Tourism (demo).
+            <span data-bind="meta.notice"></span>
+          </p>
+          <div class="f-links">
+            <a href="https://quangngai.gov.vn" target="_blank" rel="noopener"
+              >Cổng thông tin tỉnh</a
+            >
+            <a href="https://vietnam.travel" target="_blank" rel="noopener"
+              >Vietnam Tourism</a
+            >
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ===== MODAL / GIỎ HÀNG / TOAST ===== -->
+    <div id="modal-root"></div>
+
+    <div
+      id="cart-backdrop"
+      class="drawer-backdrop"
+      data-action="cart-close"
+    ></div>
+    <aside id="cart-drawer" class="cart-drawer" aria-label="Giỏ hàng demo">
+      <div class="cart-head">
+        <h3><i class="fa-solid fa-bag-shopping"></i> Giỏ hàng demo</h3>
+        <button
+          type="button"
+          class="icon-x"
+          data-action="cart-close"
+          aria-label="Đóng giỏ hàng"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="cart-items" class="cart-items"></div>
+      <div class="cart-foot">
+        <div class="cart-total">
+          <span>Tạm tính</span><strong id="cart-subtotal">0₫</strong>
+        </div>
+        <p class="cart-note">
+          <i class="fa-solid fa-circle-info"></i> Giỏ hàng lưu trên trình duyệt
+          (localStorage). Thanh toán thật sẽ tích hợp ở Giai đoạn 2.
+        </p>
+        <button
+          type="button"
+          class="btn btn-primary btn-block"
+          data-action="checkout-demo"
+        >
+          <i class="fa-solid fa-lock"></i> Thanh toán - Giai đoạn 2
+        </button>
+        <button
+          type="button"
+          class="btn btn-line btn-block"
+          data-action="cart-close"
+        >
+          Tiếp tục mua sắm
+        </button>
+      </div>
+    </aside>
+
+    <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+    <noscript>
+      <div class="noscript-note">
+        Website cần bật JavaScript để hoạt động (SPA thuần HTML5/CSS3/ES6).
+      </div>
+    </noscript>
+  </body>
+</html>

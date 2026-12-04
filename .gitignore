@@ -1,0 +1,11 @@
+# Key thật — không đưa lên git
+config.js
+
+# Dự phòng nếu sau này chuyển sang build tool
+.env
+.env.local
+.env.*.local
+
+node_modules/
+dist/
+.DS_Store
