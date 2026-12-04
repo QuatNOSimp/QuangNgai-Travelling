@@ -20,6 +20,7 @@
   --line-light: rgba(247, 245, 239, 0.2);
   --font-display: "Playfair Display", Georgia, serif;
   --font-body: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-name: "Lora", Georgia, serif;
   --nav-h: 74px;
   --r-sm: 10px;
   --r-md: 16px;
@@ -323,7 +324,7 @@ body {
   font-size: 13.5px;
   color: var(--earth);
   letter-spacing: 0.03em;
-  padding: 4px 0;
+  padding: 4px 0px 0px 10px;
   position: relative;
 }
 .btn-link::after {
@@ -1298,12 +1299,19 @@ body {
 }
 .dc-name button {
   text-align: left;
-  font: inherit;
+  font-family: "Lora";
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
   color: inherit;
+  font-style: italic;
+  font-weight: bold;
   transition: color 0.25s;
 }
 .dc-name button:hover {
   color: var(--earth);
+}
+.dc-tag {
+  font-style: italic;
+  color: var(--muted);
 }
 .dc-body > p {
   font-size: 13.8px;
@@ -3786,6 +3794,19 @@ body {
   color: var(--ocean);
   padding-top: 9px;
 }
+.filter-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: var(--forest);
+  color: var(--paper);
+  font-size: 11px;
+  font-weight: 700;
+}
 /* list view */
 .dest-list {
   display: flex;
@@ -5125,5 +5146,58 @@ body {
   }
   .hero-media {
     transform: none !important;
+  }
+}
+
+/* Desktop có chuột: bộ lọc chỉ hiện khi hover / focus bàn phím / ghim bằng nút */
+@media (min-width: 901px) and (hover: hover) {
+  .toolbar-inner {
+    position: relative;
+  }
+  /* Dùng lại nút "Bộ lọc" làm gợi ý hover, bấm vào để ghim mở */
+  .filter-toggle {
+    display: inline-flex;
+  }
+
+  .explore-filters {
+    position: absolute;
+    top: calc(
+      100% + 16px
+    ); /* đúng mép dưới toolbar (padding 16px) -> không có khoảng hở */
+    left: 0;
+    right: 0;
+    padding: 18px 22px;
+    background: rgba(247, 245, 239, 0.98);
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 18px 18px;
+    box-shadow: 0 18px 40px -18px rgba(23, 63, 55, 0.35);
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition:
+      opacity 0.2s var(--ease) 0.12s,
+      transform 0.2s var(--ease) 0.12s,
+      visibility 0s linear 0.32s; /* đóng chậm nhẹ để chuột lướt chéo không bị nháy */
+  }
+
+  .toolbar:hover .explore-filters,
+  .toolbar:has(.filter-toggle:focus-visible) .explore-filters,
+  .toolbar:has(.explore-filters :focus-visible) .explore-filters,
+  .explore-filters.open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+    transition-delay:
+      0.1s, 0.1s, 0s; /* mở sau 0.1s để không bật lên khi chỉ lướt chuột ngang qua */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explore-filters {
+    transition: none !important;
   }
 }
