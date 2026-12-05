@@ -210,23 +210,37 @@
       <span class="nav-progress" aria-hidden="true"></span>
     </header>
 
-    <!-- ===== MENU MOBILE ===== -->
-    <div id="mobile-menu" class="mobile-menu" aria-hidden="true">
+    <!-- ===== MENU MOBILE (SIDE DRAWER) ===== -->
+    <div class="mm-backdrop" data-action="menu-close" aria-hidden="true"></div>
+    <div id="mobile-menu" class="mobile-menu" aria-hidden="true" inert>
       <div class="mm-head">
-        <span class="mm-brand notranslate">
-          <svg class="nav-mark" viewBox="0 0 64 64" aria-hidden="true">
-            <use href="#logo-mark"></use>
-          </svg>
-          QUẢNG NGÃI
-        </span>
-        <button
+        <img
+          class="mm-cover"
+          src="https://images.pexels.com/photos/39090224/pexels-photo-39090224.jpeg?auto=compress&cs=tinysrgb&w=800"
+          alt=""
+          width="800"
+          height="500"
+          decoding="async"
+          loading="lazy"
+        />
+        <span class="mm-kicker notranslate">Travel Journal</span>
+        <!-- <button
           type="button"
           class="mm-close"
           data-action="menu-close"
           aria-label="Đóng menu"
         >
-          <i class="fa-solid fa-xmark"></i>
+          <i class="fa-solid fa-xmark"></i> -->
         </button>
+        <span class="mm-brand notranslate">
+          <svg class="nav-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <use href="#logo-mark"></use>
+          </svg>
+          <span class="mm-brand-text">
+            <strong>QUẢNG NGÃI</strong>
+            <em>Chạm vào vẻ đẹp miền di sản.</em>
+          </span>
+        </span>
       </div>
       <nav class="mm-links" aria-label="Điều hướng di động">
         <a href="#home" data-route="home"
