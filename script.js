@@ -411,35 +411,33 @@ const Modal = {
 };
 
 /* ---------- MOBILE MENU ---------- */
+/* ---------- MOBILE MENU (SIDE DRAWER) ---------- */
 const Menu = {
   isOpen: false,
   open() {
+    if (this.isOpen) return;
     this.isOpen = true;
     const m = $("#mobile-menu");
+    const btn = $("#menu-btn");
+    $("#navbar").classList.remove("nav-hidden");
     m.removeAttribute("inert");
-    m.classList.add("open");
     m.setAttribute("aria-hidden", "false");
-    $("#menu-btn").classList.add("open");
+    m.classList.add("open");
+    m.scrollTop = 0;
+    btn.classList.add("open");
+    btn.setAttribute("aria-expanded", "true");
+    btn.setAttribute("aria-label", "Đóng menu");
     document.body.classList.add("menu-open");
     const c = $(".mm-close", m);
     if (c) c.focus({ preventScroll: true });
-    if (hasAnime())
-      window.anime({
-        targets: "#mobile-menu .mm-links a",
-        translateY: [26, 0],
-        opacity: [0, 1],
-        duration: 550,
-        easing: "easeOutCubic",
-        delay: window.anime.stagger(55, { start: 200 }),
-      });
   },
   close() {
     if (!this.isOpen) return;
     this.isOpen = false;
     const m = $("#mobile-menu");
-    // Đưa focus RA NGOÀI menu trước khi ẩn khỏi assistive technology
+    const btn = $("#menu-btn");
+    // Đưa focus RA NGOÀI drawer trước khi ẩn khỏi assistive technology
     if (m.contains(document.activeElement)) {
-      const btn = $("#menu-btn");
       if (btn && btn.getClientRects().length)
         btn.focus({ preventScroll: true });
       else if (document.activeElement.blur) document.activeElement.blur();
@@ -447,8 +445,20 @@ const Menu = {
     m.setAttribute("inert", "");
     m.setAttribute("aria-hidden", "true");
     m.classList.remove("open");
-    $("#menu-btn").classList.remove("open");
+    btn.classList.remove("open");
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-label", "Mở menu");
     document.body.classList.remove("menu-open");
+    Navbar._lastY = window.scrollY || 0; // neo lại mốc cuộn khi mở khóa scroll
+  },
+  // Focus trap: vòng Tab trong drawer + nút X (hamburger). Escape vẫn thoát bình thường.
+  trap(e) {
+    const m = $("#mobile-menu");
+    const f = $$("a[href], button:not([disabled])", m).concat($("#menu-btn"));
+    const i = f.indexOf(document.activeElement);
+    e.preventDefault();
+    if (i < 0) f[0].focus();
+    else f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
   },
 };
 
@@ -3161,9 +3171,6 @@ const ShopPage = {
       cats +
       "</div></div></div>" +
       '<div class="page-body"><div class="container">' +
-      '<div class="notice-banner"><i class="fa-solid fa-circle-info"></i><span>' +
-      esc(D.shop.notice) +
-      "</span></div>" +
       '<p class="count-note" id="shop-count"></p>' +
       '<div class="prod-grid" id="shop-grid" data-reveal-grid></div></div></div>';
   },
@@ -4067,18 +4074,29 @@ const Navbar = {
     });
   },
   onScroll() {
-    const y = window.scrollY || 0;
-    $("#navbar").classList.toggle("solid", y > 30 || Router.current !== "home");
     const nav = $("#navbar");
-    const dy = y - (this._lastY || 0);
-    if (Math.abs(dy) > 6) {
-      nav.classList.toggle(
-        "nav-hidden",
-        dy > 0 && y > 160 && !Menu.isOpen && Router.current !== "map",
-      );
-      this._lastY = y;
+    const max = Math.max(
+      0,
+      document.documentElement.scrollHeight - window.innerHeight,
+    );
+    // kẹp trong [0, max] để rubber-band của iOS không làm navbar nhấp nháy
+    const y = Math.min(Math.max(window.scrollY || 0, 0), max);
+    nav.classList.toggle("solid", y > 30 || Router.current !== "home");
+    if (Menu.isOpen) {
+      this._lastY = y; // drawer mở: tạm dừng ẩn/hiện
+    } else {
+      const dy = y - (this._lastY || 0);
+      if (y < 100 || Router.current === "map") {
+        nav.classList.remove("nav-hidden");
+        this._lastY = y;
+      } else if (dy > 10) {
+        nav.classList.add("nav-hidden");
+        this._lastY = y;
+      } else if (dy < -6) {
+        nav.classList.remove("nav-hidden");
+        this._lastY = y;
+      }
     }
-    const max = document.documentElement.scrollHeight - window.innerHeight;
     nav.style.setProperty("--progress", max > 0 ? (y / max).toFixed(3) : 0);
     if (Router.current === "home" && !REDUCED) {
       const m = $("#page-home .hero-media");
@@ -5025,7 +5043,8 @@ const Events = {
           Details.login();
           break;
         case "menu-open":
-          Menu.open();
+          if (Menu.isOpen) Menu.close();
+          else Menu.open();
           break;
         case "menu-close":
           Menu.close();
@@ -5402,6 +5421,7 @@ const Events = {
         Translator.syncUI(Translator.current());
     });
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Tab" && Menu.isOpen) Menu.trap(e);
       if (e.key === "Escape") {
         if (Lightbox.isOpen) Lightbox.close();
         else {
@@ -5437,6 +5457,9 @@ const Events = {
     $$(".mm-links a").forEach((a) =>
       a.addEventListener("click", () => Menu.close()),
     );
+    window
+      .matchMedia("(min-width: 901px)")
+      .addEventListener("change", (q) => q.matches && Menu.close());
   },
 };
 
