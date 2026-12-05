@@ -39,6 +39,14 @@
       rel="stylesheet"
     />
     <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,600&family=Lora:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Lora:ital,wght@0,400..700;1,400..700&display=swap"
+      rel="stylesheet"
+    />
+    <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     />
@@ -192,17 +200,25 @@
             class="nav-burger"
             data-action="menu-open"
             aria-label="Mở menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
           >
             <span></span><span></span><span></span>
           </button>
         </div>
       </div>
+      <span class="nav-progress" aria-hidden="true"></span>
     </header>
 
     <!-- ===== MENU MOBILE ===== -->
     <div id="mobile-menu" class="mobile-menu" aria-hidden="true">
       <div class="mm-head">
-        <span class="mm-brand notranslate">QUẢNG NGÃI</span>
+        <span class="mm-brand notranslate">
+          <svg class="nav-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <use href="#logo-mark"></use>
+          </svg>
+          QUẢNG NGÃI
+        </span>
         <button
           type="button"
           class="mm-close"
@@ -213,16 +229,54 @@
         </button>
       </div>
       <nav class="mm-links" aria-label="Điều hướng di động">
-        <a href="#home" data-route="home"><span>01</span>Trang chủ</a>
-        <a href="#explore" data-route="explore"><span>02</span>Khám phá</a>
-        <a href="#map" data-route="map"><span>03</span>Bản đồ</a>
-        <a href="#itineraries" data-route="itineraries"
-          ><span>04</span>Lịch trình</a
+        <a href="#home" data-route="home"
+          ><i class="fa-solid fa-house"></i><b>Trang chủ</b
+          ><small>Điểm bắt đầu hành trình</small></a
         >
-        <a href="#shop" data-route="shop"><span>05</span>Đặc sản</a>
-        <a href="#about" data-route="about"><span>06</span>Giới thiệu</a>
+        <a href="#explore" data-route="explore"
+          ><i class="fa-solid fa-compass"></i><b>Khám phá</b
+          ><small>Lý Sơn, Sa Huỳnh, Măng Đen</small></a
+        >
+        <a href="#map" data-route="map"
+          ><i class="fa-solid fa-map-location-dot"></i><b>Bản đồ</b
+          ><small>Chỉ đường đến từng điểm đến</small></a
+        >
+        <a href="#itineraries" data-route="itineraries"
+          ><i class="fa-solid fa-route"></i><b>Lịch trình</b
+          ><small>Gợi ý hành trình theo ngày</small></a
+        >
+        <a href="#shop" data-route="shop"
+          ><i class="fa-solid fa-basket-shopping"></i><b>Đặc sản</b
+          ><small>Mang vị Quảng Ngãi về nhà</small></a
+        >
+        <a href="#about" data-route="about"
+          ><i class="fa-solid fa-landmark"></i><b>Giới thiệu</b
+          ><small>Về vùng đất miền di sản</small></a
+        >
       </nav>
       <div class="mm-actions">
+        <div
+          class="lang-toggle mm-lang"
+          role="group"
+          aria-label="Chuyển ngôn ngữ"
+        >
+          <button
+            type="button"
+            class="lang-btn active"
+            data-action="lang"
+            data-lang="vi"
+          >
+            Tiếng Việt
+          </button>
+          <button
+            type="button"
+            class="lang-btn"
+            data-action="lang"
+            data-lang="en"
+          >
+            English
+          </button>
+        </div>
         <button type="button" class="btn btn-sand" data-action="login">
           <i class="fa-regular fa-user"></i> Đăng nhập
         </button>
@@ -231,10 +285,21 @@
           class="btn btn-line-light"
           data-action="cart-open"
         >
-          <i class="fa-solid fa-bag-shopping"></i> Giỏ hàng demo
+          <i class="fa-solid fa-bag-shopping"></i> Giỏ hàng
         </button>
       </div>
       <p class="mm-foot notranslate">Chạm vào vẻ đẹp miền di sản.</p>
+      <svg
+        class="mm-wave"
+        viewBox="0 0 400 60"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M0 30 Q50 8 100 30 T200 30 T300 30 T400 30 V60 H0Z"
+          fill="currentColor"
+        />
+      </svg>
     </div>
 
     <!-- Widget GTranslate chính thức -->
@@ -480,26 +545,30 @@
       </div>
       <div id="cart-items" class="cart-items"></div>
       <div class="cart-foot">
+        <p class="cart-meta" id="cart-meta">Chưa có sản phẩm</p>
         <div class="cart-total">
-          <span>Tạm tính</span><strong id="cart-subtotal">0₫</strong>
+          <span>Tạm tính</span>
+          <strong id="cart-subtotal">0₫</strong>
         </div>
         <p class="cart-note">
-          <i class="fa-solid fa-circle-info"></i> Giỏ hàng lưu trên trình duyệt
-          (localStorage). Thanh toán thật sẽ tích hợp ở Giai đoạn 2.
+          <i class="fa-solid fa-circle-info"></i>
+          Giỏ hàng lưu trên trình duyệt của bạn (localStorage). Đơn đặt hàng
+          được gửi tới email quản trị — chưa có tài khoản lưu giỏ từ xa.
         </p>
         <button
           type="button"
+          id="cart-checkout-btn"
           class="btn btn-primary btn-block"
-          data-action="checkout-demo"
+          data-action="checkout-open"
         >
-          <i class="fa-solid fa-lock"></i> Thanh toán - Giai đoạn 2
+          <i class="fa-solid fa-credit-card"></i> Tiến hành đặt hàng
         </button>
         <button
           type="button"
           class="btn btn-line btn-block"
-          data-action="cart-close"
+          data-action="cart-go-shop"
         >
-          Tiếp tục mua sắm
+          <i class="fa-solid fa-arrow-left"></i> Tiếp tục mua sắm
         </button>
       </div>
     </aside>
