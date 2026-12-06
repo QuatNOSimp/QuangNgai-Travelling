@@ -25,9 +25,7 @@ const ORDER_CONFIG = {
   SHIPPING_FEE: null, // null = chưa xác định phí vận chuyển (hiển thị "sẽ xác nhận", KHÔNG bịa phí)
   PROOF_MAX_MB: 5,
   PROOF_TYPES: ["image/jpeg", "image/png", "image/webp"],
-  // Chỉ bật true SAU KHI bạn kiểm tra tài liệu/gói Web3Forms hiện hành hỗ trợ đính kèm
-  // (multipart/form-data, trường "attachment"). Mặc định false: ảnh chỉ xem trước, không gửi.
-  SEND_PROOF_ATTACHMENT: false,
+  SEND_PROOF_ATTACHMENT: true,
   SUBMIT_TIMEOUT_MS: 20000,
 };
 
@@ -972,11 +970,7 @@ const Details = {
     );
   },
   login() {
-    Modal.open(
-      '<div class="login-modal"><div class="lm-ico"><i class="fa-regular fa-user"></i></div><h2>Đăng nhập</h2>' +
-        "<p>Tính năng tài khoản (Supabase Auth / Google OAuth) sẽ tích hợp ở giai đoạn sau. Hiện bạn có thể trải nghiệm đầy đủ website mà không cần đăng nhập.</p>" +
-        '<button type="button" class="btn btn-dark" data-action="modal-close">Đã hiểu</button></div>',
-    );
+    AuthUI.open("login");
   },
 };
 
@@ -3917,6 +3911,1397 @@ const ItineraryDetailPage = {
   },
 };
 
+/* ---------- PHASE 5: SUPABASE AUTH ---------- */
+const AUTH_CONFIG = {
+  URL: APP_KEYS.SUPABASE_URL || "",
+  ANON_KEY: APP_KEYS.SUPABASE_ANON_KEY || "",
+  MIN_PASSWORD: 6, // sàn mặc định của Supabase; policy mạnh hơn do Dashboard quyết định (server trả lỗi, UI hiển thị)
+  RESEND_COOLDOWN_MS: 60000,
+};
+
+const Auth = {
+  client: null,
+  ready: false,
+  disabled: false,
+  user: null,
+  session: null,
+  profile: null,
+  profileLoading: false,
+  profileError: null,
+  _profilePromise: null,
+  profileErrorInfo: null,
+  _resendAt: 0,
+  _hadCode: false,
+  _bootError: null,
+  _signingOut: false,
+
+  configured() {
+    return !!(AUTH_CONFIG.URL && AUTH_CONFIG.ANON_KEY);
+  },
+  redirectBase() {
+    return location.origin + location.pathname;
+  }, // không kèm hash → khớp Redirect URLs
+  displayName() {
+    const meta = (this.user && this.user.user_metadata) || {};
+    return (
+      (this.profile && this.profile.full_name) ||
+      meta.full_name ||
+      (this.user ? this.user.email.split("@")[0] : "")
+    );
+  },
+  initials() {
+    const n = this.displayName().trim();
+    if (!n) return "U";
+    const p = n.split(/\s+/);
+    return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase();
+  },
+  providers() {
+    return (
+      (this.user &&
+        this.user.app_metadata &&
+        this.user.app_metadata.providers) ||
+      []
+    );
+  },
+  isEmailAccount() {
+    if (!this.user) return false;
+    const ids = this.user.identities || [];
+    return (
+      ids.some((i) => i.provider === "email") ||
+      this.providers().indexOf("email") >= 0
+    );
+  },
+
+  async init() {
+    // Đọc tham số xác thực TRƯỚC khi tạo client (PKCE trả ?code=..., lỗi trả ?error=...)
+    const q = new URLSearchParams(location.search);
+    const h = new URLSearchParams((location.hash || "").split("?")[1] || "");
+    const err = q.get("error") || h.get("error");
+    this._hadCode = !!(q.get("code") || h.get("code"));
+    this._bootError = err
+      ? {
+          code: q.get("error_code") || h.get("error_code") || err,
+          desc: q.get("error_description") || h.get("error_description") || "",
+        }
+      : null;
+
+    if (!window.supabase || !window.supabase.createClient) {
+      this.disabled = true;
+      this.ready = true;
+      console.warn(
+        "[auth] Chưa tải được Supabase JS (CDN) - kiểm tra thẻ script trong index.html.",
+      );
+      this.applyState();
+      return;
+    }
+    if (!this.configured()) {
+      this.disabled = true;
+      this.ready = true;
+      console.warn(
+        "[auth] Thiếu SUPABASE_URL / SUPABASE_ANON_KEY trong APP_KEYS.",
+      );
+      this.applyState();
+      return;
+    }
+
+    // MỘT client duy nhất. PKCE để không đụng hash router.
+    this.client = window.supabase.createClient(
+      AUTH_CONFIG.URL,
+      AUTH_CONFIG.ANON_KEY,
+      {
+        auth: {
+          flowType: "pkce",
+          detectSessionInUrl: true,
+          persistSession: true,
+          autoRefreshToken: true,
+        },
+      },
+    );
+
+    // Dọn URL sau khi SDK đã đọc tham số - GIỮ hash để SPA không mất route
+    const dirtyHash = location.hash && location.hash.indexOf("=") >= 0;
+    if (location.search || dirtyHash) {
+      const keepHash = location.hash && !dirtyHash ? location.hash : "";
+      try {
+        history.replaceState(null, "", this.redirectBase() + keepHash);
+      } catch (e) {}
+    }
+
+    // MỘT listener duy nhất cho toàn vòng đời app
+    this.client.auth.onAuthStateChange((event, session) => {
+      const prevId = this.user && this.user.id;
+      this.session = session || null;
+      this.user = (session && session.user) || null;
+      if (!this.user || (prevId && prevId !== this.user.id)) {
+        this.profile = null;
+        this.profileError = null;
+      }
+      this.ready = true;
+      this.applyState();
+      // Không gọi API Supabase khác trực tiếp trong callback (tránh deadlock SDK)
+      setTimeout(() => this.afterChange(event, prevId), 0);
+    });
+
+    try {
+      const { data, error } = await this.client.auth.getSession();
+      if (error) console.warn("[auth] getSession:", error.message);
+      this.session = (data && data.session) || null;
+      this.user = (this.session && this.session.user) || null;
+    } catch (e) {
+      console.warn("[auth] getSession:", e);
+    }
+    this.ready = true;
+    this.applyState();
+    if (this.user) this.ensureProfile();
+
+    if (this._bootError) {
+      const c = this._bootError.code;
+      const msg =
+        c === "otp_expired"
+          ? "Liên kết đã hết hạn hoặc đã được sử dụng. Vui lòng gửi lại yêu cầu mới."
+          : c === "access_denied"
+            ? "Bạn đã hủy đăng nhập Google."
+            : "Xác thực không thành công. Vui lòng thử lại.";
+      Toast.show(msg, c === "access_denied" ? "info" : "error");
+      if (c !== "access_denied")
+        console.warn("[auth] callback:", this._bootError);
+      this._bootError = null;
+    }
+  },
+
+  async afterChange(event, prevId) {
+    if (event === "PASSWORD_RECOVERY") {
+      AuthUI.open("reset");
+      return;
+    }
+    if (event === "SIGNED_IN") {
+      if (this.user) this.ensureProfile();
+      if (this._hadCode) {
+        // quay về từ link email / OAuth
+        this._hadCode = false;
+        Toast.show(
+          "Xác thực thành công. Xin chào " + this.displayName() + "!",
+          "success",
+        );
+      }
+      try {
+        // khôi phục route dự định trước khi rời trang đi OAuth
+        const back = sessionStorage.getItem("qn_auth_return");
+        if (back) {
+          sessionStorage.removeItem("qn_auth_return");
+          if (
+            (!location.hash || location.hash === "#home") &&
+            /^#[a-z-]+(\/[a-z0-9-]+)?$/i.test(back)
+          )
+            location.hash = back;
+        }
+      } catch (e) {}
+      AuthUI.onSignedIn();
+    }
+    if (event === "SIGNED_OUT" && prevId && !this._signingOut) {
+      Toast.show(
+        "Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.",
+        "info",
+      );
+    }
+    if (event === "USER_UPDATED") this.applyState();
+  },
+
+  applyState() {
+    AuthUI.renderNav();
+    if (Router.current === "account" && Pages.built.account)
+      AccountPage.render();
+    const slot = $("#co-save-profile-slot"); // checkout đang mở → cập nhật khối lưu hồ sơ
+    if (slot && $("#checkout-form"))
+      slot.innerHTML = Checkout.saveProfileBlock();
+  },
+
+  ensureProfile() {
+    if (!this.client || !this.user) return Promise.resolve(null);
+    if (this.profile) return Promise.resolve(this.profile);
+    if (this._profilePromise) return this._profilePromise;
+    const uid = this.user.id;
+    this.profileLoading = true;
+    this.profileError = null;
+    this.applyState();
+    this._profilePromise = (async () => {
+      try {
+        let { data, error } = await this.client
+          .from("profiles")
+          .select("*")
+          .eq("id", uid)
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) {
+          // lần đầu đăng nhập → tạo hồ sơ của CHÍNH mình (RLS with check)
+          const meta = this.user.user_metadata || {};
+          const ins = await this.client
+            .from("profiles")
+            .insert({ id: uid, full_name: meta.full_name || "" })
+            .select()
+            .single();
+          if (ins.error) {
+            if (ins.error.code === "23505") {
+              // tab khác vừa tạo → đọc lại
+              const re = await this.client
+                .from("profiles")
+                .select("*")
+                .eq("id", uid)
+                .maybeSingle();
+              if (re.error) throw re.error;
+              data = re.data;
+            } else throw ins.error;
+          } else data = ins.data;
+        }
+        if (this.user && this.user.id === uid) {
+          this.profile = data;
+          this.profileError = null;
+        }
+      } catch (e) {
+        this.profile = null;
+        this.profileError = this.profileErrorCode(e);
+        this.profileErrorInfo = {
+          code: (e && e.code) || "",
+          message: (e && e.message) || "",
+        };
+        console.warn(
+          "[auth] profiles:",
+          e && e.code,
+          e && e.message,
+          e && e.hint,
+        );
+      } finally {
+        this.profileLoading = false;
+        this._profilePromise = null;
+        this.applyState();
+      }
+      return this.profile;
+    })();
+    return this._profilePromise;
+  },
+
+  async updateProfile(fields) {
+    if (!this.client || !this.user) throw { message: "Chưa đăng nhập." };
+    const payload = {
+      id: this.user.id, // RLS: auth.uid() = id
+      full_name: (fields.full_name || "").trim(),
+      phone: (fields.phone || "").trim(),
+      address: (fields.address || "").trim(),
+      ward: (fields.ward || "").trim(),
+      updated_at: new Date().toISOString(),
+    };
+    const { data, error } = await this.client
+      .from("profiles")
+      .upsert(payload, { onConflict: "id" })
+      .select()
+      .single();
+    if (error) throw error;
+    this.profile = data;
+    return data;
+  },
+
+  prefillCheckout() {
+    if (!this.user) return;
+    const d = Checkout.draft;
+    const fill = () => {
+      const p = this.profile || {};
+      const map = {
+        name: this.displayName(),
+        email: this.user.email,
+        phone: p.phone || "",
+        address: [p.address, p.ward].filter(Boolean).join(", "),
+      };
+      Object.keys(map).forEach((k) => {
+        if (!d[k] && map[k]) {
+          // KHÔNG đè giá trị khách đang gõ
+          d[k] = map[k];
+          const inp = $("#co-" + k);
+          if (inp && !inp.value) inp.value = map[k];
+        }
+      });
+    };
+    fill();
+    if (!this.profile && !this.profileError)
+      this.ensureProfile().then(() => {
+        if ($("#checkout-form") && this.user) fill();
+      });
+  },
+
+  async saveProfileFromCheckout(v) {
+    try {
+      // address lúc này đã gồm phường/xã → xóa ward để lần autofill sau không bị lặp
+      await this.updateProfile({
+        full_name: v.name,
+        phone: v.phone,
+        address: v.address,
+        ward: "",
+      });
+      this.applyState();
+      Toast.show("Đã lưu thông tin nhận hàng vào hồ sơ tài khoản.", "success");
+    } catch (e) {
+      Toast.show(
+        "Đơn đã gửi nhưng chưa lưu được hồ sơ: " + this.dbMessage(e),
+        "error",
+      );
+    }
+  },
+
+  async resend(email, btn) {
+    if (!this.client) {
+      Toast.show("Hệ thống xác thực chưa sẵn sàng.", "error");
+      return;
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      Toast.show("Email không hợp lệ để gửi lại thư.", "error");
+      return;
+    }
+    const wait = AUTH_CONFIG.RESEND_COOLDOWN_MS - (Date.now() - this._resendAt);
+    if (wait > 0) {
+      Toast.show(
+        "Vui lòng đợi " + Math.ceil(wait / 1000) + " giây rồi gửi lại.",
+        "info",
+      );
+      return;
+    }
+    this._resendAt = Date.now();
+    const orig = btn ? btn.innerHTML : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML =
+        '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang gửi…';
+    }
+    try {
+      const { error } = await this.client.auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: this.redirectBase() },
+      });
+      if (error) throw error;
+      Toast.show(
+        "Đã gửi lại thư xác minh tới " + email + ". Kiểm tra cả mục Spam.",
+        "success",
+      );
+    } catch (e) {
+      this._resendAt = 0;
+      Toast.show(this.message(e), "error");
+    } finally {
+      if (btn && btn.isConnected) {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+      }
+    }
+  },
+
+  async signOut() {
+    if (!this.client || !this.user || this._signingOut) return;
+    this._signingOut = true;
+    AuthUI.closeMenu();
+    try {
+      const { error } = await this.client.auth.signOut();
+      if (error) throw error;
+      this.user = null;
+      this.session = null;
+      this.profile = null;
+      this.profileError = null;
+      this.applyState(); // listener SIGNED_OUT cũng chạy - idempotent
+      Toast.show("Đã đăng xuất. Giỏ hàng của bạn vẫn được giữ.", "success");
+      if (Modal.isOpen && $("#auth-modal")) Modal.close();
+      if (Router.current === "account") Router.go("home");
+    } catch (e) {
+      Toast.show(this.message(e), "error");
+    } finally {
+      this._signingOut = false;
+    }
+  },
+
+  message(e) {
+    const code = (e && (e.code || e.error_code)) || "";
+    const msg = String((e && e.message) || e || "").toLowerCase();
+    if (e && e.name === "TypeError")
+      return "Không thể kết nối máy chủ xác thực. Kiểm tra Internet rồi thử lại.";
+    if (code === "invalid_credentials" || msg.includes("invalid login"))
+      return "Email hoặc mật khẩu chưa đúng.";
+    if (code === "email_not_confirmed" || msg.includes("email not confirmed"))
+      return "Email chưa được xác minh. Mở thư xác minh hoặc bấm gửi lại bên dưới.";
+    if (
+      code === "over_email_send_rate_limit" ||
+      code === "over_request_rate_limit" ||
+      (e && e.status === 429)
+    )
+      return "Bạn thao tác quá nhanh. Vui lòng đợi khoảng 1 phút rồi thử lại.";
+    if (
+      code === "weak_password" ||
+      msg.includes("weak password") ||
+      msg.includes("password should")
+    )
+      return "Mật khẩu chưa đạt yêu cầu bảo mật của hệ thống (tối thiểu 6 ký tự; có thể bị yêu cầu mạnh hơn).";
+    if (code === "same_password" || msg.includes("different from the old"))
+      return "Mật khẩu mới phải khác mật khẩu hiện tại.";
+    if (code === "otp_expired" || msg.includes("expired"))
+      return "Liên kết đã hết hạn hoặc đã được sử dụng. Vui lòng gửi lại yêu cầu mới.";
+    if (code === "reauthentication_needed")
+      return "Vì bảo mật, vui lòng đăng xuất rồi đăng nhập lại trước khi đổi mật khẩu.";
+    if (msg.includes("provider is not enabled") || code === "validation_failed")
+      return "Đăng nhập Google chưa được bật/cấu hình trên Supabase. Xem hướng dẫn Dashboard.";
+    if (msg.includes("already") && msg.includes("confirm"))
+      return "Email này đã được xác minh. Bạn có thể đăng nhập.";
+    if (code === "user_already_exists" || msg.includes("already registered"))
+      return "Đăng ký chưa hoàn tất. Nếu bạn đã có tài khoản, hãy đăng nhập hoặc dùng Quên mật khẩu.";
+    return this.dbMessage(e);
+  },
+  dbMessage(e) {
+    const code = (e && e.code) || "";
+    if (code === "42P01" || code === "PGRST205")
+      return "Bảng hồ sơ chưa được khởi tạo. Quản trị cần chạy SQL tạo bảng profiles (mục VI).";
+    if (code === "42501" || (e && e.status === 403))
+      return "Bạn không có quyền thao tác trên hồ sơ này (RLS từ chối). Kiểm tra chính sách trên Supabase.";
+    if (e && e.name === "TypeError")
+      return "Không thể kết nối cơ sở dữ liệu. Kiểm tra Internet rồi thử lại.";
+    return "Có lỗi xảy ra. Vui lòng thử lại.";
+  },
+  profileErrorCode(e) {
+    const c = (e && e.code) || "";
+    if (c === "42P01" || c === "PGRST205") return "missing";
+    if (c === "42501" || (e && (e.status === 403 || e.status === 401)))
+      return "denied";
+    return "network";
+  },
+};
+
+/* ---------- PHASE 5: AUTH UI (modal dùng chung + navbar) ---------- */
+const AuthUI = {
+  view: "login",
+  busy: false,
+  pendingEmail: "",
+  lastLoginEmail: "",
+  _resumeCheckout: false,
+  _menuOpen: false,
+  G: '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
+
+  modalOpen() {
+    return Modal.isOpen && !!$("#auth-modal");
+  },
+  open(view) {
+    if (Auth.disabled || !Auth.client) {
+      Toast.show(
+        Auth.configured()
+          ? "Không tải được thư viện Supabase (cần Internet). Tải lại trang để thử."
+          : "Chưa cấu hình Supabase: thêm SUPABASE_URL và SUPABASE_ANON_KEY vào APP_KEYS.",
+        "error",
+      );
+      return;
+    }
+    this._resumeCheckout = !!$("#checkout-form"); // mở auth từ checkout → quay lại checkout sau khi đăng nhập
+    this.view = view || "login";
+    Modal.open(
+      '<div class="auth-modal" id="auth-modal">' +
+        '<div class="auth-head"><span class="auth-logo"><i class="fa-solid fa-mountain-sun"></i></span>' +
+        "<div><strong>QUẢNG NGÃI</strong><em>Tài khoản du lịch của bạn</em></div></div>" +
+        '<div id="auth-body">' +
+        this.body() +
+        "</div></div>",
+    );
+    this.focusFirst();
+    Translator.scheduleRefresh();
+  },
+  setView(v) {
+    if (!this.modalOpen()) return this.open(v);
+    this.view = v;
+    const b = $("#auth-body");
+    if (b) {
+      b.innerHTML = this.body();
+      this.focusFirst();
+      Translator.scheduleRefresh();
+    }
+  },
+  focusFirst() {
+    const f = $("#auth-body input");
+    if (f) f.focus();
+  },
+
+  body() {
+    switch (this.view) {
+      case "register":
+        return this.vRegister();
+      case "forgot":
+        return this.vForgot();
+      case "forgot-sent":
+        return this.vForgotSent();
+      case "sent":
+        return this.vSent();
+      case "reset":
+        return this.vReset();
+      case "reset-done":
+        return this.vResetDone();
+      default:
+        return this.vLogin();
+    }
+  },
+  tabs(active) {
+    return (
+      '<div class="auth-tabs" role="tablist">' +
+      '<button type="button" role="tab" aria-selected="' +
+      (active === "login") +
+      '" class="auth-tab' +
+      (active === "login" ? " active" : "") +
+      '" data-action="auth-view" data-view="login">Đăng nhập</button>' +
+      '<button type="button" role="tab" aria-selected="' +
+      (active === "register") +
+      '" class="auth-tab' +
+      (active === "register" ? " active" : "") +
+      '" data-action="auth-view" data-view="register">Đăng ký</button></div>'
+    );
+  },
+  field(id, label, type, ph, auto, val) {
+    const eye = type === "password";
+    return (
+      '<div class="co-field" data-field="' +
+      id +
+      '"><label for="auth-' +
+      id +
+      '">' +
+      label +
+      "</label>" +
+      '<div class="auth-input-wrap"><input id="auth-' +
+      id +
+      '" name="' +
+      id +
+      '" type="' +
+      type +
+      '" autocomplete="' +
+      auto +
+      '" placeholder="' +
+      ph +
+      '" value="' +
+      esc(val || "") +
+      '">' +
+      (eye
+        ? '<button type="button" class="auth-eye" data-action="auth-toggle-pass" data-target="auth-' +
+          id +
+          '" aria-label="Hiện/ẩn mật khẩu"><i class="fa-regular fa-eye"></i></button>'
+        : "") +
+      '</div><span class="co-err" data-err="' +
+      id +
+      '"></span></div>'
+    );
+  },
+  submitBtn(label) {
+    return (
+      '<button type="submit" id="auth-submit" class="btn btn-primary btn-block cf-submit">' +
+      '<i class="fa-solid fa-paper-plane btn-ico"></i><i class="fa-solid fa-circle-notch fa-spin btn-spin"></i>' +
+      '<span class="btn-label">' +
+      label +
+      "</span></button>"
+    );
+  },
+  googleBtn() {
+    return (
+      '<div class="auth-or"><span>hoặc</span></div>' +
+      '<button type="button" class="btn-google" data-action="auth-google">' +
+      this.G +
+      "<span>Tiếp tục với Google</span></button>"
+    );
+  },
+  vLogin() {
+    return (
+      this.tabs("login") +
+      '<form id="auth-form" data-mode="login" novalidate>' +
+      this.field(
+        "email",
+        "Email",
+        "email",
+        "ban@email.com",
+        "email",
+        this.lastLoginEmail,
+      ) +
+      this.field(
+        "password",
+        "Mật khẩu",
+        "password",
+        "••••••••",
+        "current-password",
+      ) +
+      '<div class="auth-links-row"><button type="button" class="btn-link" data-action="auth-view" data-view="forgot">Quên mật khẩu?</button></div>' +
+      '<p class="form-status" id="auth-status"></p><div id="auth-extra"></div>' +
+      this.submitBtn("Đăng nhập") +
+      "</form>" +
+      this.googleBtn() +
+      '<p class="auth-foot">Chưa có tài khoản? <button type="button" data-action="auth-view" data-view="register">Đăng ký ngay</button></p>'
+    );
+  },
+  vRegister() {
+    return (
+      this.tabs("register") +
+      '<form id="auth-form" data-mode="register" novalidate>' +
+      this.field("name", "Họ và tên", "text", "Nguyễn Văn A", "name") +
+      this.field("email", "Email", "email", "ban@email.com", "email") +
+      this.field(
+        "password",
+        "Mật khẩu",
+        "password",
+        "Tối thiểu 6 ký tự",
+        "new-password",
+      ) +
+      this.field(
+        "confirm",
+        "Nhập lại mật khẩu",
+        "password",
+        "Nhập lại mật khẩu",
+        "new-password",
+      ) +
+      '<p class="auth-note"><i class="fa-solid fa-circle-info"></i> Sau khi đăng ký, bạn cần mở thư xác minh gửi tới email trước khi đăng nhập.</p>' +
+      '<p class="form-status" id="auth-status"></p>' +
+      this.submitBtn("Tạo tài khoản") +
+      "</form>" +
+      this.googleBtn() +
+      '<p class="auth-foot">Đã có tài khoản? <button type="button" data-action="auth-view" data-view="login">Đăng nhập</button></p>'
+    );
+  },
+  vForgot() {
+    return (
+      '<h2 class="auth-title">Khôi phục mật khẩu</h2>' +
+      '<p class="auth-sub">Nhập email tài khoản - chúng tôi sẽ gửi liên kết đặt lại mật khẩu.</p>' +
+      '<form id="auth-form" data-mode="forgot" novalidate>' +
+      this.field(
+        "email",
+        "Email",
+        "email",
+        "ban@email.com",
+        "email",
+        this.lastLoginEmail,
+      ) +
+      '<p class="form-status" id="auth-status"></p>' +
+      this.submitBtn("Gửi thư khôi phục") +
+      "</form>" +
+      '<p class="auth-foot"><button type="button" data-action="auth-view" data-view="login"><i class="fa-solid fa-arrow-left"></i> Quay lại đăng nhập</button></p>'
+    );
+  },
+  vForgotSent() {
+    return (
+      '<div class="auth-sent"><span class="auth-sent-ico"><i class="fa-solid fa-paper-plane"></i></span>' +
+      "<h2>Kiểm tra hộp thư</h2>" +
+      "<p>Nếu địa chỉ <strong>" +
+      esc(this.pendingEmail) +
+      "</strong> có trong hệ thống, thư khôi phục đã được gửi. Kiểm tra cả mục Spam/Quảng cáo.</p>" +
+      '<div class="auth-sent-actions"><button type="button" class="btn btn-dark" data-action="auth-view" data-view="login">Quay lại đăng nhập</button></div></div>'
+    );
+  },
+  vSent() {
+    return (
+      '<div class="auth-sent"><span class="auth-sent-ico"><i class="fa-regular fa-envelope"></i></span>' +
+      "<h2>Xác minh email của bạn</h2>" +
+      "<p>Yêu cầu đăng ký đã được ghi nhận. Vui lòng mở thư xác minh gửi tới <strong>" +
+      esc(this.pendingEmail) +
+      "</strong> để kích hoạt tài khoản. Không thấy thư? Kiểm tra Spam hoặc gửi lại.</p>" +
+      '<p class="auth-note">Bạn chưa đăng nhập cho tới khi xác minh email thành công.</p>' +
+      '<div class="auth-sent-actions">' +
+      '<button type="button" class="btn btn-dark" data-action="auth-resend"><i class="fa-solid fa-paper-plane"></i> Gửi lại thư xác minh</button>' +
+      '<button type="button" class="btn btn-line" data-action="auth-view" data-view="login">Quay lại đăng nhập</button></div></div>'
+    );
+  },
+  vReset() {
+    if (!Auth.user)
+      return '<div class="auth-sent"><h2>Liên kết không hợp lệ</h2><p>Phiên khôi phục không tồn tại hoặc đã hết hạn. Hãy gửi lại yêu cầu quên mật khẩu.</p><div class="auth-sent-actions"><button type="button" class="btn btn-dark" data-action="auth-view" data-view="forgot">Gửi lại yêu cầu</button></div></div>';
+    return (
+      '<h2 class="auth-title">Đặt lại mật khẩu</h2>' +
+      '<p class="auth-sub">Tạo mật khẩu mới cho <strong>' +
+      esc(Auth.user.email) +
+      "</strong>.</p>" +
+      '<form id="auth-form" data-mode="reset" novalidate>' +
+      this.field(
+        "password",
+        "Mật khẩu mới",
+        "password",
+        "Tối thiểu 6 ký tự",
+        "new-password",
+      ) +
+      this.field(
+        "confirm",
+        "Xác nhận mật khẩu mới",
+        "password",
+        "Nhập lại mật khẩu",
+        "new-password",
+      ) +
+      '<p class="form-status" id="auth-status"></p>' +
+      this.submitBtn("Cập nhật mật khẩu") +
+      "</form>"
+    );
+  },
+  vResetDone() {
+    return (
+      '<div class="auth-sent"><span class="auth-sent-ico ok"><i class="fa-solid fa-circle-check"></i></span>' +
+      "<h2>Mật khẩu đã được cập nhật</h2><p>Bạn có thể tiếp tục sử dụng website với phiên đăng nhập hiện tại.</p>" +
+      '<div class="auth-sent-actions"><button type="button" class="btn btn-primary" data-action="auth-continue">Tiếp tục sử dụng website</button>' +
+      '<button type="button" class="btn btn-line" data-action="goto" data-route="account">Về tài khoản</button></div></div>'
+    );
+  },
+
+  status(type, msg) {
+    const s = $("#auth-status");
+    if (s) {
+      s.className = "form-status " + type;
+      s.textContent = msg || "";
+    }
+  },
+  setBusy(on) {
+    this.busy = on;
+    const b = $("#auth-submit");
+    if (!b) return;
+    b.disabled = on;
+    b.classList.toggle("loading", on);
+    const labels = {
+      login: "Đăng nhập",
+      register: "Tạo tài khoản",
+      forgot: "Gửi thư khôi phục",
+      reset: "Cập nhật mật khẩu",
+    };
+    b.querySelector(".btn-label").textContent = on
+      ? "Đang xử lý…"
+      : labels[this.view] || "Gửi";
+  },
+
+  async submit() {
+    if (this.busy || !Auth.client) return;
+    const f = $("#auth-form");
+    if (!f) return;
+    const mode = f.dataset.mode;
+    const get = (n) => (f.elements[n] ? f.elements[n].value.trim() : "");
+    const email = get("email");
+    const errs = {};
+    if (mode !== "reset" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      errs.email = "Email chưa hợp lệ.";
+    if (mode === "register" && get("name").length < 2)
+      errs.name = "Vui lòng nhập họ tên (≥ 2 ký tự).";
+    if (mode !== "forgot") {
+      const p = f.elements.password ? f.elements.password.value : "";
+      if (p.length < AUTH_CONFIG.MIN_PASSWORD)
+        errs.password =
+          "Mật khẩu tối thiểu " + AUTH_CONFIG.MIN_PASSWORD + " ký tự.";
+      if (
+        (mode === "register" || mode === "reset") &&
+        f.elements.confirm.value !== p
+      )
+        errs.confirm = "Mật khẩu xác nhận chưa khớp.";
+    }
+    let first = null;
+    ["name", "email", "password", "confirm"].forEach((n) => {
+      const w = f.querySelector('[data-field="' + n + '"]');
+      const e = f.querySelector('[data-err="' + n + '"]');
+      if (w) w.classList.toggle("invalid", !!errs[n]);
+      if (e) e.textContent = errs[n] || "";
+      if (errs[n] && !first && f.elements[n]) first = f.elements[n];
+    });
+    if (first) {
+      this.status("err", "Vui lòng kiểm tra các trường được đánh dấu.");
+      first.focus();
+      return;
+    }
+    this.setBusy(true);
+    try {
+      if (mode === "login")
+        await this.doLogin(email, f.elements.password.value);
+      else if (mode === "register")
+        await this.doRegister(get("name"), email, f.elements.password.value);
+      else if (mode === "forgot") await this.doForgot(email);
+      else if (mode === "reset") await this.doReset(f.elements.password.value);
+    } catch (e) {
+      this.status("err", Auth.message(e));
+      console.warn("[auth] submit:", e && e.code, e && e.message);
+    } finally {
+      this.setBusy(false);
+    }
+  },
+
+  async doLogin(email, password) {
+    this.status("info", "Đang đăng nhập…");
+    const { data, error } = await Auth.client.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) {
+      this.lastLoginEmail = email; // giữ email, không reset form
+      this.status("err", Auth.message(error));
+      if (error.code === "email_not_confirmed") {
+        this.pendingEmail = email;
+        const ex = $("#auth-extra");
+        if (ex)
+          ex.innerHTML =
+            '<button type="button" class="btn btn-line btn-sm" data-action="auth-resend"><i class="fa-solid fa-paper-plane"></i> Gửi lại thư xác minh</button>';
+      }
+      return;
+    }
+    Auth.session = data.session;
+    Auth.user = data.user;
+    Auth.applyState();
+    Toast.show(
+      "Đăng nhập thành công. Xin chào " + (Auth.displayName() || email) + "!",
+      "success",
+    );
+    this.finishAuth();
+  },
+  async doRegister(name, email, password) {
+    this.status("info", "Đang tạo tài khoản…");
+    const { data, error } = await Auth.client.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: name },
+        emailRedirectTo: Auth.redirectBase(),
+      },
+    });
+    if (error) {
+      this.status("err", Auth.message(error));
+      return;
+    }
+    if (data.session) {
+      // Dashboard đang TẮT email confirmation → theo đúng phản hồi thật
+      Auth.session = data.session;
+      Auth.user = data.user;
+      Auth.applyState();
+      Toast.show("Tạo tài khoản thành công. Xin chào " + name + "!", "success");
+      this.finishAuth();
+      return;
+    }
+    // Cần xác minh (kể cả email đã tồn tại - Supabase trả user "mờ hoá", không lộ tài khoản)
+    this.pendingEmail = email;
+    this.setView("sent");
+  },
+  async doForgot(email) {
+    this.status("info", "Đang gửi thư khôi phục…");
+    const { error } = await Auth.client.auth.resetPasswordForEmail(email, {
+      redirectTo: Auth.redirectBase(),
+    });
+    if (error) {
+      this.status("err", Auth.message(error));
+      return;
+    }
+    this.pendingEmail = email;
+    this.setView("forgot-sent"); // thông báo trung tính, không tiết lộ tài khoản tồn tại hay không
+  },
+  async doReset(password) {
+    this.status("info", "Đang cập nhật mật khẩu…");
+    const { data, error } = await Auth.client.auth.updateUser({ password });
+    if (error) {
+      this.status("err", Auth.message(error));
+      return;
+    }
+    if (data.user) {
+      Auth.user = data.user;
+      Auth.applyState();
+    }
+    this.setView("reset-done");
+    Toast.show("Mật khẩu đã được cập nhật.", "success");
+  },
+
+  async google(btn) {
+    if (this.busy || !Auth.client) return;
+    this.busy = true;
+    const label = btn ? btn.querySelector("span") : null;
+    const old = label ? label.textContent : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.classList.add("loading");
+      if (label) label.textContent = "Đang chuyển tới Google…";
+    }
+    try {
+      sessionStorage.setItem("qn_auth_return", location.hash || "#home");
+    } catch (e) {}
+    const { data, error } = await Auth.client.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: Auth.redirectBase(), skipBrowserRedirect: true },
+    });
+    if (error || !data || !data.url) {
+      this.busy = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.classList.remove("loading");
+        if (label) label.textContent = old;
+      }
+      const m = Auth.message(
+        error || { message: "Không tạo được phiên OAuth." },
+      );
+      this.status("err", m);
+      Toast.show(m, "error");
+      return;
+    }
+    location.assign(data.url);
+  },
+
+  finishAuth() {
+    const resume = this._resumeCheckout;
+    this._resumeCheckout = false;
+    Modal.close();
+    if (resume && Cart.items.length) Checkout.open(); // draft còn nguyên trong RAM
+  },
+  onSignedIn() {
+    if (this.modalOpen() && this.view !== "reset" && this.view !== "reset-done")
+      this.finishAuth();
+  },
+
+  renderNav() {
+    const box = $("#nav-account");
+    if (box) {
+      if (!Auth.ready) {
+        box.innerHTML =
+          '<span class="nav-auth-skeleton" aria-hidden="true"></span>';
+      } else if (!Auth.user) {
+        box.innerHTML =
+          '<button type="button" class="nav-register" data-action="auth-register">Đăng ký</button>' +
+          '<button type="button" class="nav-login" data-action="login"><i class="fa-regular fa-user"></i> Đăng nhập</button>';
+      } else {
+        const name = Auth.displayName();
+        box.innerHTML =
+          '<button type="button" class="nav-acct-chip" data-action="account-menu" aria-haspopup="true" aria-expanded="' +
+          this._menuOpen +
+          '">' +
+          '<span class="nav-acct-avatar">' +
+          esc(Auth.initials()) +
+          "</span>" +
+          '<span class="nav-acct-name">' +
+          esc(name) +
+          "</span>" +
+          '<i class="fa-solid fa-chevron-down"></i></button>' +
+          '<div class="nav-acct-menu' +
+          (this._menuOpen ? " open" : "") +
+          '" role="menu">' +
+          '<div class="nav-acct-head"><strong>' +
+          esc(name) +
+          "</strong><span>" +
+          esc(Auth.user.email) +
+          "</span></div>" +
+          '<button type="button" role="menuitem" data-action="goto" data-route="account"><i class="fa-regular fa-user"></i> Tài khoản của tôi</button>' +
+          '<button type="button" role="menuitem" data-action="account-edit-nav"><i class="fa-regular fa-pen-to-square"></i> Chỉnh sửa hồ sơ</button>' +
+          '<button type="button" role="menuitem" class="nav-acct-out" data-action="auth-signout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Đăng xuất</button>' +
+          "</div>";
+      }
+    }
+    const mm = $("#mm-auth-btn");
+    if (mm) {
+      if (Auth.ready && Auth.user) {
+        mm.dataset.action = "goto";
+        mm.dataset.route = "account";
+        mm.innerHTML = '<i class="fa-regular fa-user"></i> Tài khoản của tôi';
+      } else {
+        mm.dataset.action = "login";
+        delete mm.dataset.route;
+        mm.innerHTML = '<i class="fa-regular fa-user"></i> Đăng nhập / Đăng ký';
+      }
+    }
+  },
+  toggleMenu() {
+    this._menuOpen = !this._menuOpen;
+    this.renderNav();
+  },
+  closeMenu() {
+    if (this._menuOpen) {
+      this._menuOpen = false;
+      this.renderNav();
+    }
+  },
+};
+
+/* ---------- PHASE 5: PAGE ACCOUNT (#account) ---------- */
+const AccountPage = {
+  title: "Tài khoản",
+  el: null,
+  editing: false,
+  saving: false,
+  pendingEdit: false,
+  _pwBusy: false,
+  _pwMsg: null,
+
+  build(el) {
+    this.el = el;
+    this.render();
+  },
+  onShow() {
+    this.render();
+    if (this.pendingEdit && Auth.user) {
+      this.pendingEdit = false;
+      this.startEdit();
+    }
+    if (
+      Auth.user &&
+      !Auth.profile &&
+      !Auth.profileLoading &&
+      !Auth.profileError
+    )
+      Auth.ensureProfile();
+  },
+
+  render() {
+    const el = this.el || $("#page-account");
+    if (!el) return;
+    if (Auth.disabled) {
+      el.innerHTML =
+        '<div class="container"><div class="acct-gate"><span class="acct-gate-ico"><i class="fa-solid fa-triangle-exclamation"></i></span><h2>Hệ thống tài khoản chưa sẵn sàng</h2><p>' +
+        (Auth.configured()
+          ? "Không tải được thư viện Supabase (cần Internet). Tải lại trang để thử."
+          : "Quản trị cần thêm SUPABASE_URL và SUPABASE_ANON_KEY vào APP_KEYS trong index.html.") +
+        '</p><button type="button" class="btn btn-dark" data-action="retry-boot"><i class="fa-solid fa-rotate-left"></i> Tải lại</button></div></div>';
+      return;
+    }
+    if (!Auth.ready) {
+      el.innerHTML =
+        '<div class="container"><div class="acct-gate"><span class="ml-spin"></span><p>Đang kiểm tra phiên đăng nhập…</p></div></div>';
+      return;
+    }
+    if (!Auth.user) {
+      this.editing = false;
+      el.innerHTML =
+        '<div class="container"><div class="acct-gate"><span class="acct-gate-ico"><i class="fa-solid fa-user-lock"></i></span><h2>Khu vực tài khoản</h2><p>Đăng nhập để quản lý hồ sơ, địa chỉ nhận hàng và bảo mật. Bạn vẫn có thể đặt hàng không cần tài khoản.</p><div class="acct-gate-actions"><button type="button" class="btn btn-primary" data-action="login"><i class="fa-regular fa-user"></i> Đăng nhập</button><button type="button" class="btn btn-line" data-action="auth-register">Tạo tài khoản</button></div></div></div>';
+      Translator.scheduleRefresh();
+      return;
+    }
+    const u = Auth.user,
+      name = Auth.displayName(),
+      verified = !!u.email_confirmed_at;
+    const provs = Auth.providers();
+    const chips =
+      (Auth.isEmailAccount()
+        ? '<span class="acct-prov"><i class="fa-regular fa-envelope"></i> Email</span>'
+        : "") +
+      (provs.indexOf("google") >= 0
+        ? '<span class="acct-prov"><i class="fa-brands fa-google"></i> Google</span>'
+        : "") +
+      '<span class="acct-prov"><i class="fa-regular fa-calendar"></i> Tham gia ' +
+      esc(new Date(u.created_at).toLocaleDateString("vi-VN")) +
+      "</span>";
+    el.innerHTML =
+      '<div class="acct-hero"><div class="container acct-hero-inner">' +
+      '<span class="acct-avatar">' +
+      esc(Auth.initials()) +
+      "</span>" +
+      '<div class="acct-hero-main"><span class="kicker kicker--light">Tài khoản</span><h1>Xin chào, ' +
+      esc(name) +
+      "!</h1>" +
+      '<p class="acct-email"><i class="fa-regular fa-envelope"></i> ' +
+      esc(u.email) +
+      (verified
+        ? ' <span class="acct-verify ok"><i class="fa-solid fa-circle-check"></i> Đã xác minh</span>'
+        : ' <span class="acct-verify no"><i class="fa-solid fa-circle-exclamation"></i> Chưa xác minh</span>') +
+      '</p><div class="acct-provs">' +
+      chips +
+      "</div></div>" +
+      '<button type="button" class="btn btn-ghost btn-sm" data-action="auth-signout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Đăng xuất</button>' +
+      "</div></div>" +
+      (verified
+        ? ""
+        : '<div class="container"><div class="acct-verify-banner"><i class="fa-solid fa-envelope-circle-check"></i><div><strong>Email chưa được xác minh.</strong> Mở thư chúng tôi đã gửi tới ' +
+          esc(u.email) +
+          " (kiểm tra cả Spam) để bảo vệ tài khoản.</div>" +
+          '<button type="button" class="btn btn-dark btn-sm" data-action="auth-resend"><i class="fa-solid fa-paper-plane"></i> Gửi lại thư</button></div></div>') +
+      '<div class="page-body"><div class="container acct-grid">' +
+      this.profileCard() +
+      this.securityCard() +
+      "</div></div>";
+    Reveal.bind(el);
+    Translator.scheduleRefresh();
+  },
+
+  profileCard() {
+    const head =
+      '<h3><i class="fa-solid fa-address-card"></i> Hồ sơ cá nhân</h3>';
+    if (Auth.profileError) {
+      const map = {
+        missing: [
+          "Bảng hồ sơ chưa được khởi tạo",
+          "Chạy SQL tạo bảng public.profiles trong Supabase Dashboard → SQL Editor.",
+        ],
+        schema: [
+          "Bảng profiles thiếu cột",
+          "Chạy ALTER TABLE bổ sung full_name / phone / address / ward / updated_at rồi tải lại trang.",
+        ],
+        grants: [
+          "Thiếu quyền truy cập bảng (GRANT)",
+          "RLS có thể đã đúng, nhưng role authenticated chưa được GRANT SELECT/INSERT/UPDATE trên public.profiles.",
+        ],
+        denied: [
+          "RLS đang từ chối thao tác",
+          "Thường do thiếu policy INSERT (bắt buộc WITH CHECK) hoặc policy UPDATE sai điều kiện. Kiểm tra pg_policies.",
+        ],
+        network: [
+          "Chưa tải được hồ sơ",
+          "Kiểm tra kết nối Internet rồi thử lại.",
+        ],
+      };
+      const m = map[Auth.profileError] || map.network;
+      const info = Auth.profileErrorInfo;
+      return (
+        '<div class="acct-card">' +
+        head +
+        '<div class="co-warn"><i class="fa-solid fa-triangle-exclamation"></i> <strong>' +
+        m[0] +
+        ".</strong> " +
+        m[1] +
+        "</div>" +
+        (info && info.code
+          ? '<p class="acct-hint"><i class="fa-solid fa-bug"></i> Chi tiết kỹ thuật: <code>' +
+            esc(info.code) +
+            "</code> - " +
+            esc(info.message) +
+            "</p>"
+          : "") +
+        '<button type="button" class="btn btn-line btn-sm acct-retry" data-action="account-retry-profile"><i class="fa-solid fa-rotate-left"></i> Thử lại</button></div>'
+      );
+    }
+    if (Auth.profileLoading && !Auth.profile) {
+      return (
+        '<div class="acct-card">' +
+        head +
+        '<div class="acct-skel"></div><div class="acct-skel"></div><div class="acct-skel"></div><div class="acct-skel"></div><p class="acct-hint">Đang tải hồ sơ…</p></div>'
+      );
+    }
+    const p = Auth.profile || {};
+    if (this.editing) {
+      const f = (id, label, val, ph, type) =>
+        '<div class="co-field" data-field="' +
+        id +
+        '"><label for="pf-' +
+        id +
+        '">' +
+        label +
+        '</label><input id="pf-' +
+        id +
+        '" name="' +
+        id +
+        '" type="' +
+        (type || "text") +
+        '" value="' +
+        esc(val || "") +
+        '" placeholder="' +
+        ph +
+        '"><span class="co-err" data-err="' +
+        id +
+        '"></span></div>';
+      return (
+        '<div class="acct-card"><h3><i class="fa-regular fa-pen-to-square"></i> Chỉnh sửa hồ sơ</h3><form id="profile-form" novalidate>' +
+        f("full_name", "Họ và tên *", p.full_name, "Nguyễn Văn A") +
+        f("phone", "Số điện thoại", p.phone, "09xx xxx xxx", "tel") +
+        f(
+          "address",
+          "Địa chỉ nhận hàng",
+          p.address,
+          "Số nhà, đường, thôn/tổ…",
+        ) +
+        f("ward", "Phường / Xã", p.ward, "VD: Phường Kon Tum") +
+        '<p class="form-status" id="profile-status"></p>' +
+        '<div class="acct-form-actions"><button type="submit" id="profile-save-btn" class="btn btn-primary cf-submit"><i class="fa-solid fa-floppy-disk btn-ico"></i><i class="fa-solid fa-circle-notch fa-spin btn-spin"></i><span class="btn-label">Lưu thay đổi</span></button>' +
+        '<button type="button" class="btn btn-line" data-action="account-cancel">Hủy</button></div></form></div>'
+      );
+    }
+    const row = (icon, label, val) =>
+      '<div class="fact"><i class="fa-solid ' +
+      icon +
+      '"></i><div><span>' +
+      label +
+      "</span><strong>" +
+      esc(val || "Chưa cập nhật") +
+      "</strong></div></div>";
+    return (
+      '<div class="acct-card"><div class="acct-card-head">' +
+      head +
+      '<button type="button" class="btn btn-line btn-sm" data-action="account-edit"><i class="fa-regular fa-pen-to-square"></i> Chỉnh sửa</button></div>' +
+      row("fa-user", "Họ và tên", p.full_name) +
+      row("fa-phone", "Số điện thoại", p.phone) +
+      row("fa-location-dot", "Địa chỉ nhận hàng", p.address) +
+      row("fa-map-pin", "Phường / Xã", p.ward) +
+      '<p class="acct-hint"><i class="fa-solid fa-circle-info"></i> Thông tin này dùng để tự điền khi đặt hàng. Email đăng nhập do Supabase Auth quản lý.</p></div>'
+    );
+  },
+
+  securityCard() {
+    const head =
+      '<h3><i class="fa-solid fa-shield-halved"></i> Bảo mật tài khoản</h3>';
+    if (!Auth.isEmailAccount()) {
+      return (
+        '<div class="acct-card">' +
+        head +
+        '<div class="co-warn"><i class="fa-brands fa-google"></i> Tài khoản đăng nhập bằng Google. Mật khẩu do Google quản lý - website không thể đổi mật khẩu Google giúp bạn. Hãy quản lý tại myaccount.google.com.</div></div>'
+      );
+    }
+    const pw = (id, label) =>
+      '<div class="co-field" data-field="' +
+      id +
+      '"><label for="' +
+      id +
+      '">' +
+      label +
+      '</label><div class="auth-input-wrap"><input id="' +
+      id +
+      '" name="' +
+      id +
+      '" type="password" autocomplete="new-password" placeholder="••••••••">' +
+      '<button type="button" class="auth-eye" data-action="auth-toggle-pass" data-target="' +
+      id +
+      '" aria-label="Hiện/ẩn mật khẩu"><i class="fa-regular fa-eye"></i></button></div><span class="co-err" data-err="' +
+      id +
+      '"></span></div>';
+    const msg = this._pwMsg;
+    this._pwMsg = null;
+    return (
+      '<div class="acct-card">' +
+      head +
+      '<form id="password-form" novalidate>' +
+      pw("acct-pass", "Mật khẩu mới") +
+      pw("acct-pass2", "Xác nhận mật khẩu mới") +
+      '<p class="form-status' +
+      (msg ? " " + msg.type : "") +
+      '" id="acct-pass-status">' +
+      (msg ? esc(msg.text) : "") +
+      "</p>" +
+      '<button type="submit" id="acct-pass-btn" class="btn btn-dark cf-submit"><i class="fa-solid fa-key btn-ico"></i><i class="fa-solid fa-circle-notch fa-spin btn-spin"></i><span class="btn-label">Cập nhật mật khẩu</span></button></form></div>'
+    );
+  },
+
+  startEdit() {
+    if (!Auth.user) return;
+    if (!Auth.profile) {
+      Toast.show("Hồ sơ đang tải, vui lòng đợi giây lát.", "info");
+      Auth.ensureProfile();
+      return;
+    }
+    this.editing = true;
+    this.render();
+    const f = $("#pf-full_name");
+    if (f) f.focus();
+  },
+  cancelEdit() {
+    this.editing = false;
+    this.render();
+  },
+  reloadProfile() {
+    Auth.profile = null;
+    Auth.profileError = null;
+    Auth._profilePromise = null;
+    Auth.ensureProfile();
+  },
+
+  async save() {
+    if (this.saving || !Auth.user) return;
+    const f = $("#profile-form");
+    if (!f) return;
+    const get = (n) => (f.elements[n] ? f.elements[n].value.trim() : "");
+    const v = {
+      full_name: get("full_name"),
+      phone: get("phone"),
+      address: get("address"),
+      ward: get("ward"),
+    };
+    const errs = {};
+    if (v.full_name.length < 2)
+      errs.full_name = "Vui lòng nhập họ tên (≥ 2 ký tự).";
+    if (v.phone && !/^(?:0|\+84)\d{9,10}$/.test(v.phone.replace(/[\s.-]/g, "")))
+      errs.phone = "SĐT chưa hợp lệ (VD: 0912345678).";
+    let first = null;
+    ["full_name", "phone", "address", "ward"].forEach((n) => {
+      const w = f.querySelector('[data-field="' + n + '"]');
+      const e = f.querySelector('[data-err="' + n + '"]');
+      if (w) w.classList.toggle("invalid", !!errs[n]);
+      if (e) e.textContent = errs[n] || "";
+      if (errs[n] && !first) first = f.elements[n];
+    });
+    if (first) {
+      const s = $("#profile-status");
+      if (s) {
+        s.className = "form-status err";
+        s.textContent = "Vui lòng kiểm tra các trường được đánh dấu.";
+      }
+      first.focus();
+      return;
+    }
+    this.saving = true;
+    const b = $("#profile-save-btn");
+    if (b) {
+      b.disabled = true;
+      b.classList.add("loading");
+      b.querySelector(".btn-label").textContent = "Đang lưu…";
+    }
+    try {
+      await Auth.updateProfile(v);
+      this.editing = false;
+      Toast.show("Đã lưu hồ sơ cá nhân.", "success");
+      Auth.applyState(); // render lại trang + navbar với dữ liệu mới
+    } catch (e) {
+      const s = $("#profile-status");
+      if (s) {
+        s.className = "form-status err";
+        s.textContent = Auth.dbMessage(e);
+      }
+      console.warn("[auth] update profile:", e && e.code, e && e.message);
+    } finally {
+      this.saving = false;
+      const bb = $("#profile-save-btn");
+      if (bb) {
+        bb.disabled = false;
+        bb.classList.remove("loading");
+        bb.querySelector(".btn-label").textContent = "Lưu thay đổi";
+      }
+    }
+  },
+
+  async changePassword() {
+    if (this._pwBusy || !Auth.client || !Auth.user) return;
+    const f = $("#password-form");
+    if (!f) return;
+    const p = f.elements["acct-pass"].value,
+      p2 = f.elements["acct-pass2"].value;
+    const errs = {};
+    if (p.length < AUTH_CONFIG.MIN_PASSWORD)
+      errs["acct-pass"] =
+        "Mật khẩu tối thiểu " + AUTH_CONFIG.MIN_PASSWORD + " ký tự.";
+    if (p2 !== p) errs["acct-pass2"] = "Mật khẩu xác nhận chưa khớp.";
+    let first = null;
+    ["acct-pass", "acct-pass2"].forEach((n) => {
+      const w = f.querySelector('[data-field="' + n + '"]');
+      const e = f.querySelector('[data-err="' + n + '"]');
+      if (w) w.classList.toggle("invalid", !!errs[n]);
+      if (e) e.textContent = errs[n] || "";
+      if (errs[n] && !first) first = f.elements[n];
+    });
+    const st = $("#acct-pass-status");
+    if (first) {
+      if (st) {
+        st.className = "form-status err";
+        st.textContent = "Vui lòng kiểm tra các trường được đánh dấu.";
+      }
+      first.focus();
+      return;
+    }
+    this._pwBusy = true;
+    const b = $("#acct-pass-btn");
+    if (b) {
+      b.disabled = true;
+      b.classList.add("loading");
+      b.querySelector(".btn-label").textContent = "Đang cập nhật…";
+    }
+    try {
+      const { error } = await Auth.client.auth.updateUser({ password: p });
+      if (error) throw error;
+      this._pwMsg = {
+        type: "ok",
+        text: "Mật khẩu đã được cập nhật thành công.",
+      };
+      Toast.show("Đã đổi mật khẩu tài khoản.", "success");
+      this.render();
+    } catch (e) {
+      if (st) {
+        st.className = "form-status err";
+        st.textContent = Auth.message(e);
+      }
+      console.warn("[auth] updateUser:", e && e.code, e && e.message);
+    } finally {
+      this._pwBusy = false;
+      const bb = $("#acct-pass-btn");
+      if (bb) {
+        bb.disabled = false;
+        bb.classList.remove("loading");
+        bb.querySelector(".btn-label").textContent = "Cập nhật mật khẩu";
+      }
+    }
+  },
+};
+
 /* ---------- ROUTER ---------- */
 const ROUTES = [
   "home",
@@ -3927,6 +5312,7 @@ const ROUTES = [
   "about",
   "destination",
   "itinerary",
+  "account",
 ];
 const NAV_KEY = { destination: "explore", itinerary: "itineraries" };
 const Pages = {
@@ -3938,6 +5324,7 @@ const Pages = {
     itineraries: ItinPage,
     shop: ShopPage,
     about: AboutPage,
+    account: AccountPage,
     destination: DestinationPage,
     itinerary: ItineraryDetailPage,
   },
@@ -4010,6 +5397,7 @@ const Router = {
     this.busy = true;
     Modal.close(true);
     Cart.close();
+    Auth.prefillCheckout();
     Menu.close();
     Lightbox.close();
     const oldEl = this.current ? $("#page-" + this.current) : null;
@@ -4363,7 +5751,7 @@ const Checkout = {
   open() {
     if (!Cart.items.length) {
       Toast.show(
-        "Giỏ hàng đang trống — hãy thêm đặc sản trước khi đặt hàng.",
+        "Giỏ hàng đang trống - hãy thêm đặc sản trước khi đặt hàng.",
         "info",
       );
       return;
@@ -4453,6 +5841,9 @@ const Checkout = {
         "Ghi chú cho đơn hàng (không bắt buộc)",
         "Thời gian nhận mong muốn, lưu ý giao hàng…",
       ) +
+      '<div id="co-save-profile-slot">' +
+      this.saveProfileBlock() +
+      "</div>" +
       '<div><span class="co-label">Phương thức thanh toán *</span><div class="co-pay-opts" role="radiogroup" aria-label="Phương thức thanh toán">' +
       this.payOpt(
         "cod",
@@ -4464,7 +5855,7 @@ const Checkout = {
         "qr",
         "fa-qrcode",
         "Chuyển khoản ngân hàng (VietQR)",
-        "Quét mã — đúng số tiền & nội dung",
+        "Quét mã - đúng số tiền & nội dung",
       ) +
       "</div></div>" +
       '<div id="co-pay-panel"></div>' +
@@ -4476,6 +5867,12 @@ const Checkout = {
       '<p class="co-secure"><i class="fa-solid fa-shield-halved"></i> Thông tin chỉ dùng để xử lý đơn này, gửi qua Web3Forms tới quản trị. Không lưu thẻ/mật khẩu. Mã đơn là mã tham chiếu sinh trên trình duyệt, chưa phải hệ thống quản lý đơn hàng tập trung.</p>' +
       '</div><aside class="co-side" id="co-summary"></aside></div></form></div>'
     );
+  },
+  saveProfileBlock() {
+    if (!Auth.user) {
+      return '<div class="co-save-profile co-save-guest"><i class="fa-regular fa-user"></i> <span>Đang đặt hàng với tư cách khách.</span> <button type="button" class="btn-link" data-action="checkout-login">Đăng nhập để tự điền thông tin</button></div>';
+    }
+    return '<label class="co-save-profile"><input type="checkbox" name="save_profile"> <span>Lưu thông tin này vào hồ sơ tài khoản</span></label>';
   },
   payOpt(m, icon, title, sub) {
     const on = this.method === m;
@@ -4555,7 +5952,7 @@ const Checkout = {
       '<ul class="co-steps">' +
       "<li>Mở app ngân hàng, quét QR (số tiền và nội dung đã điền sẵn) hoặc chuyển khoản thủ công.</li>" +
       "<li>Giữ nguyên nội dung chuyển khoản để quản trị đối chiếu theo mã đơn.</li>" +
-      "<li>Gửi đơn — trạng thái là “Chờ xác nhận thanh toán”. Quản trị đối chiếu sao kê rồi mới xác nhận; website không tự xác nhận đã nhận tiền.</li>" +
+      "<li>Gửi đơn - trạng thái là “Chờ xác nhận thanh toán”. Quản trị đối chiếu sao kê rồi mới xác nhận; website không tự xác nhận đã nhận tiền.</li>" +
       "</ul>" +
       this.proofBlock() +
       "</div>";
@@ -4595,7 +5992,7 @@ const Checkout = {
       Toast.show(
         "Ảnh vượt quá " +
           ORDER_CONFIG.PROOF_MAX_MB +
-          " MB — vui lòng chọn ảnh nhỏ hơn.",
+          " MB - vui lòng chọn ảnh nhỏ hơn.",
         "error",
       );
       input.value = "";
@@ -4673,7 +6070,7 @@ const Checkout = {
       "</strong></div>" +
       (this.hasShipping()
         ? ""
-        : '<p class="co-ship-note">Chưa gồm phí vận chuyển — quản trị sẽ xác nhận khi liên hệ. Số tiền QR là tổng tạm tính này.</p>') +
+        : '<p class="co-ship-note">Chưa gồm phí vận chuyển - quản trị sẽ xác nhận khi liên hệ. Số tiền QR là tổng tạm tính này.</p>') +
       "</div>" +
       (this.method === "qr" && this.bankReady()
         ? '<div class="co-memo"><span>Nội dung CK: <strong>' +
@@ -4696,7 +6093,7 @@ const Checkout = {
       navigator.clipboard.writeText(val).then(
         () => Toast.show("Đã sao chép: " + val, "success"),
         () =>
-          Toast.show("Không sao chép được — vui lòng tự nhập: " + val, "info"),
+          Toast.show("Không sao chép được - vui lòng tự nhập: " + val, "info"),
       );
     } else Toast.show("Nội dung: " + val, "info");
   },
@@ -4766,7 +6163,7 @@ const Checkout = {
           l.p.id +
           "] × " +
           l.qty +
-          " — đơn giá " +
+          " - đơn giá " +
           money(l.p.price) +
           " / " +
           (l.p.unit || "sp") +
@@ -4801,7 +6198,7 @@ const Checkout = {
               ? "gửi kèm (attachment): " + this.proof.name
               : "khách có ảnh (" +
                 this.proof.name +
-                ") — sẽ gửi qua kênh liên hệ, KHÔNG kèm email này"
+                ") - sẽ gửi qua kênh liên hệ, KHÔNG kèm email này"
             : "không có"),
       );
       L.push(
@@ -4810,7 +6207,7 @@ const Checkout = {
     }
     L.push("");
     L.push(
-      "(Đơn gửi từ website du lịch Quảng Ngãi — mã tham chiếu sinh trên trình duyệt, chưa có backend quản lý đơn hàng.)",
+      "(Đơn gửi từ website du lịch Quảng Ngãi - mã tham chiếu sinh trên trình duyệt, chưa có backend quản lý đơn hàng.)",
     );
     return L.join("\n");
   },
@@ -4821,7 +6218,7 @@ const Checkout = {
     if (!f) return;
     if (f.elements.botcheck && f.elements.botcheck.value) return; // honeypot
     if (!Cart.items.length) {
-      this.status("err", "Giỏ hàng đang trống — không thể gửi đơn.");
+      this.status("err", "Giỏ hàng đang trống - không thể gửi đơn.");
       return;
     }
     const lines = this.lines();
@@ -4844,7 +6241,7 @@ const Checkout = {
         "err",
         "Sản phẩm “" +
           bad.p.name +
-          "” có giá/số lượng không hợp lệ — vui lòng chỉnh hoặc xóa khỏi giỏ.",
+          "” có giá/số lượng không hợp lệ - vui lòng chỉnh hoặc xóa khỏi giỏ.",
       );
       return;
     }
@@ -4854,10 +6251,15 @@ const Checkout = {
       if (res.first) res.first.focus();
       return;
     }
+    const saveProfile = !!(
+      Auth.user &&
+      f.elements.save_profile &&
+      f.elements.save_profile.checked
+    );
     if (this.method === "qr" && !this.bankReady()) {
       this.status(
         "err",
-        "Chưa cấu hình ngân hàng cho QR — vui lòng chọn COD hoặc báo quản trị website.",
+        "Chưa cấu hình ngân hàng cho QR - vui lòng chọn COD hoặc báo quản trị website.",
       );
       return;
     }
@@ -4962,21 +6364,22 @@ const Checkout = {
           "Đã gửi đơn " + this.success.code + " tới email quản trị.",
           "success",
         );
-        this.code = null; // đơn kế tiếp dùng mã mới
+        this.code = null;
+        if (saveProfile) Auth.saveProfileFromCheckout(res.v);
       } else {
         this.status(
           "err",
           "Gửi đơn thất bại: " +
             ((data && data.message) || "HTTP " + resp.status) +
-            ". Giỏ hàng và thông tin của bạn được giữ nguyên — có thể thử gửi lại.",
+            ". Giỏ hàng và thông tin của bạn được giữ nguyên - có thể thử gửi lại.",
         );
       }
     } catch (err) {
       this.status(
         "err",
         err && err.name === "AbortError"
-          ? "Gửi đơn quá thời gian — kiểm tra kết nối rồi thử lại. Đơn chưa được gửi."
-          : "Không thể kết nối máy chủ gửi (mất mạng hoặc bị chặn). Đơn chưa được gửi — thử lại sau.",
+          ? "Gửi đơn quá thời gian - kiểm tra kết nối rồi thử lại. Đơn chưa được gửi."
+          : "Không thể kết nối máy chủ gửi (mất mạng hoặc bị chặn). Đơn chưa được gửi - thử lại sau.",
       );
     } finally {
       clearTimeout(timer);
@@ -5012,10 +6415,10 @@ const Checkout = {
           money(s.total) +
           " với nội dung <strong>" +
           esc(s.memo) +
-          "</strong>. Quản trị sẽ đối chiếu sao kê và liên hệ xác nhận — website không tự xác nhận đã nhận tiền."
+          "</strong>. Quản trị sẽ đối chiếu sao kê và liên hệ xác nhận - website không tự xác nhận đã nhận tiền."
         : "Quản trị sẽ liên hệ qua số điện thoại để xác nhận đơn và phí giao hàng. Bạn thanh toán tiền mặt khi nhận hàng.") +
       "</p>" +
-      "<p>Đơn đã được gửi tới email quản trị qua Web3Forms. Đây chưa phải hệ thống quản lý đơn hàng tập trung — vui lòng giữ mã đơn để đối chiếu.</p>" +
+      "<p>Đơn đã được gửi tới email quản trị qua Web3Forms. Đây chưa phải hệ thống quản lý đơn hàng tập trung - vui lòng giữ mã đơn để đối chiếu.</p>" +
       '<div class="cs-actions"><button type="button" class="btn btn-primary" data-action="checkout-done"><i class="fa-solid fa-store"></i> Tiếp tục mua sắm</button>' +
       '<button type="button" class="btn btn-line" data-action="modal-close">Đóng</button></div></div>'
     );
@@ -5031,16 +6434,74 @@ const Events = {
   },
   init() {
     document.addEventListener("click", (e) => {
+      if (!e.target.closest("#nav-account")) AuthUI.closeMenu();
       const t = e.target.closest("[data-action]");
       if (!t) return;
       const a = t.dataset.action,
         id = t.dataset.id;
+      if (a !== "account-menu") AuthUI.closeMenu();
       switch (a) {
         case "lang":
           Translator.set(t.dataset.lang);
           break;
         case "login":
           Details.login();
+          break;
+        case "auth-register":
+          AuthUI.open("register");
+          break;
+        case "auth-view":
+          AuthUI.setView(t.dataset.view);
+          break;
+        case "auth-google":
+          AuthUI.google(t);
+          break;
+        case "auth-toggle-pass": {
+          const inp = document.getElementById(t.dataset.target);
+          if (inp) {
+            const show = inp.type === "password";
+            inp.type = show ? "text" : "password";
+            const ic = t.querySelector("i");
+            if (ic)
+              ic.className = show
+                ? "fa-regular fa-eye-slash"
+                : "fa-regular fa-eye";
+          }
+          break;
+        }
+        case "auth-resend":
+          Auth.resend(
+            (Auth.user && Auth.user.email) ||
+              AuthUI.pendingEmail ||
+              AuthUI.lastLoginEmail,
+            t,
+          );
+          break;
+        case "auth-signout":
+          Auth.signOut();
+          break;
+        case "auth-continue":
+          Modal.close();
+          break;
+        case "account-menu":
+          AuthUI.toggleMenu();
+          break;
+        case "account-edit":
+          AccountPage.startEdit();
+          break;
+        case "account-cancel":
+          AccountPage.cancelEdit();
+          break;
+        case "account-retry-profile":
+          AccountPage.reloadProfile();
+          break;
+        case "account-edit-nav":
+          AccountPage.pendingEdit = true;
+          Menu.close();
+          Router.go("account");
+          break;
+        case "checkout-login":
+          AuthUI.open("login");
           break;
         case "menu-open":
           if (Menu.isOpen) Menu.close();
@@ -5358,6 +6819,18 @@ const Events = {
         e.preventDefault();
         Checkout.submit();
       }
+      if (e.target.id === "auth-form") {
+        e.preventDefault();
+        AuthUI.submit();
+      }
+      if (e.target.id === "profile-form") {
+        e.preventDefault();
+        AccountPage.save();
+      }
+      if (e.target.id === "password-form") {
+        e.preventDefault();
+        AccountPage.changePassword();
+      }
     });
     document.addEventListener("input", (e) => {
       const k = e.target.dataset.input;
@@ -5428,6 +6901,7 @@ const Events = {
           Modal.close();
           Cart.close();
           Menu.close();
+          AuthUI.closeMenu();
           if (Router.current === "map") {
             MapPage.closePanel();
             MapDirections.close();
@@ -5468,6 +6942,7 @@ const App = {
   async init() {
     Reveal.init();
     Events.init();
+    Auth.init();
     Cart.load();
     Favorites.load();
     try {
