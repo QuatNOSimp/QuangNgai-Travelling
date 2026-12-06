@@ -6,4 +6,6 @@ window.APP_KEYS = {
   ORS_API_KEY: "YOUR_ORS_API_KEY",
   SUPABASE_URL: "YOUR_URL",
   SUPABASE_ANON_KEY: "YOUR_API_KEY",
+  GEMINI_API_KEY: "KEY",
+  GEMINI_MODEL: "gemini-3.5-flash-lite",
 };
