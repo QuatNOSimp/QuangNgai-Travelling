@@ -1,0 +1,114 @@
+/* ---------- 14. PRODUCT CARDS ---------- */
+.prod-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+.prod-card {
+  background: #fff;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-1);
+  display: flex;
+  flex-direction: column;
+  transition:
+    transform 0.5s var(--ease),
+    box-shadow 0.5s;
+}
+.prod-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-2);
+}
+.pc-media {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  width: 100%;
+}
+.pc-media img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  transition: transform 0.8s var(--ease);
+}
+.prod-card:hover .pc-media img {
+  transform: scale(1.06);
+}
+.pc-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(23, 63, 55, 0.88);
+  color: var(--sand);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+.pc-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+}
+.pc-origin {
+  font-size: 11px;
+  color: var(--ocean);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pc-body h3 {
+  font-size: 1.08rem;
+}
+.pc-body h3 button {
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+.pc-body h3 button:hover {
+  color: var(--earth);
+}
+.pc-body > p {
+  font-size: 12.8px;
+  color: var(--muted);
+  flex: 1;
+}
+.pc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+.pc-price {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--earth-deep);
+  font-size: 1.1rem;
+}
+.pc-price small {
+  display: block;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.pc-add {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--forest);
+  color: var(--paper);
+  display: grid;
+  place-items: center;
+  transition: all 0.3s;
+  flex: none;
+}
+.pc-add:hover {
+  background: var(--earth);
+  transform: rotate(-8deg) scale(1.06);
+}

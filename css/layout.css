@@ -1,0 +1,81 @@
+/* ---------- 7. SPA PAGES & TRANSITIONS ---------- */
+.page {
+  display: none;
+  min-height: 60vh;
+}
+.page.active {
+  display: block;
+}
+.page-hero {
+  position: relative;
+  height: clamp(300px, 42vh, 430px);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  color: var(--paper);
+}
+.page-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.page-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(14, 43, 37, 0.5) 0%,
+    rgba(14, 43, 37, 0.25) 45%,
+    rgba(14, 43, 37, 0.82) 100%
+  );
+}
+.page-hero .container {
+  position: relative;
+  z-index: 2;
+  padding-bottom: 44px;
+}
+.page-hero h1 {
+  color: var(--paper);
+  font-size: clamp(2.1rem, 4.6vw, 3.4rem);
+  margin-top: 12px;
+}
+.page-hero p {
+  max-width: 600px;
+  margin-top: 10px;
+  font-size: 15px;
+  opacity: 0.92;
+}
+.page-body {
+  padding-block: clamp(40px, 5vw, 72px) var(--sec-pad);
+}
+
+/* Reveal on scroll (chỉ áp dụng khi JS sẵn sàng) */
+.will-reveal {
+  opacity: 0;
+  transform: translateY(26px);
+}
+.will-reveal.revealed {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s var(--ease);
+}
+[data-reveal-grid] > *:nth-child(2) {
+  transition-delay: 0.07s;
+}
+[data-reveal-grid] > *:nth-child(3) {
+  transition-delay: 0.14s;
+}
+[data-reveal-grid] > *:nth-child(4) {
+  transition-delay: 0.21s;
+}
+[data-reveal-grid] > *:nth-child(5) {
+  transition-delay: 0.28s;
+}
+[data-reveal-grid] > *:nth-child(6) {
+  transition-delay: 0.35s;
+}

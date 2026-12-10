@@ -1,0 +1,96 @@
+/* ---------- 4. LOADER ---------- */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    opacity 0.6s ease,
+    visibility 0s 0.6s;
+}
+.loader.done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.loader-inner {
+  text-align: center;
+  padding: 24px;
+}
+.loader-mark {
+  width: 76px;
+  height: 76px;
+  color: var(--forest);
+  margin: 0 auto 18px;
+  animation: loaderPulse 2.2s ease-in-out infinite;
+}
+.loader-word {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: 0.34em;
+  color: var(--forest);
+  text-indent: 0.34em;
+}
+.loader-tag {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
+  font-style: italic;
+}
+.loader-bar {
+  display: block;
+  width: 190px;
+  height: 2px;
+  background: var(--line);
+  margin: 26px auto 0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.loader-bar-fill {
+  display: block;
+  height: 100%;
+  width: 40%;
+  background: var(--earth);
+  border-radius: 2px;
+  animation: loaderSlide 1.3s ease-in-out infinite;
+}
+.loader-error {
+  margin-top: 26px;
+  max-width: 420px;
+}
+.loader-error p {
+  font-size: 14px;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.loader-error .fa-triangle-exclamation {
+  color: var(--earth);
+}
+.loader-hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+.loader-error .btn {
+  margin-top: 12px;
+}
+@keyframes loaderPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+@keyframes loaderSlide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}

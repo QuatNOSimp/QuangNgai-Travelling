@@ -1,0 +1,44 @@
+/* ---------- 15. CTA BAND ---------- */
+.cta-band {
+  position: relative;
+  background: var(--forest);
+  color: var(--paper);
+  overflow: hidden;
+}
+.cta-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.14;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg fill='none' stroke='%23E8D8B8' stroke-width='1.2'%3E%3Cpath d='M60 210c0-83 67-150 150-150s150 67 150 150-67 150-150 150S60 293 60 210z'/%3E%3Cpath d='M100 210c0-61 49-110 110-110s110 49 110 110-49 110-110 110-110-49-110-110z'/%3E%3Cpath d='M140 210c0-39 31-70 70-70s70 31 70 70-31 70-70 70-70-31-70-70z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 420px;
+}
+.cta-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 36px;
+  padding-block: clamp(60px, 7vw, 96px);
+  flex-wrap: wrap;
+}
+.cta-inner h2 {
+  color: var(--paper);
+  font-size: clamp(1.8rem, 3.4vw, 2.8rem);
+  max-width: 640px;
+}
+.cta-inner h2 em {
+  color: var(--sand);
+  font-style: italic;
+}
+.cta-inner p {
+  color: rgba(247, 245, 239, 0.75);
+  margin-top: 10px;
+  max-width: 560px;
+  font-size: 15px;
+}
+.cta-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}

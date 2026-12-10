@@ -1,0 +1,439 @@
+/* ---------- 6. MOBILE MENU - SIDE DRAWER (Editorial) ---------- */
+
+/* Backdrop */
+.mm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1090;
+  background: rgba(14, 43, 37, 0.6);
+  opacity: 0;
+  visibility: hidden;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity 0.35s var(--ease),
+    visibility 0s linear 0.35s;
+}
+body.menu-open .mm-backdrop {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* Drawer */
+.mobile-menu {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1100;
+  /* chừa 64px bên phải để nút X (chính là hamburger) vẫn nằm trên backdrop */
+  width: min(calc(100% - 64px), 400px);
+  display: flex;
+  flex-direction: column;
+  background: var(--forest-deep);
+  color: var(--paper);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  box-shadow: 14px 0 40px rgba(14, 43, 37, 0.28);
+  transform: translate3d(-104%, 0, 0);
+  visibility: hidden;
+  transition:
+    transform 0.5s var(--ease),
+    visibility 0s linear 0.5s;
+}
+.mobile-menu.open {
+  transform: none;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.mobile-menu > * {
+  flex: none;
+}
+
+/* Header: ảnh nền + logo + slogan */
+.mm-head {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: clamp(176px, 26vh, 216px);
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 18px;
+  color: #fff;
+}
+.mm-cover {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+  background: var(--forest);
+  transform: scale(1.1);
+  transition: transform 0.9s var(--ease);
+}
+.mobile-menu.open .mm-cover {
+  transform: none;
+}
+.mm-head::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(14, 43, 37, 0.62) 0%,
+    rgba(14, 43, 37, 0.14) 40%,
+    rgba(14, 43, 37, 0.9) 100%
+  );
+}
+.mm-kicker {
+  align-self: flex-start;
+  padding-right: 56px;
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--sand);
+  text-shadow: 0 1px 8px rgba(14, 43, 37, 0.6);
+}
+.mm-kicker::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 1px;
+  margin-right: 10px;
+  vertical-align: middle;
+  background: var(--earth);
+}
+.mm-close {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(247, 245, 239, 0.4);
+  background: rgba(14, 43, 37, 0.5);
+  color: #fff;
+  font-size: 17px;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.25s var(--ease),
+    background-color 0.25s,
+    border-color 0.25s;
+}
+.mm-close:active {
+  transform: scale(0.9) rotate(90deg);
+  background: var(--earth);
+  border-color: var(--earth);
+}
+.mm-close:focus-visible {
+  border-radius: 50%;
+  outline-color: var(--sand);
+}
+.mm-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mm-brand .nav-mark {
+  width: 44px;
+  height: 44px;
+  color: var(--sand);
+}
+.mm-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.mm-brand strong {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  line-height: 1.1;
+}
+.mm-brand em {
+  font-family: var(--font-name);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--sand-soft);
+}
+
+/* 6 mục điều hướng: số thứ tự + icon + tên + mô tả */
+.mm-links {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+  padding: 8px 14px 0;
+  counter-reset: mm;
+}
+.mm-links a {
+  --i: 0;
+  counter-increment: mm;
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px 44px minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 1px;
+  align-items: center;
+  min-height: 58px;
+  padding: 8px 6px 8px 4px;
+  border-bottom: 1px solid var(--line-light);
+  -webkit-tap-highlight-color: transparent;
+}
+.mm-links a:last-child {
+  border-bottom: 0;
+}
+.mm-links a:nth-child(2) {
+  --i: 1;
+}
+.mm-links a:nth-child(3) {
+  --i: 2;
+}
+.mm-links a:nth-child(4) {
+  --i: 3;
+}
+.mm-links a:nth-child(5) {
+  --i: 4;
+}
+.mm-links a:nth-child(6) {
+  --i: 5;
+}
+.mm-links a::before {
+  content: counter(mm, decimal-leading-zero);
+  content: counter(mm, decimal-leading-zero) / "";
+  grid-row: 1 / 3;
+  font-family: var(--font-name);
+  font-style: italic;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--ocean-soft);
+}
+.mm-links a i {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid rgba(247, 245, 239, 0.1);
+  background: rgba(247, 245, 239, 0.07);
+  color: var(--sand);
+  font-size: 17px;
+  transition:
+    background-color 0.25s,
+    border-color 0.25s,
+    color 0.25s,
+    transform 0.25s var(--ease);
+}
+.mm-links a b {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: end;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--paper);
+  transition: color 0.25s;
+}
+.mm-links a small {
+  grid-column: 3;
+  grid-row: 2;
+  align-self: start;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--ocean-soft);
+}
+/* Active: vạch earth + icon đặc + chữ sand (không chỉ dựa vào màu) */
+.mm-links a.active::after {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--earth);
+}
+.mm-links a.active i {
+  background: var(--earth);
+  border-color: var(--earth);
+  color: #fff;
+}
+.mm-links a.active b {
+  color: var(--sand);
+}
+/* Touch feedback */
+.mm-links a,
+.mm-actions,
+.mm-foot {
+  opacity: 0;
+}
+.mm-links a {
+  transition:
+    opacity 0.2s,
+    transform 0.2s var(--ease),
+    background-color 0.2s;
+}
+.mm-links a:active {
+  background: rgba(247, 245, 239, 0.06);
+  transform: translate3d(3px, 0, 0);
+}
+.mm-links a:active i {
+  transform: scale(0.92);
+}
+@media (hover: hover) {
+  .mm-links a:hover i {
+    background: var(--earth-deep);
+    border-color: var(--earth-deep);
+    color: #fff;
+  }
+  .mm-links a:hover b {
+    color: var(--sand);
+  }
+}
+.mm-links a:focus-visible {
+  outline: 2px solid var(--sand);
+  outline-offset: -3px;
+  border-radius: 12px;
+  background: rgba(247, 245, 239, 0.08);
+}
+
+/* Ngôn ngữ / Đăng nhập / Giỏ hàng */
+.mm-actions {
+  --i: 6;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: auto;
+  padding: 0 18px;
+  transition: opacity 0.2s;
+}
+/* .mobile-menu .mm-lang thắng rule `.lang-toggle{display:none}` ở @media (max-width:400px) */
+.mobile-menu .mm-lang {
+  grid-column: 1 / -1;
+  display: flex;
+  border: 1px solid var(--line-light);
+  border-radius: 12px;
+  opacity: 1;
+}
+.mm-lang .lang-btn {
+  flex: 1;
+  min-height: 44px;
+  padding: 0;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  -webkit-tap-highlight-color: transparent;
+}
+.mm-lang .lang-btn:not(.active):active {
+  background: rgba(247, 245, 239, 0.1);
+}
+.mm-lang .lang-btn:focus-visible {
+  outline-color: var(--sand);
+  outline-offset: -3px;
+  border-radius: 0;
+}
+.mm-actions .btn {
+  min-height: 48px;
+  padding: 12px 10px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.mm-foot {
+  --i: 7;
+  position: relative;
+  z-index: 1;
+  padding: 18px 20px calc(40px + env(safe-area-inset-bottom, 0px));
+  font-family: var(--font-name);
+  font-style: italic;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--ocean-soft);
+  transition: opacity 0.2s;
+}
+.mm-wave {
+  position: absolute;
+  left: -20%;
+  bottom: 0;
+  width: 140%;
+  height: 84px;
+  color: var(--ocean);
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+/* Stagger khi mở (dùng animation, không dùng transition-delay để :active không bị trễ) */
+.mobile-menu.open .mm-links a,
+.mobile-menu.open .mm-actions,
+.mobile-menu.open .mm-foot {
+  opacity: 1;
+  animation: mmIn 0.5s var(--ease) backwards;
+  animation-delay: calc(0.14s + var(--i, 0) * 0.05s);
+}
+.mobile-menu.open .mm-kicker,
+.mobile-menu.open .mm-brand {
+  animation: mmIn 0.5s var(--ease) 0.1s backwards;
+}
+@keyframes mmIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-14px, 0, 0);
+  }
+}
+
+@media (max-width: 360px) {
+  .mm-links {
+    padding-inline: 10px;
+  }
+  .mm-links a {
+    grid-template-columns: 20px 40px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+  .mm-links a i {
+    width: 40px;
+    height: 40px;
+  }
+  .mm-links a b {
+    font-size: 19px;
+  }
+  .mm-links a.active::after {
+    left: -10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu,
+  .mm-backdrop {
+    transition-delay: 0s !important;
+  }
+  .mobile-menu.open .mm-links a,
+  .mobile-menu.open .mm-actions,
+  .mobile-menu.open .mm-foot,
+  .mobile-menu.open .mm-kicker,
+  .mobile-menu.open .mm-brand {
+    animation: none;
+  }
+  .mm-cover {
+    transform: none;
+    transition: none;
+  }
+}

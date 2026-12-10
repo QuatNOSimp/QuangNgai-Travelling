@@ -1,0 +1,23 @@
+/* ---------- 23. GTRANSLATE / GOOGLE TRANSLATE OVERRIDES ---------- */
+.gtranslate-host {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.goog-te-banner-frame,
+.skiptranslate > iframe {
+  display: none !important;
+}
+.goog-tooltip,
+.goog-tooltip:hover {
+  display: none !important;
+}
+.goog-text-highlight {
+  background: none !important;
+  box-shadow: none !important;
+}
+#goog-gt-tt {
+  display: none !important;
+}

@@ -1,0 +1,32 @@
+/* ============================================================
+   QUẢNG NGÃI TOURISM - PHASE 1
+   Design system: Modern Tourism / Nature-inspired / Editorial
+   ============================================================ */
+
+/* ---------- 1. TOKENS ---------- */
+:root {
+  --forest: #173f37;
+  --forest-deep: #0e2b25;
+  --ocean: #438d83;
+  --ocean-soft: #6fb5ab;
+  --sand: #e8d8b8;
+  --sand-soft: #f0e6cf;
+  --paper: #f7f5ef;
+  --earth: #bd7954;
+  --earth-deep: #a05f3d;
+  --ink: #1c2b27;
+  --muted: #5c6f69;
+  --line: rgba(23, 63, 55, 0.14);
+  --line-light: rgba(247, 245, 239, 0.2);
+  --font-display: "Playfair Display", "Crimson Text", Georgia, serif;
+  --font-body: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-name: "Lora", Georgia, serif;
+  --nav-h: 74px;
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --shadow-1: 0 6px 24px rgba(14, 43, 37, 0.08);
+  --shadow-2: 0 18px 50px rgba(14, 43, 37, 0.16);
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --sec-pad: clamp(72px, 9vw, 130px);
+}

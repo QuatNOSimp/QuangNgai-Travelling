@@ -1,0 +1,247 @@
+/* ---------- 3. TYPO HELPERS / BUTTONS / CHIPS ---------- */
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--earth);
+}
+.kicker::before {
+  content: "";
+  width: 34px;
+  height: 1px;
+  background: var(--earth);
+}
+.kicker--light {
+  color: var(--sand);
+}
+.kicker--light::before {
+  background: var(--sand);
+}
+.sec-title {
+  font-size: clamp(1.9rem, 3.6vw, 3rem);
+  margin-top: 14px;
+  letter-spacing: -0.01em;
+}
+.sec-title em {
+  font-style: italic;
+  color: var(--ocean);
+}
+.sec-sub {
+  max-width: 560px;
+  color: var(--muted);
+  margin-top: 12px;
+  font-size: 15.5px;
+}
+.section {
+  padding-block: var(--sec-pad);
+}
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: clamp(30px, 4vw, 52px);
+  flex-wrap: wrap;
+}
+.sec-index {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--earth);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 26px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 14.5px;
+  letter-spacing: 0.02em;
+  transition:
+    background 0.3s,
+    color 0.3s,
+    border-color 0.3s,
+    transform 0.3s var(--ease),
+    box-shadow 0.3s;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.btn i {
+  transition: transform 0.3s var(--ease);
+}
+.btn:hover i.fa-arrow-right {
+  transform: translateX(5px);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn-primary {
+  background: var(--earth);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--earth-deep);
+  box-shadow: 0 10px 26px rgba(189, 121, 84, 0.35);
+}
+.btn-dark {
+  background: var(--forest);
+  color: var(--paper);
+}
+.btn-dark:hover {
+  background: var(--forest-deep);
+  box-shadow: var(--shadow-1);
+}
+.btn-sand {
+  background: var(--sand);
+  color: var(--forest-deep);
+}
+.btn-sand:hover {
+  background: #fff;
+}
+.btn-ghost {
+  border-color: rgba(247, 245, 239, 0.55);
+  color: var(--paper);
+}
+.btn-ghost:hover {
+  background: rgba(247, 245, 239, 0.14);
+  border-color: var(--paper);
+}
+.btn-line {
+  border-color: var(--line);
+  color: var(--forest);
+}
+.btn-line:hover {
+  border-color: var(--forest);
+  background: rgba(23, 63, 55, 0.05);
+}
+.btn-line-light {
+  border-color: var(--line-light);
+  color: var(--sand);
+}
+.btn-line-light:hover {
+  border-color: var(--sand);
+  background: rgba(232, 216, 184, 0.1);
+}
+.btn-sm {
+  padding: 10px 18px;
+  font-size: 13.5px;
+}
+.btn-block {
+  width: 100%;
+}
+.btn[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--earth);
+  letter-spacing: 0.03em;
+  padding: 4px 0px 0px 10px;
+  position: relative;
+}
+.btn-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1.5px;
+  width: 0;
+  background: var(--earth);
+  transition: width 0.35s var(--ease);
+}
+.btn-link:hover::after {
+  width: 100%;
+}
+.btn-link i {
+  transition: transform 0.3s var(--ease);
+}
+.btn-link:hover i {
+  transform: translateX(4px);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  background: #fff;
+  transition: all 0.25s;
+}
+.chip:hover {
+  border-color: var(--ocean);
+  color: var(--forest);
+}
+.chip.active {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--paper);
+}
+.chip i {
+  font-size: 12px;
+  color: var(--ocean);
+}
+.chip.active i {
+  color: var(--sand);
+}
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.badge-region {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.badge-region::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.badge-region.east {
+  background: rgba(67, 141, 131, 0.92);
+  color: #fff;
+}
+.badge-region.west {
+  background: rgba(189, 121, 84, 0.92);
+  color: #fff;
+}
+
+.tag {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--sand-soft);
+  color: var(--earth-deep);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}

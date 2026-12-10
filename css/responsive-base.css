@@ -1,0 +1,134 @@
+/* ---------- 24. RESPONSIVE ---------- */
+@media (max-width: 1100px) {
+  .feat-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "a a" "b c" "d e" "f f";
+  }
+  .feat-grid .dest-card:nth-child(1) .dc-media img {
+    min-height: 280px;
+  }
+  .prod-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .culture-mosaic {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .cuisine-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .grid-dest {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hero-side {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  :root {
+    --nav-h: 64px;
+  }
+  .nav-links,
+  .nav-login {
+    display: none;
+  }
+  .nav-burger {
+    display: flex;
+  }
+  .nav-brand em {
+    display: none;
+  }
+  .intro-grid {
+    display: flex;
+    flex-direction: column;
+  }
+  .intro-copy {
+    position: static;
+  }
+  .intro-media {
+    width: 100%;
+  }
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+    width: 100%;
+  }
+  .duo {
+    flex-direction: column;
+    min-height: 0;
+  }
+  .duo-panel {
+    min-height: 400px;
+  }
+  .duo-panel:hover {
+    flex: 1;
+  }
+  .itin-mini-grid {
+    grid-template-columns: 1fr;
+  }
+  .itin-row,
+  .itin-row:nth-child(even) {
+    grid-template-columns: 1fr;
+  }
+  .itin-row:nth-child(even) .ir-media {
+    order: 0;
+  }
+  .ir-media {
+    min-height: 220px;
+  }
+  .ir-media img {
+    position: relative;
+    height: 230px;
+  }
+  .about-overview {
+    grid-template-columns: 1fr;
+  }
+  .about-duo {
+    grid-template-columns: 1fr;
+  }
+  .dest-body {
+    grid-template-columns: 1fr;
+  }
+  .modal-product {
+    grid-template-columns: 1fr;
+  }
+  .mp-img img {
+    max-height: 260px;
+    min-height: 0;
+  }
+  .map-panel {
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    max-height: 56%;
+    transform: translateY(calc(100% + 40px));
+  }
+  .map-panel.open {
+    transform: translateY(0);
+  }
+  .map-controls {
+    top: auto;
+    bottom: 90px;
+    right: 12px;
+    transform: none;
+  }
+  .map-note {
+    display: none;
+  }
+  .map-compass {
+    width: 44px;
+    height: 44px;
+    top: 14px;
+    right: 14px;
+  }
+  .map-search-card {
+    top: 12px;
+    left: 12px;
+  }
+  .hero-regions {
+    display: none;
+  }
+}
