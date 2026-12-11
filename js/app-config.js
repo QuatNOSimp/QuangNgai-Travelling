@@ -1,6 +1,6 @@
 /* ============================================================
    QUẢNG NGÃI TOURISM - PHASE 1
-   SPA thuần ES6+ · Hash routing · Data-driven từ data.json
+   SPA thuần ES6+ · Hash routing · Data-driven từ các tệp JSON
    ============================================================ */
 "use strict";
 
@@ -10,7 +10,13 @@ const CONFIG = {
     APP_KEYS.WEB3FORMS_ACCESS_KEY || "YOUR_WEB3FORMS_ACCESS_KEY",
   CART_KEY: "qn_cart_v1",
   FAVORITES_KEY: "qn_favorites_v1",
-  DATA_URL: "data.json",
+  DATA_URLS: [
+    "data/core.json",
+    "data/destinations.json",
+    "data/itineraries.json",
+    "data/culture.json",
+    "data/products.json",
+  ],
   FALLBACK_IMG:
     "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=70",
 };
