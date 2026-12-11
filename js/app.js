@@ -55,6 +55,7 @@ const App = {
     Translator.scheduleRefresh();
     Assistant.init();
     Loader.hide();
+    window.dispatchEvent(new CustomEvent("qn:app-ready"));
   },
 };
 
