@@ -15,11 +15,16 @@ const Loader = {
 /* ---------- DATA ---------- */
 const DataService = {
   async load() {
-    const res = await fetch(CONFIG.DATA_URL, { cache: "no-store" });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
+    const sources = await Promise.all(
+      CONFIG.DATA_URLS.map(async (url) => {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(url + ": HTTP " + res.status);
+        return res.json();
+      }),
+    );
+    const data = Object.assign({}, ...sources);
     if (!data.destinations || !data.itineraries || !data.categories)
-      throw new Error("Sai cấu trúc data.json");
+      throw new Error("Sai cấu trúc các tệp dữ liệu JSON");
     return data;
   },
 };
@@ -35,7 +40,7 @@ const App = {
     try {
       Store.data = await DataService.load();
     } catch (err) {
-      console.error("Không tải được data.json:", err);
+      console.error("Không tải được dữ liệu JSON:", err);
       Loader.fail();
       return;
     }
@@ -47,6 +52,7 @@ const App = {
     Translator.init();
     ContactForm.init();
     Router.init();
+    Translator.scheduleRefresh();
     Assistant.init();
     Loader.hide();
   },
