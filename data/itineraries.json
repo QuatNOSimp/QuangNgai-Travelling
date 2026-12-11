@@ -1,0 +1,577 @@
+{
+  "itineraries": [
+    {
+      "id": "ly-son-2n1d",
+      "slug": "ly-son-2-ngay-1-dem",
+      "title": "Lý Sơn - đảo thiêng giữa biển",
+      "region": "east",
+      "duration": { "days": 2, "nights": 1 },
+      "shortDescription": "Một đêm trên đảo núi lửa: Hang Câu, chùa Hang, đỉnh Thới Lới, Cổng Tò Vò và đảo Bé.",
+      "coverImage": "https://images.pexels.com/photos/34291922/pexels-photo-34291922.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "tags": ["biển đảo", "văn hóa", "2 ngày 1 đêm"],
+      "estimatedBudget": {
+        "min": null,
+        "max": null,
+        "currency": "VND",
+        "note": "Chưa đủ căn cứ ước tính chi phí."
+      },
+      "themes": ["nature", "cultural"],
+      "days": [
+        {
+          "day": 1,
+          "title": "Vòng quanh đảo Lớn",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "ly-son",
+              "activity": "Tàu cao tốc Sa Kỳ ra Lý Sơn, nhận phòng",
+              "durationMinutes": null,
+              "notes": "Giờ tàu theo hãng, đặt trước; không cố định giờ."
+            },
+            {
+              "time": "Trưa",
+              "destinationId": "hang-cau",
+              "activity": "Hang Câu & chùa Hang",
+              "durationMinutes": null,
+              "notes": "Ăn trưa hải sản trên đảo."
+            },
+            {
+              "time": "Chiều",
+              "destinationId": "thoi-loi",
+              "activity": "Đỉnh Thới Lới & cột cờ",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Hoàng hôn",
+              "destinationId": "cong-to-vo",
+              "activity": "Ngắm hoàng hôn Cổng Tò Vò",
+              "durationMinutes": null,
+              "notes": "Đẹp nhất chiều muộn."
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "title": "Đảo Bé & trở về",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "dao-be",
+              "activity": "Cano sang đảo Bé, lặn ngắm san hô",
+              "durationMinutes": null,
+              "notes": "Phụ thuộc thời tiết biển."
+            },
+            {
+              "time": "Trưa",
+              "destinationId": "ly-son",
+              "activity": "Về đảo Lớn, mua tỏi & đặc sản",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Chiều",
+              "destinationId": null,
+              "activity": "Tàu về Sa Kỳ, kết thúc",
+              "durationMinutes": null,
+              "notes": "Đặt vé khứ hồi trước."
+            }
+          ]
+        }
+      ],
+      "importantNotes": [
+        "Đặt vé tàu khứ hồi & phòng trước 1–2 tuần mùa hè",
+        "Theo dõi thời tiết, dự phòng ngày trễ tàu",
+        "Mang tiền mặt & thuốc say sóng"
+      ],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-wiki-lyson", "src-vinpearl-lyson"]
+      }
+    },
+    {
+      "id": "east-heritage-1-day",
+      "slug": "dong-quang-ngai-1-ngay",
+      "title": "Một ngày di sản Đông Quảng Ngãi",
+      "region": "east",
+      "duration": { "days": 1, "nights": 0 },
+      "shortDescription": "Thiên Ấn, thành cổ Châu Sa, khu chứng tích Sơn Mỹ và biển Mỹ Khê trong một ngày gọn nhẹ.",
+      "coverImage": "https://images.pexels.com/photos/31658766/pexels-photo-31658766.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "tags": ["lịch sử", "văn hóa", "1 ngày"],
+      "estimatedBudget": {
+        "min": null,
+        "max": null,
+        "currency": "VND",
+        "note": "Chưa ước tính."
+      },
+      "themes": ["cultural", "nature"],
+      "days": [
+        {
+          "day": 1,
+          "title": "Di sản & biển",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "thien-an",
+              "activity": "Chùa Thiên Ấn & ngắm sông Trà",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Trưa",
+              "destinationId": "thanh-co-chau-sa",
+              "activity": "Thành cổ Châu Sa",
+              "durationMinutes": null,
+              "notes": "Ăn trưa gần khu vực."
+            },
+            {
+              "time": "Chiều",
+              "destinationId": "son-my",
+              "activity": "Khu chứng tích Sơn Mỹ",
+              "durationMinutes": null,
+              "notes": "Giữ trang nghiêm."
+            },
+            {
+              "time": "Cuối chiều",
+              "destinationId": "my-khe",
+              "activity": "Tắm biển Mỹ Khê, ăn hải sản",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        }
+      ],
+      "importantNotes": [
+        "Các điểm gần nhau, ô tô/xe máy thuận tiện",
+        "Trang phục lịch sự khi vào di tích, chùa",
+        "Mang đồ bơi cho cuối chiều"
+      ],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-phuong-tqt", "src-dulichqngai"]
+      }
+    },
+    {
+      "id": "east-coast-3n2d",
+      "slug": "bien-muoi-dong-quang-ngai",
+      "title": "Biển & muối Đông Quảng Ngãi",
+      "region": "east",
+      "duration": { "days": 3, "nights": 2 },
+      "shortDescription": "Mỹ Khê – Sơn Mỹ – Sa Huỳnh – đồng muối Tuyết Diêm: trục biển và văn hóa phía đông.",
+      "coverImage": "https://images.pexels.com/photos/40505449/pexels-photo-40505449.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "tags": ["biển", "làng nghề", "3 ngày 2 đêm"],
+      "estimatedBudget": {
+        "min": null,
+        "max": null,
+        "currency": "VND",
+        "note": "Chưa ước tính."
+      },
+      "themes": ["nature", "cultural"],
+      "days": [
+        {
+          "day": 1,
+          "title": "Mỹ Khê & Sơn Mỹ",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "my-khe",
+              "activity": "Tắm biển Mỹ Khê",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Chiều",
+              "destinationId": "son-my",
+              "activity": "Khu chứng tích Sơn Mỹ",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Tối",
+              "destinationId": null,
+              "activity": "Nghỉ đêm trung tâm Quảng Ngãi",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "title": "Về Sa Huỳnh",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": null,
+              "activity": "Di chuyển Sa Huỳnh (~60 km)",
+              "durationMinutes": null,
+              "notes": "Ô tô thuận tiện."
+            },
+            {
+              "time": "Trưa",
+              "destinationId": "sa-huynh",
+              "activity": "Biển Sa Huỳnh & đầm An Khê",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Chiều",
+              "destinationId": "dong-muoi-sa-huynh",
+              "activity": "Đồng muối Tuyết Diêm hoàng hôn",
+              "durationMinutes": null,
+              "notes": "Xin phép diêm dân."
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "title": "Làng chài & trở về",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "dong-muoi-sa-huynh",
+              "activity": "Đồng muối bình minh",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Trưa",
+              "destinationId": "sa-huynh",
+              "activity": "Mua muối, cá cơm làm quà",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Chiều",
+              "destinationId": null,
+              "activity": "Về Quảng Ngãi, kết thúc",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        }
+      ],
+      "importantNotes": [
+        "Mùa muối đẹp nhất mùa nắng",
+        "Xin phép trước khi chụp diêm dân",
+        "Chặng Quảng Ngãi – Sa Huỳnh ~60 km"
+      ],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-baovanhoa-salt", "src-96list"]
+      }
+    },
+    {
+      "id": "mang-den-2n1d",
+      "slug": "mang-den-2-ngay-1-dem",
+      "title": "Măng Đen - bản tình ca đại ngàn",
+      "region": "west",
+      "duration": { "days": 2, "nights": 1 },
+      "shortDescription": "Hai ngày sống chậm giữa rừng thông: thác Pa Sỹ, hồ Đăk Ke, Đức Mẹ Măng Đen và làng Kon Pring.",
+      "coverImage": "https://images.pexels.com/photos/33666439/pexels-photo-33666439.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "tags": ["núi rừng", "sinh thái", "2 ngày 1 đêm"],
+      "estimatedBudget": {
+        "min": null,
+        "max": null,
+        "currency": "VND",
+        "note": "Chưa ước tính."
+      },
+      "themes": ["nature", "cultural"],
+      "days": [
+        {
+          "day": 1,
+          "title": "Thác & hồ",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "mang-den",
+              "activity": "Đến Măng Đen, cà phê rừng thông",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Trưa",
+              "destinationId": "thac-pa-sy",
+              "activity": "KDL sinh thái & thác Pa Sỹ",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Chiều",
+              "destinationId": "ho-dak-ke",
+              "activity": "Dạo hồ Đăk Ke",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Tối",
+              "destinationId": null,
+              "activity": "Gà nướng cơm lam, rượu cần",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "title": "Tâm linh & làng bản",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "duc-me-mang-den",
+              "activity": "Trung tâm hành hương Đức Mẹ Măng Đen",
+              "durationMinutes": null,
+              "notes": "Giữ trang nghiêm."
+            },
+            {
+              "time": "Trưa",
+              "destinationId": "kon-pring",
+              "activity": "Làng Kon Pring: dệt, chuyện Mơ Nâm",
+              "durationMinutes": null,
+              "notes": "Đặt dịch vụ trước."
+            },
+            {
+              "time": "Chiều",
+              "destinationId": null,
+              "activity": "Mua đặc sản, xuống đèo về",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        }
+      ],
+      "importantNotes": [
+        "Mang áo ấm kể cả mùa hè",
+        "Đặt homestay Kon Pring trước",
+        "Đèo sương mù đi chậm"
+      ],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-vnexpress-mangden", "src-wiki-ducme"]
+      }
+    },
+    {
+      "id": "kon-tum-culture-2n1d",
+      "slug": "van-hoa-kon-tum",
+      "title": "Văn hóa Kon Tum - nhà thờ, làng bản & ký ức",
+      "region": "west",
+      "duration": { "days": 2, "nights": 1 },
+      "shortDescription": "Nhà thờ gỗ, Ngục Kon Tum, cầu treo Kon Klor, làng Kon Kơ Tu và sông Đăk Bla.",
+      "coverImage": "https://images.pexels.com/photos/34503141/pexels-photo-34503141.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "tags": ["văn hóa", "lịch sử", "2 ngày 1 đêm"],
+      "estimatedBudget": {
+        "min": null,
+        "max": null,
+        "currency": "VND",
+        "note": "Chưa ước tính."
+      },
+      "themes": ["cultural"],
+      "days": [
+        {
+          "day": 1,
+          "title": "Trung tâm Kon Tum",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "nha-tho-go",
+              "activity": "Nhà thờ gỗ trăm tuổi",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Trưa",
+              "destinationId": "nguc-kon-tum",
+              "activity": "Di tích Nhà ngục Kon Tum",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Chiều",
+              "destinationId": "kon-klor",
+              "activity": "Cầu treo & nhà rông Kon Klor",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Hoàng hôn",
+              "destinationId": "dak-bla",
+              "activity": "Ngắm hoàng hôn sông Đăk Bla",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "title": "Làng bản ven sông",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "kon-ko-tu",
+              "activity": "Làng Kon Kơ Tu: dệt, đời sống Ba Na",
+              "durationMinutes": null,
+              "notes": "Liên hệ làng trước."
+            },
+            {
+              "time": "Trưa",
+              "destinationId": null,
+              "activity": "Ẩm thực bản địa, mua thổ cẩm",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Chiều",
+              "destinationId": null,
+              "activity": "Kết thúc hoặc nối tuyến Măng Đen",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        }
+      ],
+      "importantNotes": [
+        "Các điểm gần trung tâm, đi bộ/xe đạp được",
+        "Trang phục kín đáo khi vào nhà thờ, di tích",
+        "Liên hệ làng Kon Kơ Tu trước"
+      ],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-wiki-church", "src-dsvh-nguc", "src-dantoc-kontu"]
+      }
+    },
+    {
+      "id": "east-west-4n3d",
+      "slug": "xuyen-dong-tay",
+      "title": "Xuyên Đông – Tây Quảng Ngãi",
+      "region": "both",
+      "duration": { "days": 4, "nights": 3 },
+      "shortDescription": "Hành trình biểu tượng của tỉnh mới: biển Mỹ Khê, văn hóa Kon Tum rồi lên cao nguyên Măng Đen.",
+      "coverImage": "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1600&q=80",
+      "tags": ["xuyên vùng", "thiên nhiên", "4 ngày 3 đêm"],
+      "estimatedBudget": {
+        "min": null,
+        "max": null,
+        "currency": "VND",
+        "note": "Chưa ước tính."
+      },
+      "themes": ["nature", "cultural"],
+      "days": [
+        {
+          "day": 1,
+          "title": "Phía Đông",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "thien-an",
+              "activity": "Chùa Thiên Ấn",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Chiều",
+              "destinationId": "my-khe",
+              "activity": "Biển Mỹ Khê",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Tối",
+              "destinationId": null,
+              "activity": "Nghỉ đêm Quảng Ngãi",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "title": "Vượt lên Tây Nguyên",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": null,
+              "activity": "Ô tô theo QL24 lên Kon Tum (~200 km)",
+              "durationMinutes": null,
+              "notes": "Chặng dài, thuê xe có tài xế kinh nghiệm."
+            },
+            {
+              "time": "Chiều",
+              "destinationId": "nha-tho-go",
+              "activity": "Nhà thờ gỗ Kon Tum",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Hoàng hôn",
+              "destinationId": "kon-klor",
+              "activity": "Cầu treo Kon Klor & sông Đăk Bla",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "title": "Măng Đen",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "mang-den",
+              "activity": "Vượt đèo lên Măng Đen, rừng thông",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Trưa",
+              "destinationId": "thac-pa-sy",
+              "activity": "Thác Pa Sỹ & cơm lam gà nướng",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Chiều",
+              "destinationId": "ho-dak-ke",
+              "activity": "Hồ Đăk Ke",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "title": "Tâm linh & trở về",
+          "activities": [
+            {
+              "time": "Sáng",
+              "destinationId": "duc-me-mang-den",
+              "activity": "Đức Mẹ Măng Đen",
+              "durationMinutes": null,
+              "notes": ""
+            },
+            {
+              "time": "Trưa",
+              "destinationId": null,
+              "activity": "Mua đặc sản, kết thúc hành trình",
+              "durationMinutes": null,
+              "notes": ""
+            }
+          ]
+        }
+      ],
+      "importantNotes": [
+        "Chặng dài nhất ~200 km đường đèo",
+        "Giãn thêm 1 ngày nếu đi trẻ nhỏ",
+        "Đặt xe & phòng trước mùa cao điểm"
+      ],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-vnexpress-mangden", "src-wiki-church"]
+      }
+    }
+  ]
+}

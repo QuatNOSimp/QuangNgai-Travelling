@@ -1,0 +1,481 @@
+{
+  "schemaVersion": "2.0",
+  "lastUpdated": "2026-12-04",
+  "site": {
+    "name": "QUẢNG NGÃI",
+    "slogan": "Chạm vào vẻ đẹp miền di sản.",
+    "description": "Website quảng bá du lịch tỉnh Quảng Ngãi mới (sáp nhập Kon Tum từ 01/07/2025). Đông biển đảo - Tây đại ngàn. Dữ liệu Giai đoạn 2 đang được kiểm chứng; mục chưa xác minh gắn cờ rõ ràng.",
+    "contact": {
+      "address": "Trung tâm Thông tin – Xúc tiến Du lịch Quảng Ngãi (đang cập nhật)",
+      "email": "lienhe@quangngai.travel (email minh họa - cần thay)",
+      "phone": "(đang cập nhật)",
+      "hours": "Thứ 2 – Thứ 6, 8:00 – 17:00 (minh họa)"
+    }
+  },
+  "meta": {
+    "notice": "Giá vé, giờ mở cửa và tọa độ chính xác chưa xác minh được gắn cờ riêng; không hiển thị như thông tin chính thức.",
+    "coordNote": "Tọa độ WGS84 mức approximate (ước lượng khu vực).",
+    "imageNote": "Ảnh Pexels/Unsplash đã kiểm tra truy cập. Ảnh chụp đúng địa danh ghi isIllustrative=false; ảnh minh họa ghi isIllustrative=true và chú thích rõ."
+  },
+  "regions": [
+    {
+      "id": "east",
+      "name": "Đông Quảng Ngãi",
+      "tag": "Miền biển đảo & di sản",
+      "description": "Dải bờ biển và đặc khu Lý Sơn - cái nôi văn hóa Sa Huỳnh, làng chài, đồng muối, di tích lịch sử và những ngọn núi ven biển.",
+      "image": "https://images.pexels.com/photos/31700089/pexels-photo-31700089.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      "highlights": [
+        "Đảo Lý Sơn",
+        "Biển Mỹ Khê – Sa Huỳnh",
+        "Đồng muối Tuyết Diêm",
+        "Thành cổ Châu Sa",
+        "Khu chứng tích Sơn Mỹ"
+      ]
+    },
+    {
+      "id": "west",
+      "name": "Tây Quảng Ngãi",
+      "tag": "Đại ngàn & cao nguyên",
+      "description": "Địa bàn Kon Tum cũ - cao nguyên Măng Đen, thác Pa Sỹ, nhà thờ gỗ trăm tuổi, không gian cồng chiêng, làng bản và đỉnh Ngọc Linh.",
+      "image": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1600&q=80",
+      "highlights": [
+        "Măng Đen",
+        "Thác Pa Sỹ – hồ Đăk Ke",
+        "Nhà thờ gỗ Kon Tum",
+        "Làng Kon Kơ Tu",
+        "Đỉnh Ngọc Linh"
+      ]
+    }
+  ],
+  "categories": [
+    { "id": "island", "name": "Biển đảo", "icon": "fa-solid fa-water" },
+    { "id": "beach", "name": "Bãi biển", "icon": "fa-solid fa-umbrella-beach" },
+    { "id": "mountain", "name": "Núi rừng", "icon": "fa-solid fa-mountain" },
+    { "id": "waterfall", "name": "Thác nước", "icon": "fa-solid fa-water" },
+    { "id": "lake", "name": "Hồ & đầm", "icon": "fa-solid fa-droplet" },
+    { "id": "historical", "name": "Lịch sử", "icon": "fa-solid fa-landmark" },
+    {
+      "id": "cultural",
+      "name": "Văn hóa",
+      "icon": "fa-solid fa-masks-theater"
+    },
+    {
+      "id": "spiritual",
+      "name": "Tâm linh",
+      "icon": "fa-solid fa-place-of-worship"
+    },
+    { "id": "ecotourism", "name": "Sinh thái", "icon": "fa-solid fa-leaf" },
+    { "id": "village", "name": "Làng nghề", "icon": "fa-solid fa-house" },
+    { "id": "food", "name": "Ẩm thực", "icon": "fa-solid fa-utensils" }
+  ],
+  "productCategories": [
+    { "id": "dac-san-bien", "label": "Đặc sản biển & đảo", "icon": "fa-fish" },
+    {
+      "id": "dac-san-nui-rung",
+      "label": "Đặc sản núi rừng",
+      "icon": "fa-tree"
+    },
+    { "id": "qua-luu-niem", "label": "Quà lưu niệm", "icon": "fa-gift" },
+    { "id": "san-pham-ocop", "label": "Sản phẩm OCOP", "icon": "fa-award" },
+    {
+      "id": "do-thu-cong",
+      "label": "Đồ thủ công",
+      "icon": "fa-hand-holding-heart"
+    }
+  ],
+  "suitability": [
+    { "id": "family", "name": "Gia đình", "icon": "fa-solid fa-people-roof" },
+    { "id": "photography", "name": "Chụp ảnh", "icon": "fa-solid fa-camera" },
+    { "id": "camping", "name": "Cắm trại", "icon": "fa-solid fa-campground" },
+    {
+      "id": "nature",
+      "name": "Khám phá thiên nhiên",
+      "icon": "fa-solid fa-binoculars"
+    }
+  ],
+  "seasons": [
+    { "id": "spring", "name": "Mùa xuân", "months": [2, 3, 4] },
+    { "id": "summer", "name": "Mùa hè", "months": [5, 6, 7] },
+    { "id": "autumn", "name": "Mùa thu", "months": [8, 9, 10] },
+    { "id": "winter", "name": "Mùa đông", "months": [11, 12, 1] }
+  ],
+  "home": {
+    "hero": {
+      "image": "https://images.pexels.com/photos/39090224/pexels-photo-39090224.jpeg?auto=compress&cs=tinysrgb&w=2000",
+      "kicker": "Tỉnh Quảng Ngãi mới · Biển & Đại ngàn",
+      "titleLines": ["Chạm vào vẻ đẹp", "miền di sản."],
+      "subtitle": "Từ đảo Lý Sơn nắng gió đến cao nguyên Măng Đen mây phủ - một Quảng Ngãi mở rộng, hai miền Đông–Tây hội tụ trong cùng một hành trình.",
+      "coords": "15.12°N · 108.80°E - Việt Nam"
+    },
+    "marquee": [
+      "Lý Sơn",
+      "Măng Đen",
+      "Sa Huỳnh",
+      "Mỹ Khê",
+      "Kon Tum",
+      "Ngọc Linh",
+      "Trà Bồng",
+      "Pa Sỹ"
+    ],
+    "intro": {
+      "kicker": "01 - Miền đất mới",
+      "title": "Một tỉnh, <em>hai miền</em> thiên nhiên",
+      "lead": "Ngày 01/07/2025, Quảng Ngãi và Kon Tum về chung một nhà. Lần đầu tiên, một tỉnh miền Trung sở hữu trọn vẹn hai thế giới: biển đảo phía Đông và đại ngàn phía Tây.",
+      "paragraphs": [
+        "Phía Đông là cái nôi văn hóa Sa Huỳnh, quê hương đội Hoàng Sa và những cánh đồng tỏi trên đất núi lửa. Phía Tây là không gian cồng chiêng, nhà rông, rừng thông Măng Đen và đỉnh Ngọc Linh.",
+        "Ở giữa là con người xứ Quảng mộc mạc, bền bỉ, hiếu khách - cùng nền ẩm thực đi từ don sông Trà đến gỏi lá rừng, từ kẹo gương đến rượu cần Tây Nguyên."
+      ],
+      "images": [
+        {
+          "src": "https://images.pexels.com/photos/34291920/pexels-photo-34291920.jpeg?auto=compress&cs=tinysrgb&w=1200",
+          "alt": "Bờ biển đảo Lý Sơn từ trên cao",
+          "caption": "Đảo Lý Sơn - phía Đông"
+        },
+        {
+          "src": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1000&q=80",
+          "alt": "Cao nguyên mây phủ (ảnh minh họa)",
+          "caption": "Cao nguyên - phía Tây (minh họa)"
+        }
+      ],
+      "stats": [
+        { "value": "14.832", "unit": "km²", "label": "Diện tích tự nhiên" },
+        { "value": "2,16", "unit": "triệu", "label": "Dân số (2025)" },
+        { "value": "96", "unit": "", "label": "Xã · phường · đặc khu" },
+        { "value": "2", "unit": "miền", "label": "Đông biển - Tây rừng" }
+      ],
+      "quote": "Từ đỉnh Ngọc Linh mây phủ đến đảo Lý Sơn nắng gió - chỉ một hành trình."
+    },
+    "featured": {
+      "kicker": "02 - Điểm đến",
+      "title": "Những tọa độ <em>phải chạm</em>",
+      "limit": 6
+    },
+    "regionsSection": {
+      "kicker": "03 - Hai miền",
+      "title": "Chọn miền của bạn"
+    },
+    "itinerariesSection": {
+      "kicker": "04 - Lịch trình",
+      "title": "Gợi ý cho <em>chuyến đi đầu tiên</em>",
+      "ids": ["ly-son-2n1d", "mang-den-2n1d", "east-west-4n3d"]
+    },
+    "productsSection": {
+      "kicker": "05 - Đặc sản",
+      "title": "Mang theo <em>vị của đất</em>",
+      "ids": ["toi-ly-son", "keo-guong", "mat-ong-mang-den", "que-tra-bong"]
+    },
+    "cta": {
+      "title": "Sẵn sàng <em>chạm vào</em> Quảng Ngãi?",
+      "text": "Mở bản đồ, chọn một miền và để hành trình bắt đầu. Dữ liệu đang được kiểm chứng và cập nhật liên tục."
+    }
+  },
+  "explore": {
+    "hero": {
+      "image": "https://images.pexels.com/photos/31700089/pexels-photo-31700089.jpeg?auto=compress&cs=tinysrgb&w=1800",
+      "kicker": "Khám phá",
+      "title": "KHÁM PHÁ QUẢNG NGÃI",
+      "subtitle": "Những hành trình, cảnh sắc và câu chuyện đang chờ bạn khám phá."
+    },
+    "pageSize": 9
+  },
+  "map": {
+    "notice": "Bản đồ minh họa (chưa tích hợp Google Maps API). Marker đặt theo tọa độ approximate, vị trí tương đối; sẵn sàng hiệu chỉnh ở Giai đoạn 3."
+  },
+  "itinerariesPage": {
+    "hero": {
+      "image": "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1800&q=80",
+      "kicker": "Lịch trình mẫu",
+      "title": "Những hành trình được kể lại",
+      "subtitle": "Từ một ngày chạm biển đến bốn ngày xuyên Đông–Tây. Mỗi lịch trình là một câu chuyện có nhịp điệu riêng."
+    }
+  },
+  "shop": {
+    "hero": {
+      "image": "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=1800&q=80",
+      "kicker": "Đặc sản & quà tặng",
+      "title": "Cửa hàng đặc sản",
+      "subtitle": "Tỏi Lý Sơn, kẹo gương, mật ong Măng Đen… Những thức quà gói trọn hai miền."
+    }
+  },
+  "about": {
+    "hero": {
+      "image": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1800&q=80",
+      "kicker": "Giới thiệu",
+      "title": "Quảng Ngãi - miền di sản mới",
+      "subtitle": "Câu chuyện về vùng đất nơi biển gặp rừng, nơi lịch sử ba nghìn năm gặp một quyết định lịch sử của năm 2025."
+    },
+    "overview": {
+      "title": "Tổng quan tỉnh Quảng Ngãi mới",
+      "paragraphs": [
+        "Từ 01/07/2025, tỉnh Quảng Ngãi được hình thành trên cơ sở sáp nhập toàn bộ tỉnh Kon Tum: diện tích khoảng 14.832 km², dân số hơn 2,16 triệu, 96 đơn vị hành chính cấp xã (86 xã, 9 phường, 1 đặc khu Lý Sơn).",
+        "Đây là tỉnh hiếm hoi của miền Trung ôm trọn hai hệ sinh thái: bờ biển với đảo núi lửa Lý Sơn phía Đông, và Trường Sơn Nam với cao nguyên Măng Đen, đỉnh Ngọc Linh phía Tây.",
+        "Du lịch vì thế không còn là chọn biển hay rừng - mà là hành trình đi qua cả hai, nối bằng những cung đường đèo và những câu chuyện văn hóa."
+      ],
+      "image": "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1200&q=80"
+    },
+    "history": [
+      {
+        "year": "~3.000 năm trước",
+        "title": "Chủ nhân văn hóa Sa Huỳnh",
+        "text": "Cư dân cổ dựng làng, đúc gốm, chế tác trang sức mã não dọc bờ biển Sa Huỳnh - chương đầu của vùng đất."
+      },
+      {
+        "year": "Thế kỷ IX – X",
+        "title": "Thành cổ Châu Sa",
+        "text": "Vương quốc Champa dựng tòa thành đất bên sông Trà Khúc, dấu mốc kiến trúc quân sự hiếm hoi còn lại."
+      },
+      {
+        "year": "1832",
+        "title": "Tỉnh Quảng Ngãi ra đời",
+        "text": "Dưới triều Minh Mạng, tỉnh Quảng Ngãi được thành lập trong cuộc cải cách hành chính lớn."
+      },
+      {
+        "year": "1913 – 1918",
+        "title": "Nhà thờ gỗ Kon Tum",
+        "text": "Công trình gỗ cà chít kết hợp nhà sàn Ba Na được dựng nên ở phía Tây, nay đã hơn trăm tuổi."
+      },
+      {
+        "year": "1930",
+        "title": "Chi bộ Đảng đầu tiên Bắc Tây Nguyên",
+        "text": "Tại Ngục Kon Tum, những tù chính trị gieo mầm phong trào cách mạng vùng Tây Nguyên."
+      },
+      {
+        "year": "16/03/1968",
+        "title": "Ký ức Sơn Mỹ",
+        "text": "504 thường dân thiệt mạng trong thảm sát Sơn Mỹ - nơi hôm nay là khu chứng tích vì hòa bình."
+      },
+      {
+        "year": "01/07/2025",
+        "title": "Quảng Ngãi mới",
+        "text": "Sáp nhập toàn bộ tỉnh Kon Tum vào Quảng Ngãi: một tỉnh vừa có biển vừa có đại ngàn, 96 đơn vị cấp xã gồm đặc khu Lý Sơn."
+      }
+    ],
+    "cuisine": [
+      {
+        "name": "Don",
+        "desc": "Món họ hến sông Trà, nước ngọt thanh, ăn kèm bánh tráng sống - linh hồn ẩm thực xứ Quảng.",
+        "icon": "fa-bowl-rice"
+      },
+      {
+        "name": "Cá bống sông Trà kho tiêu",
+        "desc": "Cá bống nhỏ kho keo trong niêu đất, tiêu cay nồng, đưa cơm ngày lạnh.",
+        "icon": "fa-fish"
+      },
+      {
+        "name": "Gỏi lá Kon Tum",
+        "desc": "Hàng chục loại lá rừng cuốn tôm thịt, chấm nước sốt đặc biệt - rừng núi trên bàn ăn.",
+        "icon": "fa-leaf"
+      },
+      {
+        "name": "Gà nướng cơm lam",
+        "desc": "Gà bản nướng than, cơm nếp nướng ống tre - hương vị lễ hội Tây Nguyên.",
+        "icon": "fa-drumstick-bite"
+      },
+      {
+        "name": "Tỏi Lý Sơn",
+        "desc": "Tép tỏi trắng thơm trên đất núi lửa, gia vị làm nên thương hiệu đảo.",
+        "icon": "fa-seedling"
+      },
+      {
+        "name": "Xôi măng",
+        "desc": "Măng rừng xào cuộn trong xôi nếp nương, món sáng ấm bụng vùng cao.",
+        "icon": "fa-bowl-food"
+      },
+      {
+        "name": "Kẹo gương",
+        "desc": "Kẹo mạch nha trong veo đậu phộng mè - ngọt giòn bên tách trà xanh.",
+        "icon": "fa-candy-cane"
+      },
+      {
+        "name": "Rượu cần",
+        "desc": "Men lá rừng ủ trong ghè, uống bằng cần tre - tình thân của đại ngàn.",
+        "icon": "fa-wine-bottle"
+      }
+    ],
+    "people": {
+      "title": "Con người & cộng đồng",
+      "text": "Người Kinh miền biển cần cù; người Hrê, Co bên vùng núi Trà Bồng, Minh Long; người Xơ Đăng (Mơ Nâm), Ba Na giữ lửa nhà rông phía Tây. Mỗi cộng đồng một giọng nói, chung một sự hiếu khách.",
+      "groups": [
+        "Kinh",
+        "Hrê",
+        "Co",
+        "Xơ Đăng (Mơ Nâm)",
+        "Ba Na",
+        "Gia Rai",
+        "Giẻ Triêng",
+        "Brâu",
+        "Rơ Mâm"
+      ]
+    },
+    "eastWest": {
+      "east": {
+        "title": "Đông - miền biển đảo",
+        "text": "Biển Mỹ Khê, Sa Huỳnh, đảo Lý Sơn, văn hóa Sa Huỳnh và dấu ấn Hoàng Sa."
+      },
+      "west": {
+        "title": "Tây - miền đại ngàn",
+        "text": "Măng Đen, thác Pa Sỹ, nhà thờ gỗ Kon Tum, cồng chiêng và đỉnh Ngọc Linh."
+      }
+    },
+    "quote": {
+      "text": "Biển kể chuyện nghìn năm ra khơi, rừng kể chuyện nghìn năm giữ lửa. Quảng Ngãi mới là nơi hai câu chuyện gặp nhau.",
+      "author": "Cảm hứng từ hành trình Đông – Tây"
+    }
+  },
+  "dataSources": [
+    {
+      "id": "src-96list",
+      "title": "Chi tiết tên gọi, trụ sở 96 xã, phường, đặc khu tỉnh Quảng Ngãi sau sáp nhập",
+      "url": "https://vietnamnet.vn/chi-tiet-ten-goi-tru-so-96-xa-phuong-dac-khu-cua-tinh-quang-ngai-sau-sap-nhap-2415975.html",
+      "publisher": "VietNamNet",
+      "type": "news"
+    },
+    {
+      "id": "src-nq1677",
+      "title": "Nghị quyết 1677/NQ-UBTVQH15 (2025) sắp xếp ĐVHC cấp xã tỉnh Quảng Ngãi",
+      "url": "https://thuvienphapluat.vn/phap-luat/toan-bo-dien-tich-dan-so-96-phuong-xa-tinh-quang-ngai-sau-sap-xep-day-du-nhat-theo-cong-van-2896-523654-280509.html",
+      "publisher": "UBTVQH / Thư viện Pháp luật",
+      "type": "legal"
+    },
+    {
+      "id": "src-dulichqngai",
+      "title": "Cổng thông tin du lịch Quảng Ngãi",
+      "url": "https://dulichquangngai.vn/",
+      "publisher": "Trung tâm Xúc tiến Du lịch Quảng Ngãi",
+      "type": "official"
+    },
+    {
+      "id": "src-sovhttdl-thactrang",
+      "title": "Du lịch trekking ở Thác Trắng",
+      "url": "https://sovhttdl.quangngai.gov.vn/danh-muc-cot-phai/tin-tuc/hoat-dong-du-lich/du-lich-trekking-o-thac-trang.html",
+      "publisher": "Sở VHTTDL Quảng Ngãi",
+      "type": "official"
+    },
+    {
+      "id": "src-phuong-tqt",
+      "title": "Giới thiệu phường Trương Quang Trọng (núi & chùa Thiên Ấn)",
+      "url": "https://truongquangtrong.quangngai.gov.vn/thong-tin-ke-hoach/gioi-thieu",
+      "publisher": "UBND phường Trương Quang Trọng",
+      "type": "official"
+    },
+    {
+      "id": "src-dsvh-nguc",
+      "title": "Nhà ngục Kon Tum - Di tích quốc gia đặc biệt",
+      "url": "https://dsvh.gov.vn/nha-nguc-kon-tum-tinh-quang-ngai-22358",
+      "publisher": "Cục Di sản văn hóa",
+      "type": "official"
+    },
+    {
+      "id": "src-dcs-nguc",
+      "title": "Hành trình về địa chỉ đỏ Nhà ngục Kon Tum",
+      "url": "https://dangcongsan.org.vn/quangngai/xay-dung-dang/hanh-trinh-ve-dia-chi-do-nha-nguc-kon-tum.html",
+      "publisher": "Báo điện tử Đảng Cộng sản Việt Nam",
+      "type": "news"
+    },
+    {
+      "id": "src-wiki-lyson",
+      "title": "Lý Sơn (đặc khu) - Wikipedia",
+      "url": "https://vi.wikipedia.org/wiki/L%C3%BD_S%C6%A1n",
+      "publisher": "Wikipedia tiếng Việt",
+      "type": "reference"
+    },
+    {
+      "id": "src-wiki-church",
+      "title": "Nhà thờ chính tòa Kon Tum - Wikipedia",
+      "url": "https://vi.wikipedia.org/wiki/Nh%C3%A0_th%E1%BB%9D_ch%C3%ADnh_t%C3%B2a_Kon_Tum",
+      "publisher": "Wikipedia tiếng Việt",
+      "type": "reference"
+    },
+    {
+      "id": "src-vov-church",
+      "title": "Độc đáo kiến trúc nhà thờ gỗ 100 tuổi ở Kon Tum",
+      "url": "https://vov.vn/du-lich/doc-dao-kien-truc-nha-tho-go-100-tuoi-o-kon-tum-494082.vov",
+      "publisher": "VOV",
+      "type": "news"
+    },
+    {
+      "id": "src-wiki-ducme",
+      "title": "Đức Mẹ Măng Đen - Wikipedia",
+      "url": "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%A9c_M%E1%BA%B9_M%C4%83ng_%C4%90en",
+      "publisher": "Wikipedia tiếng Việt",
+      "type": "reference"
+    },
+    {
+      "id": "src-khamphamangden",
+      "title": "Trung tâm hành hương Đức Mẹ Măng Đen",
+      "url": "https://khamphamangden.vn/duc-me-mang-den/",
+      "publisher": "Khám Phá Măng Đen",
+      "type": "reference"
+    },
+    {
+      "id": "src-wiki-minhlong",
+      "title": "Minh Long (xã) - Wikipedia",
+      "url": "https://vi.wikipedia.org/wiki/Minh_Long_(x%C3%A3)",
+      "publisher": "Wikipedia tiếng Việt",
+      "type": "reference"
+    },
+    {
+      "id": "src-baovanhoa-salt",
+      "title": "Làng muối Tuyết Diêm hướng đến phát triển du lịch cộng đồng",
+      "url": "https://baovanhoa.vn/lang-muoi-tuyet-diem-huong-den-phat-trien-du-lich-cong-dong-121762.html",
+      "publisher": "Báo Văn Hóa",
+      "type": "news"
+    },
+    {
+      "id": "src-dantoc-kontu",
+      "title": "Làng cổ của người Ba Na bên dòng sông Đăk Bla (Kon K'tu)",
+      "url": "https://dantocphattrien.vietnamnet.vn/lang-co-cua-nguoi-ba-na-ben-dong-song-dak-bla-30656.html",
+      "publisher": "Báo Dân tộc & Phát triển (VietNamNet)",
+      "type": "news"
+    },
+    {
+      "id": "src-dantoc-chausa",
+      "title": "Phát hiện nhiều tư liệu quý giá giải mã Thành cổ Châu Sa",
+      "url": "https://dantocmiennui.baotintuc.vn/phat-hien-nhieu-tu-lieu-quy-gia-giai-ma-thanh-co-chau-sa-post1384123.html",
+      "publisher": "Báo Tin Tức (Dân tộc & Miền núi)",
+      "type": "news"
+    },
+    {
+      "id": "src-vnexpress-mangden",
+      "title": "Cẩm nang Du lịch Măng Đen",
+      "url": "https://vnexpress.net/cam-nang-du-lich-mang-den-4619200.html",
+      "publisher": "VnExpress",
+      "type": "news"
+    },
+    {
+      "id": "src-vinpearl-lyson",
+      "title": "Đảo Lý Sơn Quảng Ngãi: Kinh nghiệm khám phá",
+      "url": "https://vinpearl.com/vi/dao-ly-son",
+      "publisher": "Vinpearl",
+      "type": "reference"
+    },
+    {
+      "id": "src-vietnamnet-thienan",
+      "title": "Huyền tích chuông thần, giếng Phật ở ngôi chùa hơn 300 tuổi trên đỉnh Thiên Ấn",
+      "url": "https://vietnamnet.vn/huyen-tich-chuong-than-gieng-phat-o-ngoi-chua-hon-300-tuoi-tren-dinh-thien-an-2567203.html",
+      "publisher": "VietNamNet",
+      "type": "news"
+    },
+    {
+      "id": "src-mia-ngoclinh",
+      "title": "Trekking núi Ngọc Linh",
+      "url": "https://mia.vn/cam-nang-du-lich/trekking-nui-ngoc-linh-kham-pha-chon-linh-thieng-cua-nguoi-xe-dang-7684",
+      "publisher": "MIA.vn",
+      "type": "reference"
+    },
+    {
+      "id": "src-pexels",
+      "title": "Pexels - ảnh miễn phí (Pexels License)",
+      "url": "https://www.pexels.com/",
+      "publisher": "Pexels",
+      "type": "images"
+    },
+    {
+      "id": "src-unsplash",
+      "title": "Unsplash - ảnh miễn phí (Unsplash License)",
+      "url": "https://unsplash.com/",
+      "publisher": "Unsplash",
+      "type": "images"
+    }
+  ]
+}

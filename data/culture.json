@@ -1,0 +1,256 @@
+{
+  "cultureArticles": [
+    {
+      "id": "sa-huynh-culture",
+      "title": "Văn hóa Sa Huỳnh",
+      "region": "east",
+      "tag": "Khảo cổ",
+      "summary": "Nền văn hóa khảo cổ rực rỡ của miền Trung, đặt tên theo phát hiện tại Sa Huỳnh đầu thế kỷ XX.",
+      "content": [
+        "Những mộ chum gốm, trang sức mã não và công cụ sắt được phát hiện tại Sa Huỳnh đầu thế kỷ XX đã đặt tên cho một nền văn hóa khảo cổ tồn tại cách đây khoảng 2.500–3.000 năm.",
+        "Cư dân Sa Huỳnh biết làm muối, trồng lúa, đúc gốm và giao thương rộng; nhiều kỹ thuật làm muối cổ còn được diêm dân Sa Huỳnh kế thừa đến ngày nay."
+      ],
+      "image": "https://images.pexels.com/photos/40505426/pexels-photo-40505426.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "verification": { "status": "partial", "sources": ["src-baovanhoa-salt"] }
+    },
+    {
+      "id": "champa-chau-sa",
+      "title": "Dấu ấn Champa & thành cổ Châu Sa",
+      "region": "east",
+      "tag": "Lịch sử",
+      "summary": "Tòa thành đất Chăm bên sông Trà Khúc kể về một lớp trầm tích Champa trên vùng đất Quảng Ngãi.",
+      "content": [
+        "Trước khi về Đại Việt, vùng đất Quảng Ngãi mang dấu ấn vương quốc Champa. Thành cổ Châu Sa là tòa thành đất hiếm hoi còn dấu vết khá rõ, phản ánh kỹ thuật đắp thành và tổ chức phòng thủ của cư dân cổ.",
+        "Các đợt khai quật đã phát hiện nhiều hiện vật quý, giúp hình dung đời sống và tín ngưỡng Champa trên lưu vực sông Trà Khúc."
+      ],
+      "image": "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1200&q=80",
+      "verification": { "status": "partial", "sources": ["src-dantoc-chausa"] }
+    },
+    {
+      "id": "hoang-sa-flotilla",
+      "title": "Đội Hoàng Sa & lễ khao lề thế lính",
+      "region": "east",
+      "tag": "Biển đảo",
+      "summary": "Lý Sơn là quê của những cai đội Hoàng Sa dong buồm ra Bắc Hải, để lại lễ khao lề tri ân người lính biển.",
+      "content": [
+        "Từ thế kỷ XVII, những cai đội Hoàng Sa quê Lý Sơn dong thuyền ra quần đảo Hoàng Sa và Bắc Hải đo đạc, hải trình và khai thác hải vật. Nhiều người một đi không trở lại.",
+        "Lễ khao lề thế lính Hoàng Sa là nghi lễ tri ân và thế mạng cho người lính biển xưa, được ghi danh di sản văn hóa phi vật thể quốc gia, với đoàn thuyền lễ và hình nhân thả biển."
+      ],
+      "image": "https://images.pexels.com/photos/34291907/pexels-photo-34291907.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "verification": { "status": "partial", "sources": ["src-wiki-lyson"] }
+    },
+    {
+      "id": "tay-nguyen-gong",
+      "title": "Không gian văn hóa cồng chiêng Tây Nguyên",
+      "region": "west",
+      "tag": "Di sản UNESCO",
+      "summary": "Tiếng chiêng, vòng xoang và nhà rông - không gian văn hóa đã được UNESCO ghi danh.",
+      "content": [
+        "Phía tây Quảng Ngãi (Kon Tum cũ) nằm trong Không gian văn hóa cồng chiêng Tây Nguyên, di sản đã được UNESCO ghi danh. Cồng chiêng gắn với lễ hội, vòng xoang quanh nhà rông và đời sống tâm linh của nhiều cộng đồng.",
+        "Mỗi dân tộc có cách đánh chiêng, bài chiêng và nghi lễ riêng; cồng chiêng không chỉ là nhạc cụ mà là phương tiện giao tiếp với thần linh và cộng đồng."
+      ],
+      "image": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80",
+      "verification": {
+        "status": "partial",
+        "sources": ["src-vnexpress-mangden"]
+      }
+    },
+    {
+      "id": "ba-na-people",
+      "title": "Người Ba Na & nhà rông",
+      "region": "west",
+      "tag": "Cộng đồng",
+      "summary": "Cộng đồng Ba Na quanh Kon Tum với nhà rông, nghề dệt và nếp sống làng bản ven sông Đăk Bla.",
+      "content": [
+        "Người Ba Na sinh sống tập trung quanh Kon Tum, tiêu biểu là các làng Kon Klor, Kon Kơ Tu bên sông Đăk Bla. Nhà rông là nhà sinh hoạt cộng đồng cao lớn, biểu tượng kiến trúc và là nơi tụ họp, lễ hội của làng.",
+        "Người Ba Na có nghề dệt thổ cẩm, ẩm thực cơm lam, rượu cần và các lễ hội nông nghiệp riêng, khác biệt với các cộng đồng Xơ Đăng hay Mơ Nâm lân cận."
+      ],
+      "image": "https://images.pexels.com/photos/35186448/pexels-photo-35186448.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "verification": { "status": "partial", "sources": ["src-dantoc-kontu"] }
+    },
+    {
+      "id": "xo-dang-mo-nam",
+      "title": "Người Xơ Đăng & nhánh Mơ Nâm",
+      "region": "west",
+      "tag": "Cộng đồng",
+      "summary": "Cộng đồng Xơ Đăng và nhánh Mơ Nâm ở vùng Kon Plông, gắn với cồng chiêng, dệt và du lịch cộng đồng.",
+      "content": [
+        "Người Xơ Đăng cư trú rộng ở phía tây, trong đó nhánh Mơ Nâm sinh sống quanh Kon Plông – Măng Đen. Làng Kon Pring là ví dụ về cộng đồng Mơ Nâm làm du lịch cộng đồng với homestay, cồng chiêng và nghề dệt.",
+        "Văn hóa Xơ Đăng/Mơ Nâm có nhà sàn, lễ hội mừng lúa mới và tri thức rừng núi phong phú, gắn với vùng sâm và dược liệu quý của cao nguyên."
+      ],
+      "image": "https://images.pexels.com/photos/32727686/pexels-photo-32727686.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "verification": {
+        "status": "partial",
+        "sources": ["src-vnexpress-mangden", "src-mia-ngoclinh"]
+      }
+    },
+    {
+      "id": "hre-co-people",
+      "title": "Người Hrê & người Co vùng núi phía đông",
+      "region": "east",
+      "tag": "Cộng đồng",
+      "summary": "Các cộng đồng Hrê, Co ở Trà Bồng, Minh Long, Sơn Tây - vùng núi và văn hóa riêng của phía đông.",
+      "content": [
+        "Không chỉ có biển, phía đông Quảng Ngãi còn có vùng núi của người Hrê (Sơn Hà, Minh Long) và người Co (Trà Bồng, Bắc Trà My giáp ranh). Mỗi cộng đồng có tiếng nói, trang phục và lễ hội riêng.",
+        "Người Co gắn với vùng quế Trà Bồng; người Hrê có nghề trồng chè, lúa nước và văn hóa cồng chiêng riêng ở vùng núi Minh Long, gần thác Trắng."
+      ],
+      "image": "https://images.pexels.com/photos/31658766/pexels-photo-31658766.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "verification": {
+        "status": "partial",
+        "sources": ["src-sovhttdl-thactrang"]
+      }
+    },
+    {
+      "id": "traditional-crafts",
+      "title": "Làng nghề truyền thống hai miền",
+      "region": "both",
+      "tag": "Làng nghề",
+      "summary": "Kẹo gương, đường phèn, thổ cẩm, đan gùi - những nghề thủ công gói trọn vị và hồn Quảng Ngãi.",
+      "content": [
+        "Phía đông có nghề kẹo gương, mạch nha, đường phèn gắn với vùng mía đường xứ Quảng; phía tây có nghề dệt thổ cẩm Ba Na, Xơ Đăng và đan gùi tre nứa.",
+        "Các làng nghề vừa tạo sinh kế vừa lưu giữ kỹ thuật thủ công truyền thống; nhiều sản phẩm đã thành đặc sản và quà du lịch, là cầu nối giữa văn hóa và trải nghiệm du khách."
+      ],
+      "image": "https://images.pexels.com/photos/2928381/pexels-photo-2928381.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "verification": { "status": "partial", "sources": ["src-dulichqngai"] }
+    },
+    {
+      "id": "two-region-cuisine",
+      "title": "Ẩm thực hai miền Đông – Tây",
+      "region": "both",
+      "tag": "Ẩm thực",
+      "summary": "Từ don sông Trà, cá bống kho tiêu đến gỏi lá, cơm lam, rượu cần - bản đồ vị giác của tỉnh mới.",
+      "content": [
+        "Phía đông nổi với don, cá bống sông Trà kho tiêu, tỏi Lý Sơn, kẹo gương, đường phèn và hải sản biển. Phía tây là gỏi lá, gà nướng cơm lam, xôi măng, rượu cần và rau xứ lạnh Măng Đen.",
+        "Sự khác biệt nguyên liệu và cách chế biến giữa biển và rừng tạo nên bản đồ ẩm thực phong phú, là lý do để du khách đi trọn cả hai miền trong một hành trình."
+      ],
+      "image": "https://images.pexels.com/photos/5865653/pexels-photo-5865653.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "verification": { "status": "partial", "sources": ["src-dulichqngai"] }
+    }
+  ],
+  "festivals": [
+    {
+      "id": "khao-le-hoang-sa",
+      "name": "Lễ khao lề thế lính Hoàng Sa",
+      "region": "east",
+      "description": "Nghi lễ tri ân và thế mạng cho lính Hoàng Sa xưa, với đoàn thuyền lễ và hình nhân thả biển; di sản văn hóa phi vật thể quốc gia.",
+      "location": "Đặc khu Lý Sơn (đình làng An Hải)",
+      "time": {
+        "type": "lunar",
+        "description": "Khoảng tháng 3 âm lịch hằng năm; ngày cụ thể thay đổi theo năm, chưa quy đổi ngày dương lịch."
+      },
+      "activities": [
+        "Rước thuyền lễ",
+        "Nghi lễ thế lính",
+        "Thả hình nhân xuống biển"
+      ],
+      "images": [],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-wiki-lyson"]
+      }
+    },
+    {
+      "id": "dua-thuyen-tu-linh",
+      "name": "Lễ hội đua thuyền tứ linh Lý Sơn",
+      "region": "east",
+      "description": "Bốn thuyền Long – Lân – Quy – Phụng đua trên biển đầu năm, cầu mưa thuận gió hòa cho mùa biển mới.",
+      "location": "Đặc khu Lý Sơn",
+      "time": {
+        "type": "lunar",
+        "description": "Dịp Tết Nguyên đán (khoảng mùng 4–8 tháng Giêng âm lịch); lịch âm, không cố định ngày dương."
+      },
+      "activities": ["Đua thuyền tứ linh", "Lễ cầu ngư đầu năm"],
+      "images": [],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-wiki-lyson"]
+      }
+    },
+    {
+      "id": "nghinh-ong",
+      "name": "Lễ nghinh Ông (cá Ông) ven biển",
+      "region": "east",
+      "description": "Tín ngưỡng thờ cá Ông của cư dân vạn chài, cầu bình an cho người đi biển; tổ chức tại các lăng Ông ven biển.",
+      "location": "Các làng chài ven biển Quảng Ngãi",
+      "time": {
+        "type": "lunar",
+        "description": "Theo lịch lễ hội từng lăng Ông (lịch âm); ngày thay đổi theo năm và địa phương."
+      },
+      "activities": [
+        "Rước sắc thần",
+        "Nghinh Ông",
+        "Hát bả trạo / nghi lễ biển"
+      ],
+      "images": [],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-dulichqngai"]
+      }
+    },
+    {
+      "id": "mung-lua-moi",
+      "name": "Lễ mừng lúa mới & cồng chiêng Tây Nguyên",
+      "region": "west",
+      "description": "Lễ hội nông nghiệp của các cộng đồng Ba Na, Xơ Đăng, Mơ Nâm: tạ ơn thần linh, vòng xoang quanh nhà rông, rượu cần và tiếng chiêng.",
+      "location": "Các làng bản phía tây (Kon Tum cũ)",
+      "time": {
+        "type": "seasonal",
+        "description": "Sau mùa thu hoạch, theo lịch nông nghiệp và từng cộng đồng; không cố định một ngày dương lịch."
+      },
+      "activities": [
+        "Đánh cồng chiêng",
+        "Múa xoang",
+        "Uống rượu cần, lễ tạ ơn"
+      ],
+      "images": [],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-vnexpress-mangden"]
+      }
+    },
+    {
+      "id": "dien-truong-ba",
+      "name": "Lễ hội điện Trường Bà",
+      "region": "east",
+      "description": "Ngôi điện thờ giao thoa tín ngưỡng Việt – Chăm – Co ở Trà Bồng; lễ hội là dịp gặp gỡ của cộng đồng các dân tộc vùng quế.",
+      "location": "Trà Bồng",
+      "time": {
+        "type": "lunar",
+        "description": "Theo lịch lễ hội địa phương (lịch âm); chưa xác minh ngày cụ thể, cần kiểm tra từng năm."
+      },
+      "activities": ["Nghi lễ tế", "Hoạt động văn hóa dân gian"],
+      "images": [],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-dulichqngai"]
+      }
+    },
+    {
+      "id": "mang-den-festival",
+      "name": "Ngày hội văn hóa – du lịch Măng Đen",
+      "region": "west",
+      "description": "Sự kiện văn hóa, du lịch và hoa mai anh đào của cao nguyên Măng Đen những năm gần đây; quảng bá hình ảnh và sản vật địa phương.",
+      "location": "Xã Măng Đen",
+      "time": {
+        "type": "seasonal",
+        "description": "Thường gắn mùa hoa mai anh đào (xuân) hoặc dịp du lịch; ngày tổ chức thay đổi theo năm, chưa cố định."
+      },
+      "activities": [
+        "Trình diễn văn hóa các dân tộc",
+        "Trưng bày sản vật",
+        "Ngắm hoa mai anh đào"
+      ],
+      "images": [],
+      "verification": {
+        "status": "partial",
+        "lastChecked": "2026-12-04",
+        "sources": ["src-vnexpress-mangden"]
+      }
+    }
+  ]
+}
