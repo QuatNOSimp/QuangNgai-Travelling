@@ -83,7 +83,7 @@ const HomePage = {
       '<div class="hero-content"><span class="kicker kicker--light hero-kicker hero-fade">' +
       esc(H.hero.kicker) +
       "</span>" +
-      '<h1 class="hero-title notranslate">' +
+      '<h1 class="hero-title">' +
       lines +
       '</h1><p class="hero-sub hero-fade">' +
       esc(H.hero.subtitle) +
