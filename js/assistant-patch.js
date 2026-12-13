@@ -184,7 +184,7 @@ body.ai-open{overflow:hidden}
     setTimeout(
       () =>
         Toast.show(
-          "Trợ lý AI ở góc dưới-phải màn hình — bấm nút ✨ để mở.",
+          "Thổ Địa Biết Tuốt đang đợi ở góc dưới-phải màn hình - bấm nút để trò chuyện.",
           "info",
         ),
       1400,
@@ -379,7 +379,7 @@ body.ai-open{overflow:hidden}
       const now = Date.now();
       if (cooldown > now)
         return (
-          "Trợ lý tạm nghỉ do hết lượt miễn phí — thử lại sau " +
+          "Thổ Địa tạm nghỉ do hết lượt miễn phí — thử lại sau " +
           Math.ceil((cooldown - now) / 1000) +
           "s. Nội dung bạn nhập vẫn được giữ."
         );
@@ -436,7 +436,7 @@ body.ai-open{overflow:hidden}
         cooldown = Date.now() + w * 1000;
         countdown();
         return (
-          "Chạm giới hạn quota Free Tier (429). Trợ lý tạm nghỉ ~" +
+          "Chạm giới hạn quota. Thổ Địa tạm nghỉ ~" +
           w +
           "s — không tự gửi lại."
         );
@@ -1799,7 +1799,7 @@ body.ai-open{overflow:hidden}
         return;
       }
       busy = true;
-      status("busy", "Đang suy nghĩ…");
+      status("busy", "Đang giở sổ tay…");
       typing(true);
       syncSend();
       try {
