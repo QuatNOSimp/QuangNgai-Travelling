@@ -1,18 +1,18 @@
 /* =============================================================
-   QUẢNG NGÃI · INTRO "SỢI DÂY & TẤM RÈM"
-   File độc lập (classic script, không ES Module). Không sửa code cũ.
-   - Chờ #loader có class "done" (Loader.hide() đã đặt) rồi mới chạy.
-   - Three.js nạp bằng dynamic import() từ CDN, chỉ khi Intro thực sự chạy.
-   - Tự bỏ qua (không khóa web) nếu: đã xem trong phiên, reduced-motion,
-     không có WebGL2 / chỉ có render phần mềm, máy yếu, lỗi tải tài nguyên.
-   - Sự kiện phát ra khi xong: window "qn:intro-done" (detail.reason).
-   ============================================================= */
+QUẢNG NGÃI · INTRO "SỢI DÂY & TẤM RÈM"
+File độc lập (classic script, không ES Module). Không sửa code cũ.
+Chờ #loader có class "done" (Loader.hide() đã đặt) rồi mới chạy.
+Three.js nạp bằng dynamic import() từ CDN, chỉ khi Intro thực sự chạy.
+Tự bỏ qua (không khóa web) nếu: đã xem trong phiên, reduced-motion,
+không có WebGL2 / chỉ có render phần mềm, máy yếu, lỗi tải tài nguyên.
+Sự kiện phát ra khi xong: window "qn:intro-done" (detail.reason).
+============================================================= */
 (() => {
   "use strict";
-  if (window.__QN_INTRO__) return;
-  window.__QN_INTRO__ = true;
+  if (window.QN_INTRO) return;
+  window.QN_INTRO = true;
 
-  /* ---------- CẤU HÌNH (có thể ghi đè bằng window.QN_INTRO_CONFIG trước khi nạp file) ---------- */
+  /* ---------- CẤU HÌNH (ghi đè bằng window.QN_INTRO_CONFIG trước khi nạp file) ---------- */
   const CFG = Object.assign(
     {
       // Ảnh riêng của bạn: đặt file vào đúng đường dẫn này (khuyến nghị JPG 1600x900, <= 350KB)
@@ -41,7 +41,14 @@
   const T_DROP = 3.0;
   const T_RETRACT = 1.9;
   const T_OPEN = 3.2;
-  const FRAME_ASPECT = 0.755; // cao/rộng của khung Polaroid
+
+  /* Khung gỗ mới (nhỏ hơn Polaroid cũ): ảnh 3:2, viền gỗ + passe-partout kem */
+  const PHOTO_AR = 3 / 2; // tỉ lệ ảnh trong khung
+  const FRAME_B = 0.052; // bề dày viền gỗ (theo pw)
+  const FRAME_M = 0.062; // passe-partout trên + hai bên (theo pw)
+  const FRAME_MB = 0.175; // passe-partout dưới, chỗ dòng chữ (theo pw)
+  const FRAME_ASPECT =
+    2 * FRAME_B + FRAME_M + (1 - 2 * (FRAME_B + FRAME_M)) / PHOTO_AR + FRAME_MB; // cao/rộng của khung
   const THK = 0.045;
   const ROPE_R = 0.034;
   const SEG_X = 160;
@@ -49,8 +56,11 @@
   const CURTAIN_PAD = 0.35;
   const CURTAIN_OVERLAP = 0.25;
   const CURTAIN_EXTRA = 0.16;
+  const CURTAIN_LEAD = 0.14; // rèm phải luôn nổi trước rèm trái ở dải chồng mép
   const SHADOW_W = 0.9;
   const MAX_STRETCH = 2.6;
+  const SH_RECT_W = 300;
+  const SH_RECT_H = Math.round(SH_RECT_W * FRAME_ASPECT);
 
   /* ---------- TRẠNG THÁI ---------- */
   const S = {
@@ -354,14 +364,13 @@ uniform float uSwing;
 uniform float uWave;
 uniform float uPleats;
 uniform float uZ;
+uniform float uLead;
 uniform vec2 uEps;
 varying vec3 vN;
 varying vec2 vUv;
 varying float vFold;
 varying float vHem;
-
 const float PI = 3.14159265;
-
 vec3 cloth(vec2 t) {
   float Wc = uHalfW + uPad + uOverlap;
   float outer = uSide * (uHalfW + uPad + uOpen * uExtra * Wc);
@@ -375,13 +384,18 @@ vec3 cloth(vec2 t) {
   float ph = 2.0 * PI * uPleats * t.x;
   float f1 = sin(ph + 0.6 * sin(t.y * 2.2 + t.x * 3.0));
   float f2 = 0.35 * sin(ph * 0.5 + t.y * 1.7 + 1.3);
-  float z = amp * vm * (f1 + 0.6 * f2);
+  /* CHỐNG XUYÊN RÈM: làm phẳng nếp vải ở mép trong (t.x -> 1),
+     rồi nâng rèm phải lên trước một khoảng cố định trong dải chồng.
+     Nhờ vậy rèm phải LUÔN phủ trước rèm trái, nhất quán từ trên xuống dưới. */
+  float edge = smoothstep(1.0, 0.78, t.x);
+  float fm = mix(0.04, 1.0, edge);
+  float z = amp * vm * (f1 + 0.6 * f2) * fm;
   x -= uSide * uSwing * hem * hem * 0.9;
-  z += uWave * sin(t.x * 7.0 - uTime * 2.6 + t.y * 1.5) * hem;
-  z += 0.02 * sin(uTime * 0.8 + t.x * 3.0) * hem;
+  z += uWave * sin(t.x * 7.0 - uTime * 2.6 + t.y * 1.5) * hem * fm;
+  z += 0.02 * sin(uTime * 0.8 + t.x * 3.0) * hem * fm;
+  z += uLead * (1.0 - edge);
   return vec3(x, y, z + uZ);
 }
-
 void main() {
   vec3 p = cloth(uv);
   vec3 pu = cloth(uv + vec2(uEps.x, 0.0));
@@ -406,7 +420,6 @@ varying vec3 vN;
 varying vec2 vUv;
 varying float vFold;
 varying float vHem;
-
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
@@ -420,7 +433,6 @@ float vnoise(vec2 p) {
   float d = hash(i + vec2(1.0, 1.0));
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
-
 void main() {
   vec3 n = normalize(vN);
   if (!gl_FrontFacing) n = -n;
@@ -461,7 +473,8 @@ void main() {
     const aspect = w / Math.max(1, h);
     const vpW = VIEW_H * aspect;
     const wCap = aspect < 0.8 ? 0.82 : aspect < 1.3 ? 0.6 : 0.34;
-    const pw = Math.min(vpW * wCap, 5.4, (VIEW_H * 0.42) / FRAME_ASPECT);
+    // khung mới nhỏ hơn hẳn Polaroid cũ (trần 3.1 thay vì 5.4, cao ~30% màn thay vì 42%)
+    const pw = Math.min(vpW * wCap, 3.1, (VIEW_H * 0.3) / FRAME_ASPECT);
     const hP = pw * FRAME_ASPECT;
     const anchorY = VIEW_H / 2 + hP + 0.6;
     const tipRestY = -0.35 + hP / 2;
@@ -492,7 +505,7 @@ void main() {
     sky.addColorStop(0, "#f0e6cf");
     sky.addColorStop(1, "#e8d8b8");
     x.fillStyle = sky;
-    x.fillRect(0, 0, 1600, 900);
+    x.fillRect(0, 0, 1600, 520);
     const sea = x.createLinearGradient(0, 520, 0, 900);
     sea.addColorStop(0, "#438d83");
     sea.addColorStop(1, "#173f37");
@@ -520,7 +533,6 @@ void main() {
       return o;
     };
     let layout = computeLayout(w, h);
-
     const renderer = new THREE.WebGLRenderer({
       canvas,
       alpha: true,
@@ -534,7 +546,6 @@ void main() {
     );
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(w, h, false);
-
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(FOV, layout.aspect, 2, 60);
     camera.position.set(0, 0, CAM_Z);
@@ -564,7 +575,8 @@ void main() {
             uSwing: { value: 0 },
             uWave: { value: 0 },
             uPleats: { value: layout.pleats },
-            uZ: { value: side > 0 ? 0.02 : 0 },
+            uZ: { value: 0 },
+            uLead: { value: side > 0 ? CURTAIN_LEAD : 0 },
             uEps: { value: new THREE.Vector2(1 / SEG_X, 1 / SEG_Y) },
             uLight: { value: new THREE.Vector3(-0.35, 0.55, 0.75).normalize() },
             uCol0: { value: new THREE.Vector3(0.965, 0.933, 0.859) },
@@ -598,7 +610,7 @@ void main() {
       return { side, mat, mesh, smat, ribbon };
     });
 
-    /* --- bóng đổ của ảnh lên rèm --- */
+    /* --- bóng đổ của ảnh lên rèm (vẽ đúng tỉ lệ khung mới) --- */
     const shCanvas = document.createElement("canvas");
     shCanvas.width = 512;
     shCanvas.height = 512;
@@ -608,7 +620,7 @@ void main() {
       x.shadowBlur = 34;
       x.shadowOffsetX = 600;
       x.fillStyle = "#000";
-      x.fillRect(106 - 600, 143, 300, 226);
+      x.fillRect(106 - 600, (512 - SH_RECT_H) / 2, SH_RECT_W, SH_RECT_H);
     }
     const shTex = track(new THREE.CanvasTexture(shCanvas));
     shTex.colorSpace = THREE.SRGBColorSpace;
@@ -702,7 +714,7 @@ void main() {
     scene.add(ropeMesh);
     const samples = new Float64Array(SAMPLES * 3);
 
-    /* --- tấm ảnh Polaroid --- */
+    /* --- KHUNG ẢNH MỚI: khung gỗ óc chó nhỏ + passe-partout kem + ảnh 3:2 --- */
     const photoTex = track(
       img instanceof HTMLCanvasElement || !img
         ? new THREE.CanvasTexture(img || makeFallbackPhotoCanvas())
@@ -712,10 +724,11 @@ void main() {
     photoTex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     photoTex.needsUpdate = true;
     {
+      // crop ảnh về đúng cửa sổ 3:2 của khung (ít bị cắt hơn khung 16:9 cũ)
       const iw = (img && (img.naturalWidth || img.width)) || 16;
       const ih = (img && (img.naturalHeight || img.height)) || 9;
       const ia = iw / ih;
-      const ta = 16 / 9;
+      const ta = PHOTO_AR;
       if (ia > ta) {
         photoTex.repeat.x = ta / ia;
         photoTex.offset.x = (1 - photoTex.repeat.x) / 2;
@@ -727,23 +740,103 @@ void main() {
     const photo = new THREE.Group();
     photo.rotation.order = "ZXY";
     const boxGeo = track(new THREE.BoxGeometry(1, 1, 1));
+
+    /* vân gỗ óc chó vẽ thủ tục */
+    const woodCanvas = document.createElement("canvas");
+    woodCanvas.width = 256;
+    woodCanvas.height = 256;
+    {
+      const x = woodCanvas.getContext("2d");
+      x.fillStyle = "#5f4226";
+      x.fillRect(0, 0, 256, 256);
+      const wr = mulberry32(7);
+      for (let i = 0; i < 90; i++) {
+        const gx = wr() * 256;
+        x.strokeStyle =
+          wr() < 0.5 ? "rgba(43,28,14,0.35)" : "rgba(146,104,62,0.30)";
+        x.lineWidth = 0.6 + wr() * 2.4;
+        x.beginPath();
+        x.moveTo(gx, -8);
+        x.bezierCurveTo(
+          gx + (wr() - 0.5) * 14,
+          85,
+          gx + (wr() - 0.5) * 14,
+          170,
+          gx + (wr() - 0.5) * 10,
+          264,
+        );
+        x.stroke();
+      }
+      const sheen = x.createLinearGradient(0, 0, 256, 256);
+      sheen.addColorStop(0, "rgba(255,230,190,0.10)");
+      sheen.addColorStop(0.5, "rgba(255,230,190,0)");
+      sheen.addColorStop(1, "rgba(20,10,4,0.12)");
+      x.fillStyle = sheen;
+      x.fillRect(0, 0, 256, 256);
+    }
+    const woodTex = track(new THREE.CanvasTexture(woodCanvas));
+    woodTex.colorSpace = THREE.SRGBColorSpace;
     const frameMat = track(
       new THREE.MeshStandardMaterial({
-        color: 0xfbf7ec,
-        roughness: 0.85,
-        metalness: 0,
+        map: woodTex,
+        roughness: 0.62,
+        metalness: 0.05,
         transparent: true,
       }),
     );
     const frame = new THREE.Mesh(boxGeo, frameMat);
     frame.renderOrder = 2;
     photo.add(frame);
+
+    /* passe-partout kem, mép cắt vát quanh cửa sổ ảnh */
+    const matCanvas = document.createElement("canvas");
+    matCanvas.width = 512;
+    matCanvas.height = Math.round(
+      (512 * (FRAME_ASPECT - 2 * FRAME_B)) / (1 - 2 * FRAME_B),
+    );
+    {
+      const x = matCanvas.getContext("2d");
+      const W = matCanvas.width;
+      const H = matCanvas.height;
+      const k = W / (1 - 2 * FRAME_B); // px theo đơn vị chuẩn hoá pw = 1
+      x.fillStyle = "#f2ead7";
+      x.fillRect(0, 0, W, H);
+      const mr = mulberry32(21);
+      x.fillStyle = "rgba(120,100,70,0.05)";
+      for (let i = 0; i < 900; i++) x.fillRect(mr() * W, mr() * H, 1.2, 1.2);
+      const wx = FRAME_M * k;
+      const wy = FRAME_M * k;
+      const ww = (1 - 2 * (FRAME_B + FRAME_M)) * k;
+      const wh = ww / PHOTO_AR;
+      // vát 2 lớp: mép tối ngoài + mép sáng trong, như lát cắt giấy bồi
+      x.fillStyle = "#cfc2a4";
+      x.fillRect(wx - 5, wy - 5, ww + 10, wh + 10);
+      x.fillStyle = "#f7f1e2";
+      x.fillRect(wx - 2, wy - 2, ww + 4, wh + 4);
+    }
+    const matTex = track(new THREE.CanvasTexture(matCanvas));
+    matTex.colorSpace = THREE.SRGBColorSpace;
+    matTex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    const mat = new THREE.Mesh(
+      unitPlane,
+      track(
+        new THREE.MeshStandardMaterial({
+          map: matTex,
+          roughness: 0.9,
+          metalness: 0,
+          transparent: true,
+        }),
+      ),
+    );
+    mat.renderOrder = 2;
+    photo.add(mat);
+
     const pic = new THREE.Mesh(
       unitPlane,
       track(
         new THREE.MeshStandardMaterial({
           map: photoTex,
-          roughness: 0.6,
+          roughness: 0.55,
           metalness: 0,
           transparent: true,
         }),
@@ -751,20 +844,52 @@ void main() {
     );
     pic.renderOrder = 2;
     photo.add(pic);
-    /* --- chữ "KÉO XUỐNG" trên viền trắng dưới của Polaroid --- */
+
+    /* ánh kính loá chéo rất nhẹ trên mặt ảnh */
+    const glassCanvas = document.createElement("canvas");
+    glassCanvas.width = 128;
+    glassCanvas.height = 128;
+    {
+      const x = glassCanvas.getContext("2d");
+      const g = x.createLinearGradient(0, 0, 128, 128);
+      g.addColorStop(0, "rgba(255,255,255,0)");
+      g.addColorStop(0.42, "rgba(255,255,255,0)");
+      g.addColorStop(0.5, "rgba(255,255,255,0.16)");
+      g.addColorStop(0.58, "rgba(255,255,255,0.03)");
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      x.fillStyle = g;
+      x.fillRect(0, 0, 128, 128);
+    }
+    const glassTex = track(new THREE.CanvasTexture(glassCanvas));
+    glassTex.colorSpace = THREE.SRGBColorSpace;
+    const glass = new THREE.Mesh(
+      unitPlane,
+      track(
+        new THREE.MeshBasicMaterial({
+          map: glassTex,
+          transparent: true,
+          opacity: 0.5,
+          depthWrite: false,
+        }),
+      ),
+    );
+    glass.renderOrder = 3;
+    photo.add(glass);
+
+    /* --- chữ "KÉO XUỐNG" trên dải passe-partout dưới --- */
     const labelCanvas = document.createElement("canvas");
     labelCanvas.width = 512;
     labelCanvas.height = 128;
     {
       const x = labelCanvas.getContext("2d");
       x.clearRect(0, 0, 512, 128);
-      x.fillStyle = "#6b5136"; // mực nâu ấm trên giấy trắng
+      x.fillStyle = "#6b5136"; // mực nâu ấm trên giấy kem
       x.textAlign = "center";
       x.textBaseline = "middle";
       try {
         x.letterSpacing = "7px";
       } catch (e) {}
-      x.font = "600 52px system-ui, 'Segoe UI', sans-serif";
+      x.font = "600 48px system-ui, 'Segoe UI', sans-serif";
       x.fillText("KÉO XUỐNG", 226, 60);
       // mũi tên cong chỉ xuống, vẽ tay cạnh chữ
       x.strokeStyle = "#6b5136";
@@ -796,8 +921,10 @@ void main() {
     );
     label.renderOrder = 3;
     photo.add(label);
+
+    /* nút thắt dây + khoen đồng nhỏ ở mép trên khung */
     const knot = new THREE.Mesh(
-      track(new THREE.SphereGeometry(0.075, 12, 8)),
+      track(new THREE.SphereGeometry(0.06, 12, 8)),
       track(
         new THREE.MeshStandardMaterial({
           color: 0xbfa97a,
@@ -806,23 +933,45 @@ void main() {
         }),
       ),
     );
+    knot.position.set(0, 0.045, 0.02);
     knot.renderOrder = 2;
     photo.add(knot);
+    const ring = new THREE.Mesh(
+      track(new THREE.TorusGeometry(0.05, 0.012, 8, 20)),
+      track(
+        new THREE.MeshStandardMaterial({
+          color: 0x9c7c46,
+          roughness: 0.4,
+          metalness: 0.6,
+          transparent: true,
+        }),
+      ),
+    );
+    ring.position.set(0, -0.045, THK / 2 + 0.01);
+    ring.renderOrder = 2;
+    photo.add(ring);
+
     photo.frustumCulled = false;
     scene.add(photo);
 
     function applyLayout() {
       const { pw, hP } = layout;
-      const wi = pw * 0.88;
-      const hi = wi * (9 / 16);
+      const B = pw * FRAME_B;
+      const M = pw * FRAME_M;
+      const wi = pw - 2 * (B + M);
+      const hi = wi / PHOTO_AR;
       frame.position.set(0, -hP / 2, 0);
       frame.scale.set(pw, hP, THK);
-      pic.position.set(0, -(pw * 0.06 + hi / 2), THK / 2 + 0.002);
+      mat.position.set(0, -hP / 2, THK / 2 + 0.001);
+      mat.scale.set(pw - 2 * B, hP - 2 * B, 1);
+      pic.position.set(0, -(B + M + hi / 2), THK / 2 + 0.002);
       pic.scale.set(wi, hi, 1);
-      const stripTop = pw * 0.06 + hi;
-      const stripH = hP - stripTop;
-      label.position.set(0, -(stripTop + stripH / 2), THK / 2 + 0.004);
-      label.scale.set(pw * 0.78, pw * 0.78 * (128 / 512), 1);
+      glass.position.set(0, -(B + M + hi / 2), THK / 2 + 0.003);
+      glass.scale.set(wi, hi, 1);
+      const capTop = B + M + hi;
+      const capH = hP - B - capTop; // dải passe-partout dưới
+      label.position.set(0, -(capTop + capH / 2), THK / 2 + 0.004);
+      label.scale.set(pw * 0.62, pw * 0.62 * (128 / 512), 1);
       curtains.forEach((c) => {
         c.mat.uniforms.uHalfW.value = layout.vpW / 2;
         c.mat.uniforms.uPleats.value = layout.pleats;
@@ -953,8 +1102,10 @@ void main() {
       photoShadow.position.set(tmp.x + 0.3, tmp.y - 0.26, 0.02);
       photoShadow.rotation.z = body.th * 0.6;
       photoShadow.scale.set(
-        layout.pw * 1.707 * Math.max(0.3, Math.abs(Math.cos(body.psi))),
-        layout.hP * 1.707,
+        layout.pw *
+          (512 / SH_RECT_W) *
+          Math.max(0.3, Math.abs(Math.cos(body.psi))),
+        layout.hP * (512 / SH_RECT_H),
         1,
       );
       const g = 1 - 0.86 * open;
@@ -1311,7 +1462,6 @@ void main() {
         fn,
         Object.assign({ signal: abort.signal }, opts || {}),
       );
-
     const sound = new SoundFX(CFG.sound);
     const assets = {
       three: import(CFG.threeUrl), // tải song song với Loading
@@ -1523,7 +1673,6 @@ void main() {
       lastTs = 0;
       rafId = requestAnimationFrame(loop);
     }
-
     function resetHook() {
       const e = (N - 1) * 3;
       ctl.lx = sim.pos[e];
@@ -1824,9 +1973,10 @@ void main() {
       ctl.lvy = vy;
       ctl.lvz = vz;
       body.step(h, ctl.ax, ctl.ay, ctl.az);
-      /* --- CHỐNG XUYÊN RÈM: mọi góc ảnh luôn ở trước mặt vải --- */
+      /* --- CHỐNG XUYÊN RÈM: mọi góc ảnh luôn ở trước mặt vải ---
+         Đỉnh vải cao nhất ~0.125 (nếp gấp) hoặc ~0.145 (dải lead mép trong),
+         nên khe hở 0.22 vẫn an toàn; ctl.wave bù sóng vải lúc rèm mở. */
       const tipZ = sim.pos[(N - 1) * 3 + 2];
-      // 0.22 = đỉnh nếp gấp rèm (~0.15) + khe hở; ctl.wave bù sóng vải lúc rèm mở
       const room = Math.max(0, tipZ - (0.22 + ctl.wave));
       // lắc sâu (ph): mép dưới ăn vào khoảng trống trước (nhân 1.15 bù độ nghiêng th)
       const maxPh = Math.asin(clamp(room / (layout.hP * 1.15), 0, 1));
@@ -1923,7 +2073,6 @@ void main() {
       });
       mo.observe(loader, { attributes: true, attributeFilter: ["class"] });
     }
-
     window.QNIntro = {
       get state() {
         return state;
