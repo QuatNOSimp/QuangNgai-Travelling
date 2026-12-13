@@ -2,12 +2,17 @@
 /* ---------- MOBILE MENU ---------- */
 const Menu = {
   isOpen: false,
-  open() {
+  _opener: null,
+  open(opener) {
     if (this.isOpen) return;
     this.isOpen = true;
     const m = $("#mobile-menu");
     const btn = $("#menu-btn");
+    const more = $("#bnav-more");
+    this._opener = opener || btn;
     $("#navbar").classList.remove("nav-hidden");
+    const bn = $("#bottom-navbar");
+    if (bn) bn.classList.remove("bnav-hidden");
     m.removeAttribute("inert");
     m.setAttribute("aria-hidden", "false");
     m.classList.add("open");
@@ -15,6 +20,10 @@ const Menu = {
     btn.classList.add("open");
     btn.setAttribute("aria-expanded", "true");
     btn.setAttribute("aria-label", "Đóng menu");
+    if (more) {
+      more.setAttribute("aria-expanded", "true");
+      more.setAttribute("aria-label", "Đóng menu");
+    }
     document.body.classList.add("menu-open");
     const c = $(".mm-close", m);
     if (c) c.focus({ preventScroll: true });
@@ -24,10 +33,14 @@ const Menu = {
     this.isOpen = false;
     const m = $("#mobile-menu");
     const btn = $("#menu-btn");
-    // Đưa focus RA NGOÀI drawer trước khi ẩn khỏi assistive technology
+    const more = $("#bnav-more");
+    // Trả focus về nơi đã mở (Thêm hoặc burger); phần tử đang ẩn → fallback burger → blur
+    const back =
+      this._opener && this._opener.getClientRects().length ? this._opener : btn;
+    this._opener = null;
     if (m.contains(document.activeElement)) {
-      if (btn && btn.getClientRects().length)
-        btn.focus({ preventScroll: true });
+      if (back && back.getClientRects().length)
+        back.focus({ preventScroll: true });
       else if (document.activeElement.blur) document.activeElement.blur();
     }
     m.setAttribute("inert", "");
@@ -36,13 +49,19 @@ const Menu = {
     btn.classList.remove("open");
     btn.setAttribute("aria-expanded", "false");
     btn.setAttribute("aria-label", "Mở menu");
+    if (more) {
+      more.setAttribute("aria-expanded", "false");
+      more.setAttribute("aria-label", "Mở thêm lựa chọn");
+    }
     document.body.classList.remove("menu-open");
-    Navbar._lastY = window.scrollY || 0; // neo lại mốc cuộn khi mở khóa scroll
+    Navbar._lastY = window.scrollY || 0;
   },
   // Focus trap: vòng Tab trong drawer + nút X (hamburger). Escape vẫn thoát bình thường.
   trap(e) {
     const m = $("#mobile-menu");
-    const f = $$("a[href], button:not([disabled])", m).concat($("#menu-btn"));
+    const f = $$("a[href], button:not([disabled])", m)
+      .concat($("#menu-btn"))
+      .filter((el) => el.getClientRects().length);
     const i = f.indexOf(document.activeElement);
     e.preventDefault();
     if (i < 0) f[0].focus();
@@ -186,6 +205,11 @@ const Router = {
 /* ---------- NAVBAR ---------- */
 const Navbar = {
   _tick: false,
+  _kbReady: false,
+  _kbFocus: false,
+  _kbVV: false,
+  _kbBase: 0,
+  _kbW: 0,
   init() {
     window.addEventListener(
       "scroll",
@@ -200,17 +224,72 @@ const Navbar = {
       { passive: true },
     );
     this.onScroll();
+    this.initKeyboard();
   },
   setActive(route) {
-    $$(".nav-link, .mm-links a").forEach((a) => {
+    $$(".nav-link, .mm-links a, .bnav-link").forEach((a) => {
       const on = a.dataset.route === route;
-      a.classList.toggle("active", on);
+      const host = a.closest(".bnav-item") || a;
+      host.classList.toggle("active", on);
       if (on) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
   },
+  /* Bàn phím ảo: ẩn thanh khi nhập liệu. focusin/out chạy mọi trình duyệt;
+     visualViewport bắt thêm ca đóng bàn phím không blur (Android back). Đăng ký 1 lần. */
+  initKeyboard() {
+    if (this._kbReady) return;
+    this._kbReady = true;
+    const editable =
+      'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="file"]):not([type="color"]), textarea, select, [contenteditable="true"]';
+    document.addEventListener("focusin", (e) => {
+      const t = e.target;
+      if (t && t.matches && t.matches(editable)) {
+        this._kbFocus = true;
+        this.syncKb();
+      }
+    });
+    document.addEventListener("focusout", (e) => {
+      const t = e.target;
+      if (t && t.matches && t.matches(editable)) {
+        this._kbFocus = false;
+        this.syncKb();
+      }
+    });
+    const vv = window.visualViewport;
+    if (!vv) return; // trình duyệt cũ: focusin/out vẫn đủ
+    this._kbBase = vv.height;
+    this._kbW = vv.width;
+    let kbTick = false;
+    vv.addEventListener(
+      "resize",
+      () => {
+        if (kbTick) return;
+        kbTick = true;
+        requestAnimationFrame(() => {
+          kbTick = false;
+          const rotated = vv.width !== this._kbW;
+          if (rotated) {
+            this._kbW = vv.width;
+            this._kbBase = vv.height; // xoay màn hình: mốc mới
+          }
+          const kb = vv.scale < 1.05 && this._kbBase - vv.height > 140;
+          if (!kb && vv.height > this._kbBase) this._kbBase = vv.height; // URL bar thu gọn
+          if (this._kbVV && !kb && !rotated) this._kbFocus = false; // bàn phím đã đóng
+          this._kbVV = kb;
+          this.syncKb();
+        });
+      },
+      { passive: true },
+    );
+  },
+  syncKb() {
+    const bnav = $("#bottom-navbar");
+    if (bnav) bnav.classList.toggle("bnav-kb", this._kbFocus || this._kbVV);
+  },
   onScroll() {
     const nav = $("#navbar");
+    const bnav = $("#bottom-navbar");
     const max = Math.max(
       0,
       document.documentElement.scrollHeight - window.innerHeight,
@@ -220,16 +299,20 @@ const Navbar = {
     nav.classList.toggle("solid", y > 30 || Router.current !== "home");
     if (Menu.isOpen) {
       this._lastY = y; // drawer mở: tạm dừng ẩn/hiện
+      if (bnav) bnav.classList.remove("bnav-hidden");
     } else {
       const dy = y - (this._lastY || 0);
       if (y < 100 || Router.current === "map") {
         nav.classList.remove("nav-hidden");
+        if (bnav) bnav.classList.remove("bnav-hidden");
         this._lastY = y;
       } else if (dy > 10) {
         nav.classList.add("nav-hidden");
+        if (bnav) bnav.classList.add("bnav-hidden");
         this._lastY = y;
       } else if (dy < -6) {
         nav.classList.remove("nav-hidden");
+        if (bnav) bnav.classList.remove("bnav-hidden");
         this._lastY = y;
       }
     }
