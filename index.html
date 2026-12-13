@@ -24,7 +24,14 @@
     />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23173F37'/%3E%3Cpath d='M14 38 L26 20 L34 32 L40 24 L50 38 Z' fill='%23E8D8B8'/%3E%3Cpath d='M12 44 Q20 40 28 44 T44 44 T58 44' stroke='%23438D83' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='44' cy='16' r='4' fill='%23BD7954'/%3E%3C/svg%3E"
+      type="image/png"
+      sizes="32x32"
+      href="./images/logo.png?v=20261213"
+    />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./images/logo.png?v=20261213"
     />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -89,6 +96,7 @@
     <link rel="stylesheet" href="css/motion-overrides.css" />
     <link rel="stylesheet" href="css/checkout.css" />
     <link rel="stylesheet" href="css/account.css" />
+    <link rel="stylesheet" href="css/assistant-ui.css" />
     <link
       rel="stylesheet"
       href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"
@@ -97,7 +105,8 @@
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"
       defer
     ></script>
-    <script src="/api/config" defer></script>
+    <!-- <script src="/api/config" defer></script> -->
+    <script src="security/config.js" defer></script>
     <script src="js/app-config.js" defer></script>
     <script src="js/utils.js" defer></script>
     <script src="js/store.js" defer></script>
@@ -142,7 +151,6 @@
     <script
       defer
       src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"
-      defer
     ></script>
   </head>
 
@@ -154,9 +162,14 @@
     <!-- ===== MÀN HÌNH CHỜ ===== -->
     <div id="loader" class="loader" aria-hidden="true">
       <div class="loader-inner">
-        <svg class="loader-mark" viewBox="0 0 64 64">
-          <use href="#logo-mark"></use>
-        </svg>
+        <img
+          class="loader-mark"
+          src="images/logo.png"
+          alt=""
+          width="76"
+          height="76"
+          decoding="async"
+        />
         <p class="loader-word notranslate">QUẢNG NGÃI</p>
         <p class="loader-tag">Chạm vào vẻ đẹp miền di sản.</p>
         <span class="loader-bar"><span class="loader-bar-fill"></span></span>
@@ -218,9 +231,14 @@
     <header id="navbar" class="navbar">
       <div class="nav-inner container-wide">
         <a class="nav-logo" href="#home" aria-label="Quảng Ngãi - Trang chủ">
-          <svg class="nav-mark" viewBox="0 0 64 64">
-            <use href="#logo-mark"></use>
-          </svg>
+          <img
+            class="nav-mark"
+            src="images/logo.png"
+            alt=""
+            width="42"
+            height="42"
+            decoding="async"
+          />
           <span class="nav-brand">
             <strong class="notranslate">QUẢNG NGÃI</strong>
             <em data-bind="site.slogan">Chạm vào vẻ đẹp miền di sản.</em>
@@ -301,9 +319,14 @@
         />
         <span class="mm-kicker notranslate">Travel Journal</span>
         <span class="mm-brand">
-          <svg class="nav-mark" viewBox="0 0 64 64" aria-hidden="true">
-            <use href="#logo-mark"></use>
-          </svg>
+          <img
+            class="nav-mark"
+            src="images/logo.png"
+            alt=""
+            width="44"
+            height="44"
+            decoding="async"
+          />
           <span class="mm-brand-text">
             <strong class="notranslate">QUẢNG NGÃI</strong>
             <em>Chạm vào vẻ đẹp miền di sản.</em>
@@ -453,9 +476,13 @@
         <div class="footer-grid">
           <div class="f-col f-brand">
             <a class="f-logo" href="#home">
-              <svg viewBox="0 0 64 64">
-                <use href="#logo-mark"></use>
-              </svg>
+              <img
+                src="images/logo.png"
+                alt=""
+                width="46"
+                height="46"
+                decoding="async"
+              />
               <span class="notranslate">QUẢNG NGÃI</span>
             </a>
             <p class="f-slogan" data-bind="site.slogan">
