@@ -2,7 +2,10 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
     <title>Quảng Ngãi - Chạm vào vẻ đẹp miền di sản</title>
     <meta
       name="description"
@@ -105,7 +108,8 @@
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"
       defer
     ></script>
-    <script src="/api/config" defer></script>
+    <!-- <script src="/api/config" defer></script> -->
+    <script src="security/config.js" defer></script>
     <script src="js/app-config.js" defer></script>
     <script src="js/utils.js" defer></script>
     <script src="js/store.js" defer></script>
@@ -690,7 +694,85 @@
     </aside>
 
     <div id="toast-root" class="toast-root" aria-live="polite"></div>
-
+    <!-- ===== MOBILE BOTTOM NAVBAR — PHASE 1 (chỉ giao diện) =====
+         Phong cách tương tác tham khảo Uiverse.io (akshat-patel28).
+         Credit + MIT License đầy đủ ở đầu section 5B trong css/navbar.css.
+         Phase 2: nối active-state & nút Thêm (xem báo cáo Phase 1). -->
+    <nav id="bottom-navbar" class="bnav" aria-label="Điều hướng nhanh">
+      <span class="bnav-indicator" aria-hidden="true"></span>
+      <ul class="bnav-list">
+        <!-- TẠM THỜI: 5 trang dưới đây chờ xác nhận trang nào chuyển vào "Thêm".
+             Muốn đổi: comment 1 <li> bên dưới và mở comment <li> "Giới thiệu" ở cuối. -->
+        <li class="bnav-item active">
+          <a
+            class="bnav-link"
+            href="#home"
+            data-route="home"
+            aria-current="page"
+          >
+            <span class="bnav-icon"
+              ><i class="fa-solid fa-house" aria-hidden="true"></i
+            ></span>
+            <span class="bnav-label">Trang chủ</span>
+          </a>
+        </li>
+        <li class="bnav-item">
+          <a class="bnav-link" href="#explore" data-route="explore">
+            <span class="bnav-icon"
+              ><i class="fa-solid fa-compass" aria-hidden="true"></i
+            ></span>
+            <span class="bnav-label">Khám phá</span>
+          </a>
+        </li>
+        <li class="bnav-item">
+          <a class="bnav-link" href="#map" data-route="map">
+            <span class="bnav-icon"
+              ><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i
+            ></span>
+            <span class="bnav-label">Bản đồ</span>
+          </a>
+        </li>
+        <li class="bnav-item">
+          <a class="bnav-link" href="#itineraries" data-route="itineraries">
+            <span class="bnav-icon"
+              ><i class="fa-solid fa-route" aria-hidden="true"></i
+            ></span>
+            <span class="bnav-label">Lịch trình</span>
+          </a>
+        </li>
+        <li class="bnav-item">
+          <a class="bnav-link" href="#shop" data-route="shop">
+            <span class="bnav-icon"
+              ><i class="fa-solid fa-basket-shopping" aria-hidden="true"></i
+            ></span>
+            <span class="bnav-label">Đặc sản</span>
+          </a>
+        </li>
+        <!-- Phương án thay thế (chờ xác nhận):
+        <li class="bnav-item">
+          <a class="bnav-link" href="#about" data-route="about">
+            <span class="bnav-icon"><i class="fa-solid fa-landmark" aria-hidden="true"></i></span>
+            <span class="bnav-label">Giới thiệu</span>
+          </a>
+        </li> -->
+        <li class="bnav-item">
+          <button
+            type="button"
+            id="bnav-more"
+            class="bnav-link bnav-more"
+            data-action="menu-open"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+            aria-label="Mở thêm lựa chọn"
+          >
+            <span class="bnav-icon"
+              ><i class="fa-solid fa-ellipsis" aria-hidden="true"></i
+            ></span>
+            <span class="bnav-label">Thêm</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
     <noscript>
       <div class="noscript-note">
         Website cần bật JavaScript để hoạt động (SPA thuần HTML5/CSS3/ES6).
