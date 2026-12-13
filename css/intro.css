@@ -1,13 +1,13 @@
 /* =============================================================
-   QUẢNG NGÃI · INTRO "SỢI DÂY & TẤM RÈM"  (đi cùng js/intro.js)
-   Chỉ nhắm vào #intro-root và html.qn-intro-lock — không đụng style cũ.
-   ============================================================= */
+QUẢNG NGÃI · INTRO "SỢI DÂY & TẤM RÈM"  (đi cùng js/intro.js)
+Chỉ nhắm vào #intro-root và html.qn-intro-lock — không đụng style cũ.
+============================================================= */
 #intro-root {
   position: fixed;
   inset: 0;
-  z-index: 3500; /* trên #loader (3000), dưới skip-link (4000) */
+  z-index: 3500;
   overflow: hidden;
-  background: #efe4cc; /* kem — khớp màu rèm, tránh nháy trắng trước khung hình WebGL đầu tiên */
+  background: #efe4cc;
   opacity: 0;
   transition: opacity 0.35s ease;
   touch-action: none;
@@ -21,7 +21,7 @@
   opacity: 1;
 }
 #intro-root.is-clear {
-  background: transparent; /* rèm WebGL đã phủ kín, để lộ website khi rèm mở */
+  background: transparent;
 }
 #intro-root.is-leaving {
   opacity: 0;
@@ -45,8 +45,6 @@
 #intro-root canvas.is-ready {
   opacity: 1;
 }
-
-/* Nút bỏ qua: ẩn hoàn toàn với người dùng chuột/cảm ứng, chỉ hiện khi focus bằng bàn phím */
 .intro-skip {
   position: absolute;
   left: -9999px;
@@ -63,14 +61,11 @@
   font: inherit;
   cursor: pointer;
 }
-
-/* Khóa cuộn trong lúc Intro chạy (JS bù chiều rộng thanh cuộn nên web không bị giật) */
 html.qn-intro-lock,
 html.qn-intro-lock body {
   overflow: hidden;
   overscroll-behavior: none;
 }
-
 @media (prefers-reduced-motion: reduce) {
   #intro-root {
     display: none;
