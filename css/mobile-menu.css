@@ -146,8 +146,8 @@ body.menu-open .mm-backdrop {
   gap: 12px;
 }
 .mm-brand .nav-mark {
-  width: 44px;
-  height: 44px;
+  width: 60px;
+  height: 60px;
   color: var(--sand);
 }
 .mm-brand-text {
@@ -435,5 +435,21 @@ body.menu-open .mm-backdrop {
   .mm-cover {
     transform: none;
     transition: none;
+  }
+}
+
+/* ===== Ẩn navbar trên khi đã có bottom navbar (mobile) ===== */
+.mobile-menu .mm-close {
+  display: none;
+}
+@media (max-width: 900px) {
+  body.has-bottom-nav {
+    --nav-h: 0px; /* map, account, destination... đang chừa chỗ theo --nav-h sẽ tự co lại */
+  }
+  body.has-bottom-nav .navbar {
+    display: none;
+  }
+  body.has-bottom-nav .mobile-menu .mm-close {
+    display: grid; /* hamburger không còn, drawer cần nút X riêng */
   }
 }
