@@ -1,0 +1,663 @@
+/* ============================================================
+   AI CHAT · "THỔ ĐỊA BIẾT TUỐT" — LỚP GIAO DIỆN (assistant-ui.css)
+   - Chỉ ghi đè hình thức của khu vực trợ lý, không đổi logic.
+   - Selector bắt đầu bằng #ai-panel (bên trong khung chat) hoặc
+     #ai-root (nút nổi FAB nằm ngoài khung) để thắng <style id="ai-style">
+     do assistant-patch.js chèn sau các <link> — không cần !important.
+   - Màu lấy từ biến sẵn có trong css/variables.css.
+   - Nhân vật kiểm lâm: images/thodia-avatar.svg (dùng chung 3 vị trí:
+     FAB, avatar header, avatar từng tin AI — cùng một file).
+   - Font: Be Vietnam Pro đã nạp sẵn trong index.html (--font-body).
+============================================================ */
+
+/* ---------- 1. TOKEN CỤC BỘ ---------- */
+#ai-panel {
+  --ai-bg: var(--paper);
+  --ai-surface: #fff;
+  --ai-text: var(--ink);
+  --ai-text-soft: var(--muted);
+  --ai-border: var(--line);
+  --ai-border-strong: rgba(23, 63, 55, 0.26);
+  --ai-accent: var(--ocean);
+  --ai-user-bg: var(--forest);
+  --ai-user-text: var(--paper);
+  --ai-hover: rgba(23, 63, 55, 0.07);
+  --ai-font: var(--font-body);
+  --ai-canopy: 14px; /* chiều cao mép sóng dưới header */
+  --ai-deco-left: 132px 62px; /* cỡ cụm cành lá góc trái header */
+  --ai-deco-right: 110px 58px; /* cỡ cụm cành hoa góc phải header */
+
+  /* Hệ spacing */
+  --ai-gap-turn: 22px;
+  --ai-gap-user: 12px;
+  --ai-gap-reply: 14px;
+  --ai-gap-para: 8px;
+  --ai-gap-head: 14px;
+  --ai-gap-tools: 10px;
+
+  /* Chiều cao khung chat — muốn ngắn/dài hơn chỉ chỉnh 1 số này */
+  --ai-h: 560px;
+  height: min(var(--ai-h), calc(100vh - 96px));
+  height: min(var(--ai-h), calc(100dvh - 96px));
+
+  font-family: var(--ai-font);
+  background: var(--ai-bg);
+  border-radius: 22px;
+  box-shadow: 0 24px 64px rgba(14, 43, 37, 0.28);
+}
+
+/* ---------- 2. NÚT NỔI (FAB): huy hiệu kiểm lâm trên nền rừng ---------- */
+#ai-root .ai-fab {
+  background: var(--forest);
+  box-shadow:
+    0 12px 28px rgba(14, 43, 37, 0.35),
+    inset 0 0 0 1px rgba(232, 216, 184, 0.35);
+}
+#ai-root .ai-fab:hover {
+  box-shadow:
+    0 16px 38px rgba(14, 43, 37, 0.45),
+    inset 0 0 0 1px rgba(232, 216, 184, 0.55);
+}
+#ai-root .ai-fab img {
+  width: 78%;
+  height: 78%;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+}
+#ai-root .ai-fab-ring {
+  border-color: rgba(67, 141, 131, 0.45);
+  animation-duration: 3.2s; /* nhịp thở chậm, đỡ xao nhãng */
+}
+#ai-root .ai-fab-tip {
+  font-family: var(--ai-font);
+  letter-spacing: 0.01em;
+}
+
+/* ---------- 3. HEADER: góc rừng nhỏ của Thổ Địa ---------- */
+#ai-panel .ai-head {
+  background: var(--forest);
+  padding: 12px 12px 13px 14px;
+  z-index: 2; /* để mép sóng phủ lên vùng hội thoại khi cuộn */
+}
+#ai-panel .ai-head-txt strong {
+  font-family: var(--ai-font);
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+#ai-panel .ai-ava {
+  width: 62px;
+  height: 62px;
+  background: var(--sand);
+  box-shadow: 0 0 0 2px rgba(232, 216, 184, 0.28);
+  overflow: hidden;
+}
+#ai-panel .ai-ava img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+}
+/* Nền đặc nhẹ cho 3 nút thao tác → icon luôn đủ tương phản trên trang trí */
+#ai-panel .ai-head-actions button {
+  background: rgba(14, 43, 37, 0.35);
+}
+#ai-panel .ai-head-actions button:hover {
+  background: var(--earth-deep);
+  border-color: var(--earth-deep);
+}
+
+/* 3a. Trang trí thực vật: cành lá trái-trên, cành hoa phải-dưới,
+   2 tầng màu (ocean-soft chìm / sand nổi) + lớp sóng cát lót dưới.
+   ::before tràn xuống dưới header 18px để chứa lớp sóng lót. */
+#ai-panel .ai-head::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12px -18px -12px;
+  z-index: -1; /* dưới chữ/nút, trên nền header (nhờ isolation của CSS gốc) */
+  display: block;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 62'%3E%3Cpath d='M-4 8 C26 14 48 10 74 20 C92 27 108 26 122 32' fill='none' stroke='%23e8d8b8' stroke-opacity='.4' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M0 0 Q5 -6 12 -2 Q7 4 0 0 Z' transform='translate(28 13) rotate(-35)' fill='%236fb5ab' fill-opacity='.3'/%3E%3Cpath d='M0 0 Q5 -6 12 -2 Q7 4 0 0 Z' transform='translate(62 17) rotate(25)' fill='%236fb5ab' fill-opacity='.3'/%3E%3Cpath d='M0 0 Q5 -6 12 -2 Q7 4 0 0 Z' transform='translate(98 27) rotate(-18)' fill='%236fb5ab' fill-opacity='.26'/%3E%3Cpath d='M0 0 Q5 -6 12 -2 Q7 4 0 0 Z' transform='translate(16 10) rotate(42)' fill='%23e8d8b8' fill-opacity='.55'/%3E%3Cpath d='M0 0 Q5 -6 12 -2 Q7 4 0 0 Z' transform='translate(44 12) rotate(-38)' fill='%23e8d8b8' fill-opacity='.55'/%3E%3Cpath d='M0 0 Q5 -6 12 -2 Q7 4 0 0 Z' transform='translate(76 22) rotate(32)' fill='%23e8d8b8' fill-opacity='.5'/%3E%3Cpath d='M0 0 Q5 -6 12 -2 Q7 4 0 0 Z' transform='translate(108 30) rotate(-22)' fill='%23e8d8b8' fill-opacity='.18'/%3E%3Cpath d='M0 0 Q5 -6 12 -2 Q7 4 0 0 Z' transform='translate(118 33) rotate(15)' fill='%23e8d8b8' fill-opacity='.18'/%3E%3Cg fill='%23bd7954' fill-opacity='.6'%3E%3Ccircle cx='52.4' cy='5.6' r='1.8'/%3E%3Ccircle cx='55.8' cy='5.2' r='1.8'/%3E%3Ccircle cx='54.2' cy='8.6' r='1.8'/%3E%3C/g%3E%3Ccircle cx='54.1' cy='6.6' r='1.2' fill='%23e8d8b8' fill-opacity='.85'/%3E%3Ccircle cx='88' cy='12' r='1.3' fill='%23e8d8b8' fill-opacity='.35'/%3E%3Ccircle cx='24' cy='24' r='1.3' fill='%23e8d8b8' fill-opacity='.35'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 58'%3E%3Cpath d='M112 54 C88 48 70 40 56 24 C50 17 44 12 36 8' fill='none' stroke='%236fb5ab' stroke-opacity='.38' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M0 0 Q5 -6 12 -2 Q7 4 0 0 Z' transform='translate(78 44) rotate(-42)' fill='%236fb5ab' fill-opacity='.26'/%3E%3Cpath d='M0 0 Q5 -6 12 -2 Q7 4 0 0 Z' transform='translate(58 26) rotate(28)' fill='%236fb5ab' fill-opacity='.26'/%3E%3Cpath d='M0 0 Q5 -6 12 -2 Q7 4 0 0 Z' transform='translate(42 12) rotate(-26)' fill='%236fb5ab' fill-opacity='.26'/%3E%3Cpath d='M0 0 Q5 -6 12 -2 Q7 4 0 0 Z' transform='translate(94 50) rotate(36)' fill='%23e8d8b8' fill-opacity='.4'/%3E%3Cpath d='M0 0 Q5 -6 12 -2 Q7 4 0 0 Z' transform='translate(68 36) rotate(-32)' fill='%23e8d8b8' fill-opacity='.4'/%3E%3Cpath d='M0 0 Q5 -6 12 -2 Q7 4 0 0 Z' transform='translate(50 18) rotate(24)' fill='%23e8d8b8' fill-opacity='.4'/%3E%3Cg fill='%23bd7954' fill-opacity='.55'%3E%3Ccircle cx='34' cy='6.5' r='2'/%3E%3Ccircle cx='38' cy='6' r='2'/%3E%3Ccircle cx='34.5' cy='10' r='2'/%3E%3Ccircle cx='38.2' cy='9.6' r='2'/%3E%3C/g%3E%3Ccircle cx='36.2' cy='8.1' r='1.3' fill='%23e8d8b8' fill-opacity='.85'/%3E%3Cg fill='%23e8d8b8' fill-opacity='.5'%3E%3Ccircle cx='84.6' cy='44.8' r='1.6'/%3E%3Ccircle cx='87.6' cy='45' r='1.6'/%3E%3Ccircle cx='86' cy='47.6' r='1.6'/%3E%3C/g%3E%3Ccircle cx='86.1' cy='45.8' r='1' fill='%23bd7954' fill-opacity='.6'/%3E%3C/svg%3E"),
+    radial-gradient(
+      150px 70px at 90% -8%,
+      rgba(111, 181, 171, 0.2),
+      transparent 70%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 18' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H400 V6.5 C382 11 368 3.5 346 7 C324 10.5 310 14.5 292 10 C286 8.5 283 8.5 279 10.5 C270 15 262 16.5 256 13.5 C250 10.5 244 9 236 10 C216 12.5 204 4.5 184 7.5 C164 10.5 150 15 128 11 C106 7 92 13.5 70 12 C48 10.5 34 4 16 8 C10 9.5 5 10.5 0 9.5 Z' fill='%23e8d8b8' fill-opacity='.55'/%3E%3C/svg%3E");
+  background-position:
+    left 6px top -4px,
+    right 4px bottom 18px,
+    0 0,
+    center bottom;
+  background-size:
+    var(--ai-deco-left),
+    var(--ai-deco-right),
+    auto,
+    100% var(--ai-canopy);
+  background-repeat: no-repeat;
+  animation: none; /* thay hẳn aurora của CSS gốc */
+  pointer-events: none;
+}
+
+/* 3b. Mép sóng hữu cơ dưới header: mask SVG bất đối xứng (có một thùy
+   rủ sâu như chóp lá), nền lấy từ --forest nên luôn đúng palette.
+   Lớp cát lót (::before) đứng yên, lớp rừng trôi ±5px rất chậm → parallax. */
+@supports (mask-repeat: no-repeat) or (-webkit-mask-repeat: no-repeat) {
+  #ai-panel .ai-head::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: -12px;
+    width: calc(100% + 24px);
+    height: var(--ai-canopy);
+    background: var(--forest);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 18' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H400 V6.5 C382 11 368 3.5 346 7 C324 10.5 310 14.5 292 10 C286 8.5 283 8.5 279 10.5 C270 15 262 16.5 256 13.5 C250 10.5 244 9 236 10 C216 12.5 204 4.5 184 7.5 C164 10.5 150 15 128 11 C106 7 92 13.5 70 12 C48 10.5 34 4 16 8 C10 9.5 5 10.5 0 9.5 Z' fill='%23fff'/%3E%3C/svg%3E")
+      0 0 / 100% 100% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 18' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H400 V6.5 C382 11 368 3.5 346 7 C324 10.5 310 14.5 292 10 C286 8.5 283 8.5 279 10.5 C270 15 262 16.5 256 13.5 C250 10.5 244 9 236 10 C216 12.5 204 4.5 184 7.5 C164 10.5 150 15 128 11 C106 7 92 13.5 70 12 C48 10.5 34 4 16 8 C10 9.5 5 10.5 0 9.5 Z' fill='%23fff'/%3E%3C/svg%3E")
+      0 0 / 100% 100% no-repeat;
+    animation: aiCanopyDrift 18s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+}
+@keyframes aiCanopyDrift {
+  from {
+    transform: translateX(-5px);
+  }
+  to {
+    transform: translateX(5px);
+  }
+}
+
+/* ---------- 4. VÙNG HỘI THOẠI: trang sổ tay có đường đồng mức mờ ---------- */
+#ai-panel .ai-body {
+  gap: 0;
+  padding: 22px 16px 12px;
+  background:
+    radial-gradient(
+      260px 120px at 100% 0,
+      rgba(232, 216, 184, 0.28),
+      transparent 72%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 200'%3E%3Cg fill='none' stroke='%23173f37' stroke-opacity='.05' stroke-width='1.5'%3E%3Cpath d='M-20 150 C40 130 70 160 120 140 C170 120 200 150 260 130'/%3E%3Cpath d='M-20 170 C40 150 70 180 120 160 C170 140 200 170 260 150'/%3E%3Cpath d='M-20 190 C40 170 70 200 120 180 C170 160 200 190 260 170'/%3E%3Cpath d='M60 90 C90 70 130 75 150 95 C170 115 140 135 110 130 C80 125 40 110 60 90 Z'/%3E%3Cpath d='M185 55 Q191 47 200 51 Q194 59 185 55 Z' stroke-opacity='.06'/%3E%3C/g%3E%3C/svg%3E")
+      left -30px bottom -24px / 240px 200px no-repeat,
+    var(--ai-bg);
+}
+#ai-panel .ai-body > * + * {
+  margin-top: var(--ai-gap-turn);
+}
+#ai-panel .ai-body > .ai-msg--user + .ai-msg--user {
+  margin-top: var(--ai-gap-user);
+}
+#ai-panel .ai-body > .ai-msg--user + .ai-msg--ai,
+#ai-panel .ai-body > .ai-msg--user + .ai-msg--err {
+  margin-top: var(--ai-gap-reply);
+}
+#ai-panel .ai-body > .ai-note-line {
+  margin-top: 14px;
+}
+
+#ai-panel .ai-msg {
+  gap: 10px;
+  animation: aiUiIn 0.24s var(--ease) backwards;
+}
+@keyframes aiUiIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ---------- 5. TIN NGƯỜI DÙNG ---------- */
+#ai-panel .ai-msg--user .ai-bubble {
+  max-width: 85%;
+  padding: 10px 14px;
+  background: var(--ai-user-bg);
+  color: var(--ai-user-text);
+  border-radius: 14px 14px 4px 14px;
+  box-shadow: none;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 6. TIN AI: chữ trên nền giấy + avatar kiểm lâm ---------- */
+#ai-panel .ai-mini-ava {
+  width: 26px;
+  height: 26px;
+  margin-top: 0;
+  background: var(--sand);
+  color: var(--sand);
+  font-size: 10px;
+  overflow: hidden;
+}
+#ai-panel .ai-mini-ava img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+}
+/* Hàng lỗi giữ avatar cảnh báo (icon) trên nền rừng, không dùng nhân vật */
+#ai-panel .ai-msg--err .ai-mini-ava {
+  background: var(--forest);
+  color: var(--sand);
+}
+#ai-panel .ai-bubble-ai {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+/* Lời chào đầu tiên = "mảnh ghi chép" viền đứt nét như sổ tay rừng */
+#ai-panel .ai-body > .ai-msg--ai:first-child .ai-bubble-ai {
+  background: linear-gradient(
+    140deg,
+    rgba(240, 230, 207, 0.6),
+    rgba(255, 255, 255, 0.7)
+  );
+  border: 1px dashed rgba(189, 121, 84, 0.38);
+  border-radius: 4px 16px 16px 16px;
+  padding: 12px 14px;
+}
+
+/* Thông báo lỗi vẫn là một khối riêng (có icon cảnh báo, không chỉ dựa vào màu) */
+#ai-panel .ai-msg--err .ai-bubble-ai {
+  background: #fdf6f2;
+  border: 1px solid rgba(192, 86, 59, 0.3);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+/* ---------- 7. TYPOGRAPHY CỦA CÂU TRẢ LỜI ---------- */
+#ai-panel .ai-text {
+  color: var(--ai-text);
+  overflow-wrap: anywhere;
+}
+#ai-panel .ai-text p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ai-text);
+}
+#ai-panel .ai-text strong {
+  font-weight: 600;
+}
+#ai-panel .ai-text p + p,
+#ai-panel .ai-text .ai-ul + p,
+#ai-panel .ai-text p + .ai-ul {
+  margin-top: var(--ai-gap-para);
+}
+#ai-panel .ai-text .ai-h {
+  margin-top: var(--ai-gap-head);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--forest);
+}
+#ai-panel .ai-text .ai-h + p,
+#ai-panel .ai-text .ai-h + .ai-ul {
+  margin-top: 4px;
+}
+#ai-panel .ai-text .ai-ul {
+  gap: 6px;
+  margin-top: var(--ai-gap-para);
+}
+#ai-panel .ai-text .ai-ul li {
+  padding-left: 17px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ai-text);
+}
+#ai-panel .ai-text .ai-ul li::before {
+  top: 10px;
+  width: 5px;
+  height: 5px;
+}
+#ai-panel .ai-text > :first-child {
+  margin-top: 0;
+}
+
+/* Thẻ địa điểm / lịch trình nằm trên nền giấy; tiêu đề thẻ về sans đồng bộ */
+#ai-panel .ai-cards {
+  margin-top: 12px;
+}
+#ai-panel .ai-place {
+  background: var(--ai-surface);
+}
+#ai-panel .ai-place-main h5 {
+  font-family: var(--ai-font);
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 600;
+}
+#ai-panel .ai-itin {
+  margin-top: 12px;
+  background: var(--ai-surface);
+}
+#ai-panel .ai-itin-head h5 {
+  font-family: var(--ai-font);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+#ai-panel .ai-day-head i {
+  font-family: var(--ai-font);
+  font-style: normal;
+  font-weight: 700;
+}
+#ai-panel .ai-flag {
+  margin-top: 12px;
+}
+
+/* ---------- 8. THANH CÔNG CỤ DƯỚI CÂU TRẢ LỜI ---------- */
+#ai-panel .ai-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: var(--ai-gap-tools) 0 0 -6px;
+}
+#ai-panel .ai-tool {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ai-text-soft);
+  font-size: 13px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.18s var(--ease),
+    color 0.18s var(--ease),
+    transform 0.18s var(--ease);
+}
+#ai-panel .ai-tool[hidden] {
+  display: none;
+}
+#ai-panel .ai-tool:hover {
+  background: var(--ai-hover);
+  color: var(--forest);
+}
+#ai-panel .ai-tool:active {
+  transform: scale(0.92);
+}
+/* Đã chọn: đổi màu + viền trong + icon đặc (không chỉ dựa vào màu) */
+#ai-panel .ai-tool[aria-pressed="true"] {
+  background: rgba(67, 141, 131, 0.16);
+  color: var(--forest);
+  box-shadow: inset 0 0 0 1px rgba(67, 141, 131, 0.5);
+}
+#ai-panel .ai-tool.is-done {
+  color: var(--ocean);
+}
+/* Tooltip */
+#ai-panel .ai-tool[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 3;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--forest-deep);
+  color: var(--paper);
+  font: 500 11px/1.3 var(--ai-font);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 2px);
+  transition:
+    opacity 0.15s var(--ease),
+    transform 0.15s var(--ease);
+}
+@media (hover: hover) {
+  #ai-panel .ai-tool[data-tip]:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+#ai-panel .ai-tool[data-tip]:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Giờ + token nằm dưới thanh công cụ, nhỏ và nhạt */
+#ai-panel .ai-meta {
+  margin-top: var(--ai-gap-tools);
+  font-size: 11px;
+  color: var(--ai-text-soft);
+}
+#ai-panel .ai-tools + .ai-meta {
+  margin-top: 2px;
+}
+
+/* ---------- 9. ĐANG SUY NGHĨ ("Đang giở sổ tay…") ---------- */
+#ai-panel .ai-typing .ai-bubble-ai {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 26px;
+  padding: 0;
+}
+#ai-panel .ai-typing em {
+  font-size: 12.5px;
+  color: var(--ai-text-soft);
+}
+#ai-panel .ai-dots span {
+  width: 5px;
+  height: 5px;
+  animation-name: aiUiPulse;
+  animation-duration: 1.2s;
+}
+@keyframes aiUiPulse {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* ---------- 10. CHIPS GỢI Ý ---------- */
+#ai-panel .ai-chips {
+  padding: 4px 14px 10px;
+  gap: 6px;
+  border-top: 0;
+  background: var(--ai-bg);
+}
+#ai-panel .ai-chip {
+  padding: 7px 12px;
+  background: var(--ai-surface);
+  border: 1px solid var(--ai-border);
+  font-size: 12.5px;
+  color: var(--forest);
+}
+#ai-panel .ai-chip:hover {
+  background: var(--ai-surface);
+  border-color: var(--ai-accent);
+}
+
+/* ---------- 11. THANH NHẬP NỔI ---------- */
+#ai-panel .ai-composer {
+  margin: 0 12px;
+  padding: 5px 5px 5px 14px;
+  gap: 6px;
+  background: var(--ai-surface);
+  border: 1px solid var(--ai-border-strong);
+  border-radius: 18px;
+  box-shadow: 0 6px 20px rgba(14, 43, 37, 0.08);
+  transition:
+    border-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+#ai-panel .ai-composer:focus-within {
+  border-color: var(--ai-accent);
+  box-shadow:
+    0 6px 20px rgba(14, 43, 37, 0.08),
+    0 0 0 3px rgba(67, 141, 131, 0.16);
+}
+#ai-panel .ai-composer textarea {
+  min-height: 40px;
+  padding: 9px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+#ai-panel .ai-composer textarea::placeholder {
+  color: var(--ai-text-soft);
+  opacity: 1;
+}
+#ai-panel .ai-composer textarea:focus {
+  outline: none;
+  border: 0;
+  box-shadow: none;
+}
+#ai-panel #ai-send {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--earth-deep); /* đủ tương phản với icon trắng */
+  color: #fff;
+  box-shadow: none;
+  font-size: 14px;
+  transition:
+    background-color 0.2s var(--ease),
+    transform 0.15s var(--ease);
+}
+#ai-panel #ai-send:not([disabled]):hover {
+  background: var(--forest);
+  transform: translateY(-1px);
+}
+#ai-panel #ai-send:not([disabled]):active {
+  transform: scale(0.95);
+}
+#ai-panel #ai-send[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+#ai-panel .ai-foot {
+  padding: 8px 18px 12px;
+  background: var(--ai-bg);
+  font-size: 10.5px;
+  text-align: center;
+}
+
+/* ---------- 12. FOCUS-VISIBLE ---------- */
+#ai-panel button:focus-visible,
+#ai-panel a:focus-visible {
+  outline: 2px solid var(--ai-accent);
+  outline-offset: 2px;
+}
+#ai-panel .ai-head button:focus-visible {
+  outline-color: var(--sand);
+}
+#ai-root .ai-fab:focus-visible {
+  outline: 2px solid var(--ocean);
+  outline-offset: 3px;
+}
+
+/* ---------- 13. AN TOÀN KHI THU NHỎ ---------- */
+#ai-panel.ai-min {
+  height: auto;
+  padding-bottom: 19px;
+}
+#ai-panel.ai-min .ai-body,
+#ai-panel.ai-min .ai-chips,
+#ai-panel.ai-min .ai-composer,
+#ai-panel.ai-min .ai-foot {
+  display: none;
+}
+
+/* ---------- 14. THIẾT BỊ CẢM ỨNG / MOBILE ---------- */
+@media (pointer: coarse) {
+  #ai-panel .ai-tool,
+  #ai-panel .ai-head-actions button {
+    width: 40px;
+    height: 40px;
+  }
+  #ai-panel #ai-send {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-width: 640px) {
+  #ai-panel {
+    --ai-deco-left: 104px 50px;
+    --ai-deco-right: 88px 46px;
+    --ai-h: 540px;
+    height: min(68vh, var(--ai-h));
+    height: min(68dvh, var(--ai-h));
+  }
+  #ai-panel .ai-head {
+    padding: 10px 10px 12px 12px;
+  }
+  #ai-panel .ai-ava {
+    width: 44px;
+    height: 44px;
+  }
+  #ai-panel .ai-head-txt strong {
+    font-size: 14.5px;
+  }
+  #ai-panel .ai-body {
+    padding: 20px 12px 10px;
+  }
+  #ai-panel .ai-composer {
+    margin: 0 10px;
+  }
+  #ai-panel .ai-chips {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  /* >=16px để iOS không tự phóng to khi focus (CSS gốc đã làm điều này) */
+  #ai-panel .ai-composer textarea {
+    font-size: 16px;
+  }
+}
+@media (max-width: 380px) {
+  /* Màn rất hẹp: nút header 36px vẫn đủ chạm, tiêu đề có thể xuống dòng */
+  #ai-panel .ai-head-actions button {
+    width: 36px;
+    height: 36px;
+  }
+  #ai-panel .ai-head-txt strong {
+    font-size: 14px;
+  }
+}
+
+/* ---------- 15. GIẢM CHUYỂN ĐỘNG ---------- */
+@media (prefers-reduced-motion: reduce) {
+  #ai-panel .ai-msg,
+  #ai-panel .ai-dots span,
+  #ai-panel .ai-head::after,
+  #ai-root .ai-fab-ring {
+    animation: none;
+  }
+  #ai-panel .ai-dots span {
+    opacity: 0.6;
+  }
+  #ai-panel .ai-tool,
+  #ai-panel .ai-tool::after,
+  #ai-panel .ai-chip,
+  #ai-panel .ai-composer,
+  #ai-panel #ai-send,
+  #ai-root .ai-fab {
+    transition: none;
+  }
+  #ai-panel .ai-chip:hover,
+  #ai-panel .ai-place:hover,
+  #ai-panel #ai-send:not([disabled]):hover,
+  #ai-root .ai-fab:hover {
+    transform: none;
+  }
+}
