@@ -45,18 +45,18 @@ const Assistant = {
     const root = document.createElement("div");
     root.id = "ai-root";
     root.innerHTML =
-      '<button type="button" id="ai-fab" class="ai-fab" data-ai="toggle" aria-expanded="false" aria-label="Mở trợ lý du lịch AI">' +
-      '<span class="ai-fab-ring"></span><i class="fa-solid fa-wand-magic-sparkles"></i><span class="ai-fab-tip">Trợ lý AI ✨</span></button>' +
+      '<button type="button" id="ai-fab" class="ai-fab" data-ai="toggle" aria-expanded="false" aria-label="Mở Thổ Địa Biết Tuốt (trợ lý du lịch)">' +
+      '<span class="ai-fab-ring"></span><img src="images/thodia-avatar.svg" alt="" width="46" height="46" decoding="async"><span class="ai-fab-tip">Thổ Địa Biết Tuốt</span></button>' +
       '<div id="ai-scrim" class="ai-scrim" data-ai="close"></div>' +
-      '<section id="ai-panel" class="ai-panel" role="dialog" aria-label="Trợ lý du lịch Quảng Ngãi" aria-hidden="true">' +
+      '<section id="ai-panel" class="ai-panel" role="dialog" aria-label="Thổ Địa Biết Tuốt - trợ lý du lịch Quảng Ngãi" aria-hidden="true">' +
       '<header class="ai-head" data-ai="head">' +
-      '<span class="ai-ava"><i class="fa-solid fa-wand-magic-sparkles"></i></span>' +
-      '<div class="ai-head-txt"><strong>Trợ lý du lịch AI</strong>' +
+      '<span class="ai-ava"><img src="images/thodia-avatar.svg" alt="" width="38" height="38" decoding="async"></span>' +
+      '<div class="ai-head-txt"><strong class="notranslate">Thổ Địa Biết Tuốt</strong>' +
       '<span class="ai-status" id="ai-status"><i class="ai-dot"></i><em id="ai-status-text">Sẵn sàng</em></span></div>' +
       '<div class="ai-head-actions">' +
       '<button type="button" data-ai="min" id="ai-min-btn" aria-label="Thu nhỏ"><i class="fa-solid fa-minus"></i></button>' +
       '<button type="button" data-ai="new" aria-label="Bắt đầu hội thoại mới" title="Hội thoại mới"><i class="fa-solid fa-rotate-left"></i></button>' +
-      '<button type="button" data-ai="close" aria-label="Đóng trợ lý"><i class="fa-solid fa-xmark"></i></button>' +
+      '<button type="button" data-ai="close" aria-label="Đóng Thổ Địa Biết Tuốt"><i class="fa-solid fa-xmark"></i></button>' +
       "</div></header>" +
       '<div class="ai-body" id="ai-body" role="log" aria-live="polite"></div>' +
       '<div class="ai-chips" id="ai-chips"></div>' +
@@ -66,7 +66,7 @@ const Assistant = {
       '" placeholder="Hỏi về địa điểm, lịch trình, đặc sản…" aria-label="Nội dung câu hỏi"></textarea>' +
       '<button type="submit" id="ai-send" aria-label="Gửi câu hỏi"><i class="fa-solid fa-paper-plane"></i></button>' +
       "</form>" +
-      '<p class="ai-foot">Enter gửi · Shift+Enter xuống dòng · AI dựa trên dữ liệu website (đang kiểm chứng), có thể thiếu sót — hãy đối chiếu trang chi tiết.</p>' +
+      '<p class="ai-foot">Enter gửi · Shift+Enter xuống dòng · AI dựa trên dữ liệu website (đang kiểm chứng), có thể thiếu sót - hãy đối chiếu trang chi tiết.</p>' +
       "</section>";
     document.body.appendChild(root);
     $("#ai-chips").innerHTML = this.CHIPS.map(
@@ -101,7 +101,7 @@ const Assistant = {
       } else if (a === "new") this.newConv();
       else if (a === "chip") {
         if (this.busy)
-          this.notice("Trợ lý đang trả lời, vui lòng đợi giây lát.");
+          this.notice("Thổ Địa đang trả lời, vui lòng đợi giây lát.");
         else this.send(t.dataset.q);
       } else if (a === "retry") {
         const card = t.closest(".ai-msg--err");
@@ -115,6 +115,9 @@ const Assistant = {
         );
       else if (a === "it-route")
         AiMap.route(String(t.dataset.ids || "").split(","));
+      else if (a === "copy") this.copyMsg(t);
+      else if (a === "like" || a === "dislike") this.rate(t);
+      else if (a === "regen") this.regen(t);
     });
     $("#ai-panel").addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
@@ -134,6 +137,15 @@ const Assistant = {
       }
     });
     input.addEventListener("input", () => this.autoGrow());
+    const body = $("#ai-body");
+    body.addEventListener(
+      "scroll",
+      () => {
+        this._stick =
+          body.scrollHeight - body.scrollTop - body.clientHeight < 80;
+      },
+      { passive: true },
+    );
   },
   autoGrow() {
     const i = $("#ai-input");
@@ -226,7 +238,7 @@ const Assistant = {
       role: "ai",
       kind: "ai",
       ts: Date.now(),
-      text: "Xin chào! Mình là trợ lý du lịch Quảng Ngãi 🌊⛰️ — từ Lý Sơn nắng gió đến Măng Đen mây phủ.\nMình có thể:\n- Tư vấn địa điểm theo sở thích (biển đảo, núi rừng, văn hóa…)\n- Lập lịch trình 1–4 ngày và hiển thị trên bản đồ, tính tuyến bằng ORS\n- Giới thiệu đặc sản, lễ hội, văn hóa hai miền Đông–Tây\nThông tin dựa trên dữ liệu website đang kiểm chứng; mục chưa xác minh sẽ được ghi rõ. Bạn muốn bắt đầu từ đâu?",
+      text: "I say yo! Tôi là Thổ Địa Biết Tuốt - người kiểm lâm già đã thuộc từng nẻo đường Quảng Ngãi, từ Lý Sơn nắng gió đến Măng Đen mây phủ.\nTôi có thể giúp bạn:\n- Tư vấn địa điểm theo sở thích (biển đảo, núi rừng, văn hóa…)\n- Lập lịch trình 1–4 ngày và hiển thị trên bản đồ, tính tuyến bằng ORS\n- Giới thiệu đặc sản, lễ hội, văn hóa hai miền Đông–Tây\nThông tin dựa trên dữ liệu website đang kiểm chứng; mục chưa xác minh sẽ được ghi rõ. Bạn muốn bắt đầu từ đâu?",
       payload: null,
       meta: {},
     };
@@ -235,17 +247,19 @@ const Assistant = {
       const w = document.createElement("div");
       w.className = "ai-note-line";
       w.textContent =
-        "⚠ Chưa cấu hình GEMINI_API_KEY trong APP_KEYS (index.html) — trợ lý chưa thể trả lời cho tới khi có key.";
+        "⚠ Chưa cấu hình GEMINI_API_KEY trong APP_KEYS (index.html) - Thổ Địa chưa thể trả lời cho tới khi có Em.";
       $("#ai-body").appendChild(w);
     }
   },
-  scrollBottom() {
+  scrollBottom(force) {
     const b = $("#ai-body");
-    if (b)
-      b.scrollTo({
-        top: b.scrollHeight,
-        behavior: REDUCED ? "auto" : "smooth",
-      });
+    if (!b) return;
+    if (force) this._stick = true;
+    if (this._stick === false) return;
+    b.scrollTo({
+      top: b.scrollHeight,
+      behavior: REDUCED ? "auto" : "smooth",
+    });
   },
   /* ----- render an toàn: mọi nội dung AI qua textContent ----- */
   fmtText(el, text) {
@@ -301,14 +315,15 @@ const Assistant = {
     bub.className = "ai-bubble";
     bub.textContent = text;
     row.appendChild(bub);
+    this.hideRegen();
     $("#ai-body").appendChild(row);
-    this.scrollBottom();
+    this.scrollBottom(true);
   },
   appendAi(m) {
     const row = document.createElement("div");
     row.className = "ai-msg ai-msg--ai";
     row.innerHTML =
-      '<span class="ai-mini-ava"><i class="fa-solid fa-wand-magic-sparkles"></i></span>';
+      '<span class="ai-mini-ava"><img src="images/thodia-avatar.svg" alt="" width="26" height="26" decoding="async"></span>';
     const bub = document.createElement("div");
     bub.className = "ai-bubble-ai";
     const txt = document.createElement("div");
@@ -352,6 +367,7 @@ const Assistant = {
         bub.appendChild(f);
       }
     }
+    if (m.payload) bub.appendChild(this.toolsBar());
     const meta = document.createElement("div");
     meta.className = "ai-meta";
     const time = new Date(m.ts || Date.now());
@@ -369,6 +385,159 @@ const Assistant = {
     $("#ai-body").appendChild(row);
     this.scrollBottom();
     Translator.scheduleRefresh();
+  },
+  /* ----- Thanh công cụ dưới câu trả lời (chỉ UI) ----- */
+  toolsBar() {
+    this.hideRegen(); // chỉ câu trả lời cuối cùng được tạo lại
+    const bar = document.createElement("div");
+    bar.className = "ai-tools";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", "Thao tác với câu trả lời");
+    [
+      ["copy", "fa-regular fa-copy", "Sao chép"],
+      ["like", "fa-regular fa-thumbs-up", "Hữu ích"],
+      ["dislike", "fa-regular fa-thumbs-down", "Chưa hữu ích"],
+      ["regen", "fa-solid fa-arrows-rotate", "Tạo lại"],
+    ].forEach((d) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ai-tool";
+      b.dataset.ai = d[0];
+      b.dataset.tip = d[2];
+      b.setAttribute("aria-label", d[2]);
+      if (d[0] === "like" || d[0] === "dislike")
+        b.setAttribute("aria-pressed", "false");
+      b.innerHTML = '<i class="' + d[1] + '"></i>';
+      bar.appendChild(b);
+    });
+    return bar;
+  },
+  hideRegen() {
+    $$('#ai-body .ai-tool[data-ai="regen"]').forEach((b) => (b.hidden = true));
+  },
+  plainText(bub) {
+    const out = [];
+    const txt = $(".ai-text", bub);
+    if (txt)
+      Array.from(txt.children).forEach((n) => {
+        if (n.tagName === "UL")
+          out.push(
+            Array.from(n.children)
+              .map((li) => "- " + li.textContent.trim())
+              .join("\n"),
+          );
+        else out.push(n.textContent.trim());
+      });
+    const places = $$(".ai-place h5", bub).map(
+      (h) => "- " + h.textContent.trim(),
+    );
+    if (places.length) out.push(places.join("\n"));
+    const it = $(".ai-itin", bub);
+    if (it) {
+      const lines = [];
+      const title = $(".ai-itin-head h5", it);
+      if (title) lines.push(title.textContent.trim());
+      $$(".ai-day", it).forEach((day) => {
+        const h = $(".ai-day-head", day);
+        if (h) lines.push(h.textContent.trim());
+        $$(".ai-act", day).forEach((a) => {
+          const per = $(".ai-period", a);
+          const p = $(".ai-act-body > p", a);
+          if (p)
+            lines.push(
+              "  " +
+                (per ? per.textContent.trim() + ": " : "") +
+                p.textContent.trim(),
+            );
+        });
+      });
+      out.push(lines.join("\n"));
+    }
+    return out.filter(Boolean).join("\n\n");
+  },
+  async copyMsg(btn) {
+    const bub = btn.closest(".ai-bubble-ai");
+    const text = bub ? this.plainText(bub) : "";
+    if (!text) return;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch (e) {
+      /* dự phòng cho ngữ cảnh không an toàn (http) hoặc bị chặn quyền */
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        ok = document.execCommand("copy");
+      } catch (e2) {}
+      ta.remove();
+      btn.focus({ preventScroll: true });
+    }
+    if (!ok) {
+      Toast.show(
+        "Không sao chép được. Bạn hãy bôi đen và sao chép thủ công.",
+        "error",
+      );
+      return;
+    }
+    const icon = btn.querySelector("i");
+    clearTimeout(btn._t);
+    icon.className = "fa-solid fa-check";
+    btn.classList.add("is-done");
+    btn.dataset.tip = "Đã sao chép";
+    btn.setAttribute("aria-label", "Đã sao chép");
+    btn._t = setTimeout(() => {
+      icon.className = "fa-regular fa-copy";
+      btn.classList.remove("is-done");
+      btn.dataset.tip = "Sao chép";
+      btn.setAttribute("aria-label", "Sao chép");
+    }, 1800);
+  },
+  rate(btn) {
+    const bar = btn.closest(".ai-tools");
+    if (!bar) return;
+    const on = btn.getAttribute("aria-pressed") !== "true";
+    $$('[data-ai="like"],[data-ai="dislike"]', bar).forEach((b) => {
+      const pressed = b === btn && on;
+      b.setAttribute("aria-pressed", pressed ? "true" : "false");
+      b.querySelector("i").className =
+        (pressed ? "fa-solid " : "fa-regular ") +
+        (b.dataset.ai === "like" ? "fa-thumbs-up" : "fa-thumbs-down");
+    });
+  },
+  regen(btn) {
+    if (this.busy) {
+      this.notice("Thổ Địa đang trả lời, vui lòng đợi giây lát.");
+      return;
+    }
+    const msgs = AiSession.messages;
+    const last = msgs[msgs.length - 1];
+    const prev = msgs[msgs.length - 2];
+    if (!last || last.kind !== "ai" || !prev || prev.kind !== "user") {
+      this.notice("Chỉ có thể tạo lại câu trả lời cuối cùng.");
+      return;
+    }
+    const gate = AiGuard.check(); // kiểm tra TRƯỚC khi xóa để không mất hội thoại
+    if (!gate.ok) {
+      this.notice(gate.msg);
+      return;
+    }
+    const text = prev.text;
+    /* Xóa đúng khóa cache của câu hỏi này để send() gọi API thật */
+    const intent = AiBrain.classify(text);
+    const key = AiBrain.cacheKey(text, intent, AiBrain.params(text, intent));
+    if (key) AiCache.map.delete(key);
+    msgs.splice(-2, 2);
+    AiSession.persist();
+    const users = $$("#ai-body .ai-msg--user");
+    if (users.length) users[users.length - 1].remove();
+    const row = btn.closest(".ai-msg--ai");
+    if (row) row.remove();
+    this.send(text);
   },
   placeCard(d, reason) {
     const card = document.createElement("div");
@@ -579,7 +748,7 @@ const Assistant = {
       const row = document.createElement("div");
       row.className = "ai-msg ai-msg--ai ai-typing";
       row.innerHTML =
-        '<span class="ai-mini-ava"><i class="fa-solid fa-wand-magic-sparkles"></i></span>' +
+        '<span class="ai-mini-ava"><img src="images/thodia-avatar.svg" alt="" width="26" height="26" decoding="async"></span>' +
         '<div class="ai-bubble-ai"><span class="ai-dots"><span></span><span></span><span></span></span><em>Đang suy nghĩ…</em></div>';
       $("#ai-body").appendChild(row);
       this._typing = row;
@@ -633,9 +802,9 @@ const Assistant = {
     if (cached) {
       this.finish(cached, { cached: true });
       return;
-    } // cache hit: 0 request
+    }
     this.busy = true;
-    this.setStatus("busy", "Đang suy nghĩ…");
+    this.setStatus("busy", "Đang giở sổ tay…");
     this.typing(true);
     this.syncSend();
     try {
