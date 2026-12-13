@@ -79,7 +79,7 @@ const Events = {
           break;
         case "menu-open":
           if (Menu.isOpen) Menu.close();
-          else Menu.open();
+          else Menu.open(t);
           break;
         case "menu-close":
           Menu.close();
