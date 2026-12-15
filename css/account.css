@@ -149,71 +149,295 @@
   color: #c0563b;
 }
 
-/* Auth modal - dùng chung hệ Modal, thu gọn bề rộng */
+/* Auth modal — Nature Editorial / Forest & Sand (Phase 1)
+   Mascot khỉ + cơ chế che mắt khi nhập mật khẩu kế thừa & tùy chỉnh từ:
+   From Uiverse.io by ilkhoeri - https://uiverse.io/ilkhoeri/rare-treefrog-60
+   MIT License, Copyright (c) ilkhoeri (ilkhoeri)
+   Ánh xạ class gốc → dự án: .card → .auth-modal, .avatar → .auth-mascot,
+   #monkey → .qn-monkey, #monkey-hands → .qn-hands,
+   checkbox .blind-check → nút .auth-eye sẵn có (điều khiển bằng CSS :has). */
+
 .modal:has(.auth-modal) {
-  width: min(480px, 100%);
+  width: min(432px, 100%);
+}
+#modal-root.open:has(.auth-modal) .modal-backdrop {
+  background: rgba(14, 43, 37, 0.86);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .auth-modal {
+  --auth-sage: #54665f; /* Muted Sage: đậm hơn --muted để đạt AA trên nền sand */
   padding: 26px 26px 24px;
+  font-family: var(--font-body);
 }
+.auth-modal h2,
+.auth-modal .auth-title {
+  font-family: var(--font-body);
+  letter-spacing: -0.01em;
+}
+.auth-modal button {
+  font-family: inherit;
+}
+.auth-modal button:focus-visible,
+.auth-modal a:focus-visible {
+  outline: 2px solid var(--ocean);
+  outline-offset: 2px;
+}
+
+/* Đầu modal: mascot + thương hiệu (thay .auth-logo cũ) */
 .auth-head {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
+  text-align: center;
+  gap: 10px;
   margin-bottom: 16px;
-  padding-right: 40px;
 }
-.auth-logo {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, var(--forest), var(--ocean));
-  color: var(--sand);
-  font-size: 18px;
-}
-.auth-head strong {
+.auth-brand strong {
   display: block;
-  font-family: var(--font-display);
-  letter-spacing: 0.18em;
-  font-size: 15px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
   color: var(--forest);
 }
-.auth-head em {
+.auth-brand em {
   display: block;
-  font-family: var(--font-name);
-  font-style: italic;
+  font-style: normal;
   font-size: 12px;
   color: var(--muted);
+  margin-top: 3px;
 }
+
+/* Mascot — khung tròn .avatar của bản gốc, đổi màu theo token dự án */
+.auth-mascot {
+  --sz-avatar: 124px;
+  --sz-svg: calc(var(--sz-avatar) - 10px);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sz-avatar);
+  height: var(--sz-avatar);
+  flex: none;
+  margin-inline: auto;
+  border: 1px solid var(--sand);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--sand-soft);
+  perspective: 120px;
+}
+.auth-mascot svg {
+  position: absolute;
+  width: var(--sz-svg);
+  height: var(--sz-svg);
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  transition: transform 0.35s var(--ease);
+}
+.auth-mascot .qn-monkey {
+  z-index: 1;
+}
+.auth-mascot .qn-hands {
+  z-index: 2;
+  transform-style: preserve-3d;
+  transform: translateY(calc(var(--sz-avatar) / 1.25)) rotateX(-21deg);
+}
+/* Miệng: cung cười lớn → chúm môi khi che mắt (kỹ thuật border của bản gốc) */
+.auth-mascot::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  bottom: 20%;
+  width: calc(var(--sz-svg) / 3.889);
+  height: calc(var(--sz-svg) / 5.833);
+  border: 0;
+  border-bottom: calc(var(--sz-svg) * 0.04) solid var(--forest-deep);
+  border-radius: 45%;
+  transition: all 0.25s var(--ease);
+}
+.auth-mascot .qn-fur {
+  fill: var(--earth);
+}
+.auth-mascot .qn-ear-in {
+  fill: var(--paper);
+}
+.auth-mascot .qn-face {
+  fill: var(--sand);
+}
+.auth-mascot .qn-palm {
+  fill: var(--paper);
+}
+.auth-mascot .qn-ink {
+  fill: var(--forest-deep);
+}
+/* Nháy mắt định kỳ (thay keyframes ry/cy của bản gốc bằng transform cho đa trình duyệt) */
+.auth-mascot .qn-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: qnBlink 6s ease-in-out 1.2s infinite;
+  transition: transform 0.25s var(--ease);
+}
+.auth-mascot .qn-features {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.25s var(--ease);
+}
+@keyframes qnBlink {
+  0%,
+  3.5%,
+  7%,
+  54%,
+  57.5%,
+  100% {
+    transform: scaleY(1);
+  }
+  1.75%,
+  5.25%,
+  55.75% {
+    transform: scaleY(0.08);
+  }
+}
+
+/* (A) Đang gõ trong form: mắt + mũi nhìn xuống bàn phím (giữ hành vi gốc, bỏ dao động vô hạn) */
+.auth-modal:has(form:focus-within) .auth-mascot .qn-features {
+  transform: translateY(2.4px) scaleY(0.78);
+}
+.auth-modal:has(form:focus-within) .auth-mascot .qn-eye {
+  animation: none;
+}
+/* (B) Ô mật khẩu đang nhập & còn ẩn → đưa tay che mắt, nhắm mắt, chúm môi */
+.auth-modal:has(.co-field[data-field="password"]:focus-within)
+  .auth-mascot
+  .qn-hands,
+.auth-modal:has(.co-field[data-field="confirm"]:focus-within)
+  .auth-mascot
+  .qn-hands {
+  transform: translate3d(0, 0, 0) rotateX(0deg);
+}
+.auth-modal:has(.co-field[data-field="password"]:focus-within)
+  .auth-mascot
+  .qn-eye,
+.auth-modal:has(.co-field[data-field="confirm"]:focus-within)
+  .auth-mascot
+  .qn-eye {
+  animation: none;
+  transform: scaleY(0.1);
+}
+.auth-modal:has(.co-field[data-field="password"]:focus-within)
+  .auth-mascot
+  .qn-features,
+.auth-modal:has(.co-field[data-field="confirm"]:focus-within)
+  .auth-mascot
+  .qn-features {
+  transform: none;
+}
+.auth-modal:has(.co-field[data-field="password"]:focus-within)
+  .auth-mascot::before,
+.auth-modal:has(.co-field[data-field="confirm"]:focus-within)
+  .auth-mascot::before {
+  width: calc(var(--sz-svg) * 0.09);
+  height: 0;
+  border-radius: 50%;
+  border-bottom-width: calc(var(--sz-svg) * 0.1);
+}
+/* (C) Đã bấm .auth-eye để hiện mật khẩu (type=text) → hạ tay, mở mắt to, cười lại.
+   Rule sau + specificity cao hơn (B) nên thắng khi cả hai cùng khớp. */
+.auth-modal:has(
+    .co-field[data-field="password"]:focus-within input[type="text"]
+  )
+  .auth-mascot
+  .qn-hands,
+.auth-modal:has(.co-field[data-field="confirm"]:focus-within input[type="text"])
+  .auth-mascot
+  .qn-hands {
+  transform: translateY(calc(var(--sz-avatar) / 1.25)) rotateX(-21deg);
+}
+.auth-modal:has(
+    .co-field[data-field="password"]:focus-within input[type="text"]
+  )
+  .auth-mascot
+  .qn-eye,
+.auth-modal:has(.co-field[data-field="confirm"]:focus-within input[type="text"])
+  .auth-mascot
+  .qn-eye {
+  animation: none;
+  transform: scale(1.12);
+}
+.auth-modal:has(
+    .co-field[data-field="password"]:focus-within input[type="text"]
+  )
+  .auth-mascot
+  .qn-features,
+.auth-modal:has(.co-field[data-field="confirm"]:focus-within input[type="text"])
+  .auth-mascot
+  .qn-features {
+  transform: none;
+}
+.auth-modal:has(
+    .co-field[data-field="password"]:focus-within input[type="text"]
+  )
+  .auth-mascot::before,
+.auth-modal:has(.co-field[data-field="confirm"]:focus-within input[type="text"])
+  .auth-mascot::before {
+  width: calc(var(--sz-svg) / 3.889);
+  height: calc(var(--sz-svg) / 5.833);
+  border-radius: 45%;
+  border-bottom-width: calc(var(--sz-svg) * 0.04);
+}
+
+/* Chuyển view Login ↔ Register: trượt ngang nhẹ (phần tử mới của #auth-body) */
+.auth-modal #auth-body > * {
+  animation: authViewIn 0.3s var(--ease) both;
+}
+@keyframes authViewIn {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Tabs Đăng nhập / Đăng ký */
 .auth-tabs {
   display: flex;
+  gap: 4px;
   background: var(--sand-soft);
   border-radius: 999px;
   padding: 4px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 .auth-tab {
   flex: 1;
-  padding: 9px;
+  padding: 9px 10px;
   border-radius: 999px;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--muted);
-  transition: all 0.25s;
+  color: var(--auth-sage);
+  transition:
+    color 0.2s,
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.auth-tab:not(.active):hover {
+  color: var(--forest);
 }
 .auth-tab.active {
   background: #fff;
   color: var(--forest);
   box-shadow: var(--shadow-1);
 }
+
+/* Tiêu đề, mô tả, ghi chú */
 .auth-title {
-  font-size: 1.35rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--forest);
 }
 .auth-sub {
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--muted);
   margin: 6px 0 14px;
 }
@@ -229,31 +453,112 @@
 }
 .auth-links-row {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   margin: -2px 0 6px;
+}
+.auth-modal .btn-link {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--earth-deep);
+}
+
+/* Field + input (scope trong auth, không đụng form checkout/liên hệ) */
+.auth-modal .co-field {
+  margin-bottom: 12px;
+}
+.auth-modal .co-field label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--forest);
+  margin-bottom: 6px;
+}
+.auth-modal .co-field input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.auth-modal .co-field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.auth-modal .co-field input:focus {
+  outline: none;
+  border-color: var(--ocean);
+  box-shadow: 0 0 0 3px rgba(67, 141, 131, 0.16);
+}
+.auth-modal .co-field.invalid input {
+  border-color: #c0563b;
+}
+.auth-modal .co-field.invalid input:focus {
+  box-shadow: 0 0 0 3px rgba(192, 86, 59, 0.14);
+}
+.auth-modal .co-err {
+  display: none;
+  font-size: 11.5px;
+  color: #a0432c;
+  margin-top: 5px;
+}
+.auth-modal .co-field.invalid .co-err {
+  display: block;
 }
 .auth-input-wrap {
   position: relative;
 }
 .auth-input-wrap input {
-  padding-right: 46px !important;
+  padding-right: 48px !important;
 }
 .auth-eye {
   position: absolute;
   right: 6px;
   top: 50%;
   transform: translateY(-50%);
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
   color: var(--muted);
   display: grid;
   place-items: center;
-  transition: all 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s;
 }
 .auth-eye:hover {
   background: var(--sand-soft);
   color: var(--forest);
+}
+
+/* Nút submit + Google */
+.auth-modal .cf-submit {
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--forest);
+  color: var(--paper);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition:
+    background 0.2s,
+    transform 0.12s;
+}
+.auth-modal .cf-submit:hover {
+  background: var(--forest-deep);
+}
+.auth-modal .cf-submit:active {
+  transform: translateY(1px);
+}
+.auth-modal .cf-submit[disabled] {
+  opacity: 0.7;
 }
 .auth-or {
   display: flex;
@@ -272,26 +577,32 @@
   height: 1px;
   background: var(--line);
 }
-.btn-google {
+.auth-modal .btn-google {
   width: 100%;
+  height: 46px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: #fff;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--ink);
-  transition: all 0.25s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.12s;
 }
-.btn-google:hover {
+.auth-modal .btn-google:hover {
   border-color: var(--ocean);
   box-shadow: var(--shadow-1);
 }
-.btn-google[disabled] {
+.auth-modal .btn-google:active {
+  transform: translateY(1px);
+}
+.auth-modal .btn-google[disabled] {
   opacity: 0.65;
   cursor: not-allowed;
 }
@@ -310,12 +621,15 @@
 #auth-extra .btn {
   margin-top: 8px;
 }
+
+/* Các màn hình phụ (gửi thư, reset...) — giữ cấu trúc, đồng bộ typography */
 .auth-sent {
   text-align: center;
   padding: 8px 2px;
 }
 .auth-sent h2 {
   font-size: 1.3rem;
+  color: var(--forest);
 }
 .auth-sent p {
   font-size: 13.5px;
@@ -347,7 +661,23 @@
   gap: 10px;
   margin-top: 16px;
 }
-/* form-status nền sáng trong modal auth / trang tài khoản */
+
+/* form-status: chỉ hiện khi có trạng thái (tránh khối trống do textContent " ") */
+.auth-modal .form-status {
+  display: none;
+  margin: 4px 0 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.auth-modal .form-status.ok,
+.auth-modal .form-status.err,
+.auth-modal .form-status.warn,
+.auth-modal .form-status.info {
+  display: block;
+}
+/* Giữ nguyên các biến thể màu dùng chung với trang tài khoản */
 .auth-modal .form-status.ok,
 .acct-card .form-status.ok {
   background: rgba(67, 141, 131, 0.16);
@@ -367,6 +697,10 @@
 .acct-card .form-status.info {
   background: rgba(23, 63, 55, 0.06);
   color: var(--muted);
+}
+/* Riêng auth: info đậm hơn để đạt AA (không đụng .acct-card) */
+.auth-modal .form-status.info {
+  color: var(--forest);
 }
 
 /* Trang tài khoản */
@@ -653,6 +987,33 @@
   }
   .nav-acct-menu {
     transition: none;
+  }
+  .auth-modal #auth-body > *,
+  .auth-mascot .qn-eye {
+    animation: none;
+  }
+  .auth-mascot svg,
+  .auth-mascot::before,
+  .auth-mascot .qn-features,
+  .auth-mascot .qn-eye,
+  .auth-modal .co-field input,
+  .auth-modal .auth-tab,
+  .auth-modal .cf-submit,
+  .auth-modal .btn-google,
+  .auth-modal .auth-eye {
+    transition: none;
+  }
+}
+@media (max-height: 740px) {
+  .auth-mascot {
+    --sz-avatar: 96px;
+  }
+  .auth-head {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .auth-modal {
+    padding-top: 20px;
   }
 }
 .acct-hint code {
