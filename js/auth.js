@@ -43,6 +43,16 @@ const Auth = {
     const p = n.split(/\s+/);
     return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase();
   },
+  avatarUrl() {
+    const u = this.profile && this.profile.avatar_url;
+    if (!u || !this.user) return "";
+    const prefix =
+      AUTH_CONFIG.URL +
+      "/storage/v1/object/public/avatars/" +
+      this.user.id +
+      "/";
+    return u.indexOf(prefix) === 0 ? u : "";
+  },
   providers() {
     return (
       (this.user &&
@@ -287,7 +297,19 @@ const Auth = {
     this.profile = data;
     return data;
   },
-
+  async setAvatarUrl(url) {
+    if (!this.client || !this.user) throw { message: "Chưa đăng nhập." };
+    const uid = this.user.id;
+    const { data, error } = await this.client
+      .from("profiles")
+      .update({ avatar_url: url, updated_at: new Date().toISOString() })
+      .eq("id", uid)
+      .select()
+      .single();
+    if (error) throw error;
+    if (this.user && this.user.id === uid) this.profile = data;
+    return data;
+  },
   prefillCheckout() {
     if (!this.user) return;
     const d = Checkout.draft;
