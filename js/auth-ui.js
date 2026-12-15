@@ -7,6 +7,16 @@ const AuthUI = {
   lastLoginEmail: "",
   _resumeCheckout: false,
   _menuOpen: false,
+  _draft: {},
+  _switching: false,
+  _vTimer: 0,
+  _hTimer: 0,
+  _mascotWired: false,
+  _mascotObs: null,
+  _rootObs: null,
+  _obsSawToggle: false,
+  _lastToast: null,
+  rememberKey: "qn_auth_email",
   G: '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
 
   modalOpen() {
@@ -22,28 +32,84 @@ const AuthUI = {
       );
       return;
     }
-    this._resumeCheckout = !!$("#checkout-form"); // mở auth từ checkout → quay lại checkout sau khi đăng nhập
+    this._resumeCheckout = !!$("#checkout-form");
     this.view = view || "login";
+    this._draft = {};
     Modal.open(
       '<div class="auth-modal" id="auth-modal">' +
-        '<div class="auth-head"><span class="auth-logo"><i class="fa-solid fa-mountain-sun"></i></span>' +
-        "<div><strong>QUẢNG NGÃI</strong><em>Tài khoản du lịch của bạn</em></div></div>" +
+        '<div class="auth-head">' +
+        '<span class="auth-mascot" aria-hidden="true">' +
+        this.monkey() +
+        "</span>" +
+        '<div class="auth-brand"><strong>QUẢNG NGÃI</strong><em>Tài khoản du lịch của bạn</em></div>' +
+        "</div>" +
         '<div id="auth-body">' +
         this.body() +
-        "</div></div>",
+        "</div>" +
+        "</div>",
     );
+    this.mascotInit();
+    this.mascotWatch();
     this.focusFirst();
+    this.mascotSync();
     Translator.scheduleRefresh();
   },
-  setView(v) {
+  setView(v, force) {
     if (!this.modalOpen()) return this.open(v);
-    this.view = v;
+    if (this._switching || v === this.view || (this.busy && !force)) return;
+    this.captureDraft();
     const b = $("#auth-body");
-    if (b) {
+    if (!b) return;
+    const back = v === "login"; // đăng ký → đăng nhập: trượt lùi
+    const swap = () => {
+      if (!this.modalOpen() || !b.isConnected) {
+        this._switching = false;
+        return;
+      }
+      const h0 = b.offsetHeight;
+      this.view = v;
       b.innerHTML = this.body();
+      b.removeAttribute("inert");
+      b.setAttribute("aria-busy", "false");
       this.focusFirst();
+      if (!b.contains(document.activeElement)) {
+        const btn = b.querySelector("button"); // màn "sent" không có input → focus nút đầu
+        if (btn) btn.focus();
+      }
+      this.mascotSync();
       Translator.scheduleRefresh();
+      if (!REDUCED) {
+        b.style.height = "auto";
+        const h1 = b.offsetHeight;
+        b.style.height = h0 + "px";
+        void b.offsetHeight; // ép reflow để transition chạy
+        b.style.height = h1 + "px";
+        clearTimeout(this._hTimer);
+        this._hTimer = setTimeout(() => {
+          b.style.height = "";
+          b.classList.remove("is-animating");
+        }, 300);
+      } else {
+        b.classList.remove("is-animating");
+      }
+      this._switching = false;
+    };
+    if (REDUCED) {
+      swap();
+      return;
     }
+    this._switching = true;
+    b.setAttribute("aria-busy", "true");
+    b.setAttribute("inert", ""); // form cũ không nhận tương tác khi đang trượt
+    b.classList.add("is-animating");
+    b.style.setProperty("--auth-slide", back ? "14px" : "-14px");
+    b.classList.add("is-leaving");
+    clearTimeout(this._vTimer);
+    this._vTimer = setTimeout(() => {
+      b.classList.remove("is-leaving");
+      b.style.setProperty("--auth-slide", back ? "-14px" : "14px");
+      swap();
+    }, 170);
   },
   focusFirst() {
     const f = $("#auth-body input");
@@ -109,7 +175,7 @@ const AuthUI = {
       (eye
         ? '<button type="button" class="auth-eye" data-action="auth-toggle-pass" data-target="auth-' +
           id +
-          '" aria-label="Hiện/ẩn mật khẩu"><i class="fa-regular fa-eye"></i></button>'
+          '" aria-label="Ẩn mật khẩu" aria-pressed="false"><i class="fa-regular fa-eye"></i></button>'
         : "") +
       '</div><span class="co-err" data-err="' +
       id +
@@ -133,26 +199,54 @@ const AuthUI = {
       "<span>Tiếp tục với Google</span></button>"
     );
   },
+  // Mascot khỉ — giữ nguyên hình tượng & hình học SVG gốc, đổi màu qua class/token.
+  //  From Uiverse.io by ilkhoeri
+  monkey() {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="qn-monkey" focusable="false">
+  <ellipse class="qn-fur" cx="53.7" cy="33" rx="8.3" ry="8.2"/>
+  <ellipse class="qn-ear-in" cx="53.7" cy="33" rx="5.4" ry="5.4"/>
+  <ellipse class="qn-fur" cx="10.2" cy="33" rx="8.2" ry="8.2"/>
+  <ellipse class="qn-ear-in" cx="10.2" cy="33" rx="5.4" ry="5.4"/>
+  <g class="qn-fur">
+    <path d="m43.4 10.8c1.1-.6 1.9-.9 1.9-.9-3.2-1.1-6-1.8-8.5-2.1 1.3-1 2.1-1.3 2.1-1.3-20.4-2.9-30.1 9-30.1 19.5h46.4c-.7-7.4-4.8-12.4-11.8-15.2"/>
+    <path d="m55.3 27.6c0-9.7-10.4-17.6-23.3-17.6s-23.3 7.9-23.3 17.6c0 2.3.6 4.4 1.6 6.4-1 2-1.6 4.2-1.6 6.4 0 9.7 10.4 17.6 23.3 17.6s23.3-7.9 23.3-17.6c0-2.3-.6-4.4-1.6-6.4 1-2 1.6-4.2 1.6-6.4"/>
+  </g>
+  <path class="qn-face" d="m52 28.2c0-16.9-20-6.1-20-6.1s-20-10.8-20 6.1c0 4.7 2.9 9 7.5 11.7-1.3 1.7-2.1 3.6-2.1 5.7 0 6.1 6.6 11 14.7 11s14.7-4.9 14.7-11c0-2.1-.8-4-2.1-5.7 4.4-2.7 7.3-7 7.3-11.7"/>
+  <g class="qn-features">
+    <path class="qn-ink" d="m35.1 38.7c0 1.1-.4 2.1-1 2.1-.6 0-1-.9-1-2.1 0-1.1.4-2.1 1-2.1.6.1 1 1 1 2.1"/>
+    <path class="qn-ink" d="m30.9 38.7c0 1.1-.4 2.1-1 2.1-.6 0-1-.9-1-2.1 0-1.1.4-2.1 1-2.1.5.1 1 1 1 2.1"/>
+    <ellipse class="qn-ink qn-eye" cx="40.7" cy="31.7" rx="3.5" ry="4.5"/>
+    <ellipse class="qn-ink qn-eye" cx="23.3" cy="31.7" rx="3.5" ry="4.5"/>
+  </g>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="qn-hands" focusable="false">
+  <path class="qn-fur" d="M9.4,32.5L2.1,61.9H14c-1.6-7.7,4-21,4-21L9.4,32.5z"/>
+  <path class="qn-palm" d="M15.8,24.8c0,0,4.9-4.5,9.5-3.9c2.3,0.3-7.1,7.6-7.1,7.6s9.7-8.2,11.7-5.6c1.8,2.3-8.9,9.8-8.9,9.8s10-8.1,9.6-4.6c-0.3,3.8-7.9,12.8-12.5,13.8C11.5,43.2,6.3,39,9.8,24.4C11.6,17,13.3,25.2,15.8,24.8"/>
+  <path class="qn-fur" d="M54.8,32.5l7.3,29.4H50.2c1.6-7.7-4-21-4-21L54.8,32.5z"/>
+  <path class="qn-palm" d="M48.4,24.8c0,0-4.9-4.5-9.5-3.9c-2.3,0.3,7.1,7.6,7.1,7.6s-9.7-8.2-11.7-5.6c-1.8,2.3,8.9,9.8,8.9,9.8s-10-8.1-9.7-4.6c0.4,3.8,8,12.8,12.6,13.8c6.6,1.3,11.8-2.9,8.3-17.5C52.6,17,50.9,25.2,48.4,24.8"/>
+</svg>`;
+  },
   vLogin() {
+    const rem = this.loadRemember(); // null = chưa từng lưu | "" = đã tắt | email
+    const email = this.lastLoginEmail || this._draft.email || rem || "";
     return (
       this.tabs("login") +
       '<form id="auth-form" data-mode="login" novalidate>' +
-      this.field(
-        "email",
-        "Email",
-        "email",
-        "ban@email.com",
-        "email",
-        this.lastLoginEmail,
-      ) +
+      this.field("email", "Email", "email", "ban@email.com", "email", email) +
       this.field(
         "password",
         "Mật khẩu",
         "password",
         "••••••••",
         "current-password",
+        this._draft.password,
       ) +
-      '<div class="auth-links-row"><button type="button" class="btn-link" data-action="auth-view" data-view="forgot">Quên mật khẩu?</button></div>' +
+      '<div class="auth-links-row">' +
+      '<label class="auth-remember"><input type="checkbox" id="auth-remember" name="remember"' +
+      (rem === "" ? "" : " checked") +
+      "> Ghi nhớ email đăng nhập</label>" +
+      '<button type="button" class="btn-link" data-action="auth-view" data-view="forgot">Quên mật khẩu?</button>' +
+      "</div>" +
       '<p class="form-status" id="auth-status"></p><div id="auth-extra"></div>' +
       this.submitBtn("Đăng nhập") +
       "</form>" +
@@ -164,14 +258,29 @@ const AuthUI = {
     return (
       this.tabs("register") +
       '<form id="auth-form" data-mode="register" novalidate>' +
-      this.field("name", "Họ và tên", "text", "Nguyễn Văn A", "name") +
-      this.field("email", "Email", "email", "ban@email.com", "email") +
+      this.field(
+        "name",
+        "Họ và tên",
+        "text",
+        "Nguyễn Văn A",
+        "name",
+        this._draft.name,
+      ) +
+      this.field(
+        "email",
+        "Email",
+        "email",
+        "ban@email.com",
+        "email",
+        this._draft.email || this.lastLoginEmail,
+      ) +
       this.field(
         "password",
         "Mật khẩu",
         "password",
         "Tối thiểu 6 ký tự",
         "new-password",
+        this._draft.password,
       ) +
       this.field(
         "confirm",
@@ -179,6 +288,7 @@ const AuthUI = {
         "password",
         "Nhập lại mật khẩu",
         "new-password",
+        this._draft.confirm,
       ) +
       '<p class="auth-note"><i class="fa-solid fa-circle-info"></i> Sau khi đăng ký, bạn cần mở thư xác minh gửi tới email trước khi đăng nhập.</p>' +
       '<p class="form-status" id="auth-status"></p>' +
@@ -199,7 +309,7 @@ const AuthUI = {
         "email",
         "ban@email.com",
         "email",
-        this.lastLoginEmail,
+        this._draft.email || this.lastLoginEmail || this.loadRemember() || "",
       ) +
       '<p class="form-status" id="auth-status"></p>' +
       this.submitBtn("Gửi thư khôi phục") +
@@ -280,6 +390,8 @@ const AuthUI = {
     if (!b) return;
     b.disabled = on;
     b.classList.toggle("loading", on);
+    const g = document.querySelector("#auth-modal .btn-google");
+    if (g) g.disabled = on;
     const labels = {
       login: "Đăng nhập",
       register: "Tạo tài khoản",
@@ -324,6 +436,7 @@ const AuthUI = {
     });
     if (first) {
       this.status("err", "Vui lòng kiểm tra các trường được đánh dấu.");
+      this.notify("Vui lòng kiểm tra các trường được đánh dấu.", "error");
       first.focus();
       return;
     }
@@ -345,13 +458,16 @@ const AuthUI = {
 
   async doLogin(email, password) {
     this.status("info", "Đang đăng nhập…");
+    this.saveRemember(email);
     const { data, error } = await Auth.client.auth.signInWithPassword({
       email,
       password,
     });
     if (error) {
-      this.lastLoginEmail = email; // giữ email, không reset form
-      this.status("err", Auth.message(error));
+      this.lastLoginEmail = email;
+      const m = Auth.message(error);
+      this.status("err", m);
+      this.notify(m, "error");
       if (error.code === "email_not_confirmed") {
         this.pendingEmail = email;
         const ex = $("#auth-extra");
@@ -381,6 +497,9 @@ const AuthUI = {
       },
     });
     if (error) {
+      const m = Auth.message(error);
+      this.status("err", m);
+      this.notify(m, "error");
       this.status("err", Auth.message(error));
       return;
     }
@@ -395,7 +514,7 @@ const AuthUI = {
     }
     // Cần xác minh (kể cả email đã tồn tại - Supabase trả user "mờ hoá", không lộ tài khoản)
     this.pendingEmail = email;
-    this.setView("sent");
+    this.setView("sent", true);
   },
   async doForgot(email) {
     this.status("info", "Đang gửi thư khôi phục…");
@@ -403,16 +522,21 @@ const AuthUI = {
       redirectTo: Auth.redirectBase(),
     });
     if (error) {
+      this.notify(
+        "Đã gửi thư khôi phục. Kiểm tra hộp thư (cả mục Spam).",
+        "success",
+      );
       this.status("err", Auth.message(error));
       return;
     }
     this.pendingEmail = email;
-    this.setView("forgot-sent"); // thông báo trung tính, không tiết lộ tài khoản tồn tại hay không
+    this.setView("forgot-sent", true);
   },
   async doReset(password) {
     this.status("info", "Đang cập nhật mật khẩu…");
     const { data, error } = await Auth.client.auth.updateUser({ password });
     if (error) {
+      this.notify(Auth.message(error), "error");
       this.status("err", Auth.message(error));
       return;
     }
@@ -420,7 +544,7 @@ const AuthUI = {
       Auth.user = data.user;
       Auth.applyState();
     }
-    this.setView("reset-done");
+    this.setView("reset-done", true);
     Toast.show("Mật khẩu đã được cập nhật.", "success");
   },
 
@@ -461,8 +585,9 @@ const AuthUI = {
   finishAuth() {
     const resume = this._resumeCheckout;
     this._resumeCheckout = false;
+    this.mascotTeardown();
     Modal.close();
-    if (resume && Cart.items.length) Checkout.open(); // draft còn nguyên trong RAM
+    if (resume && Cart.items.length) Checkout.open();
   },
   onSignedIn() {
     if (this.modalOpen() && this.view !== "reset" && this.view !== "reset-done")
@@ -526,6 +651,170 @@ const AuthUI = {
     if (this._menuOpen) {
       this._menuOpen = false;
       this.renderNav();
+    }
+  },
+  /* ---------- PHASE 2: mascot + chuyển form + ghi nhớ email ---------- */
+  notify(msg, type) {
+    const now = Date.now();
+    if (
+      this._lastToast &&
+      this._lastToast.msg === msg &&
+      now - this._lastToast.t < 2500
+    )
+      return;
+    this._lastToast = { msg: msg, t: now };
+    Toast.show(msg, type);
+  },
+  loadRemember() {
+    try {
+      return localStorage.getItem(this.rememberKey);
+    } catch (e) {
+      return null;
+    }
+  },
+  saveRemember(email) {
+    const box = $("#auth-remember");
+    if (!box) return;
+    try {
+      localStorage.setItem(this.rememberKey, box.checked ? email : "");
+    } catch (e) {}
+  },
+  captureDraft() {
+    const f = $("#auth-form");
+    if (!f) return;
+    ["name", "email", "password", "confirm"].forEach((n) => {
+      if (f.elements[n]) this._draft[n] = f.elements[n].value;
+    });
+    const em = f.elements.email && f.elements.email.value.trim();
+    if (em) this.lastLoginEmail = em;
+  },
+  mascotState(state) {
+    const m = $("#auth-modal .auth-mascot");
+    if (m) {
+      m.classList.toggle("is-peek", state === "peek");
+      m.classList.toggle("is-cover", state === "cover");
+      m.classList.toggle("is-reveal", state === "reveal");
+    }
+  },
+  mascotSync() {
+    const root = $("#auth-modal");
+    if (!root) return;
+    const a = document.activeElement;
+    const field =
+      a && a.closest
+        ? a.closest(
+            '.co-field[data-field="password"], .co-field[data-field="confirm"]',
+          )
+        : null;
+    if (field && root.contains(field)) {
+      const inp = field.querySelector("input");
+      this.mascotState(inp && inp.type === "text" ? "reveal" : "cover");
+      return;
+    }
+    if (
+      a &&
+      root.contains(a) &&
+      a.matches &&
+      a.matches('#auth-form input:not([type="checkbox"])')
+    ) {
+      this.mascotState("peek");
+      return;
+    }
+    this.mascotState("idle");
+  },
+  onTypeChange(inp) {
+    const field = inp.closest(".co-field");
+    if (!field || ["password", "confirm"].indexOf(field.dataset.field) < 0)
+      return;
+    this._obsSawToggle = true;
+    const shown = inp.type === "text";
+    const btn = field.querySelector(".auth-eye");
+    if (btn) {
+      // Đặt giá trị tuyệt đối (idempotent) — không toggle đúp với handler sẵn có
+      btn.setAttribute("aria-pressed", String(shown));
+      btn.setAttribute("aria-label", shown ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+      const i = btn.querySelector("i");
+      if (i)
+        i.className = shown ? "fa-regular fa-eye-slash" : "fa-regular fa-eye";
+    }
+    this.mascotState(shown ? "reveal" : "cover");
+  },
+  mascotWatch() {
+    this.mascotUnwatch();
+    const root = $("#auth-modal");
+    if (!root || typeof MutationObserver === "undefined") return;
+    this._mascotObs = new MutationObserver((muts) => {
+      muts.forEach((m) => {
+        if (m.attributeName === "type" && m.target.tagName === "INPUT")
+          this.onTypeChange(m.target);
+      });
+    });
+    this._mascotObs.observe(root, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["type"],
+    });
+  },
+  mascotUnwatch() {
+    if (this._mascotObs) {
+      this._mascotObs.disconnect();
+      this._mascotObs = null;
+    }
+  },
+  mascotTeardown() {
+    this.mascotUnwatch();
+    clearTimeout(this._vTimer);
+    clearTimeout(this._hTimer);
+    this._switching = false;
+    this._draft = {}; // xóa mật khẩu nháp trong RAM khi đóng modal
+    const m = $("#auth-modal .auth-mascot");
+    if (m) m.classList.remove("is-peek", "is-cover", "is-reveal");
+  },
+  mascotInit() {
+    if (this._mascotWired) return; // đăng ký MỘT lần — không lặp listener
+    this._mascotWired = true;
+    document.addEventListener("focusin", (e) => {
+      if (!this.modalOpen()) return;
+      const root = $("#auth-modal");
+      if (root && root.contains(e.target)) this.mascotSync();
+      else this.mascotState("idle");
+    });
+    document.addEventListener("focusout", (e) => {
+      if (!this.modalOpen()) return;
+      const to = e.relatedTarget;
+      // relatedTarget null (Safari không focus nút khi click): GIỮ trạng thái,
+      // MutationObserver sẽ đồng bộ ngay khi type đổi sau click.
+      if (to && !$("#auth-modal").contains(to)) this.mascotState("idle");
+    });
+    // Fallback nút mắt: chỉ tự đổi type nếu handler sẵn có (events.js) KHÔNG đổi.
+    // Cờ _obsSawToggle do observer đặt trong microtask (chạy trước setTimeout) → không toggle đúp.
+    document.addEventListener(
+      "click",
+      (e) => {
+        const btn = e.target.closest ? e.target.closest(".auth-eye") : null;
+        if (!btn || !this.modalOpen() || !$("#auth-modal").contains(btn))
+          return;
+        const inp = document.getElementById(btn.dataset.target || "");
+        if (!inp) return;
+        this._obsSawToggle = false;
+        setTimeout(() => {
+          if (this._obsSawToggle || !inp.isConnected) return;
+          inp.type = inp.type === "password" ? "text" : "password";
+        }, 0);
+      },
+      true,
+    );
+    // Dọn dẹp khi modal đóng (Modal.close gỡ class .open khỏi #modal-root)
+    const root = $("#modal-root");
+    if (root && typeof MutationObserver !== "undefined") {
+      this._rootObs = new MutationObserver(() => {
+        if (!root.classList.contains("open") || !$("#auth-modal"))
+          this.mascotTeardown();
+      });
+      this._rootObs.observe(root, {
+        attributes: true,
+        attributeFilter: ["class"],
+      });
     }
   },
 };
