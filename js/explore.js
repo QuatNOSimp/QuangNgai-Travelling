@@ -1,172 +1,506 @@
 "use strict";
-/* ---------- PAGE: EXPLORE ---------- */
-const ExplorePage = {
-  title: "Khám phá",
-  state: {
-    query: "",
-    region: "all",
-    categories: [],
-    season: "all",
-    suitable: [],
-    sort: "featured",
-    view: "grid",
-    shown: 9,
+/* ---------- GLOBAL EVENTS (delegation) ---------- */
+const Events = {
+  _deb: {},
+  debounce(key, fn, ms) {
+    clearTimeout(this._deb[key]);
+    this._deb[key] = setTimeout(fn, ms || 240);
   },
-  build(el) {
-    const D = Store.data;
-    this.state.shown = D.explore.pageSize;
-    const regionCards = D.regions
-      .map(
-        (r) =>
-          '<button type="button" class="region-card rc-' +
-          esc(r.id) +
-          '" data-action="explore-region" data-region="' +
-          esc(r.id) +
-          '">' +
-          '<img src="' +
-          esc(r.image) +
-          '" alt="' +
-          esc(r.name) +
-          '" loading="lazy"><span class="rc-grad"></span>' +
-          '<span class="rc-body"><strong>' +
-          esc(r.name) +
-          "</strong><em>" +
-          esc(r.tag) +
-          '</em><span class="rc-count" data-count-region="' +
-          esc(r.id) +
-          '"></span></span>' +
-          '<span class="rc-check"><i class="fa-solid fa-check"></i></span></button>',
-      )
-      .join("");
-    const catChips = D.categories
-      .map(
-        (c) =>
-          '<button type="button" class="chip" data-action="explore-cat" data-cat="' +
-          esc(c.id) +
-          '"><i class="' +
-          esc(c.icon) +
-          '"></i>' +
-          esc(c.name) +
-          "</button>",
-      )
-      .join("");
-    const seasonChips = D.seasons
-      .map(
-        (s) =>
-          '<button type="button" class="chip" data-action="explore-season" data-season="' +
-          esc(s.id) +
-          '">' +
-          esc(s.name) +
-          "</button>",
-      )
-      .join("");
-    const suitChips = D.suitability
-      .map(
-        (s) =>
-          '<button type="button" class="chip" data-action="explore-suit" data-suit="' +
-          esc(s.id) +
-          '"><i class="' +
-          esc(s.icon) +
-          '"></i>' +
-          esc(s.name) +
-          "</button>",
-      )
-      .join("");
-    el.innerHTML =
-      Tpl.pageHero(D.explore.hero) +
-      '<div class="container explore-regions" data-reveal-grid>' +
-      regionCards +
-      '<button type="button" class="region-all" data-action="explore-region" data-region="all"><i class="fa-solid fa-border-all"></i> Tất cả khu vực</button></div>' +
-      '<div class="toolbar"><div class="container toolbar-inner">' +
-      '<div class="toolbar-row"><div class="search-box"><i class="fa-solid fa-magnifying-glass"></i>' +
-      '<input type="search" data-input="explore-search" placeholder="Tìm địa điểm… (ly son, mang den, dong muoi)" aria-label="Tìm địa điểm">' +
-      '<button type="button" class="search-clear" data-action="explore-clear" aria-label="Xóa từ khóa" hidden><i class="fa-solid fa-xmark"></i></button></div>' +
-      '<div class="select-wrap"><select data-change="explore-sort" aria-label="Sắp xếp">' +
-      '<option value="featured">Nổi bật trước</option><option value="name-asc">Tên A → Z</option><option value="name-desc">Tên Z → A</option>' +
-      '<option value="east">Khu vực Đông</option><option value="west">Khu vực Tây</option></select></div>' +
-      '<div class="view-toggle" role="group" aria-label="Kiểu hiển thị"><button type="button" data-action="explore-view" data-view="grid" class="active" aria-label="Lưới"><i class="fa-solid fa-table-cells"></i></button>' +
-      '<button type="button" data-action="explore-view" data-view="list" aria-label="Danh sách"><i class="fa-solid fa-list"></i></button></div>' +
-      '<button type="button" class="btn btn-line btn-sm filter-toggle" data-action="explore-filters-toggle"><i class="fa-solid fa-sliders"></i> Bộ lọc <span class="filter-count" hidden></span></button></div>' +
-      '<div class="explore-filters" id="explore-filters">' +
-      '<div class="filter-group"><span class="filter-label">Danh mục</span><div class="chips-row" id="explore-cats">' +
-      catChips +
-      "</div></div>" +
-      '<div class="filter-group"><span class="filter-label">Thời điểm</span><div class="chips-row" id="explore-seasons"><button type="button" class="chip active" data-action="explore-season" data-season="all">Quanh năm</button>' +
-      seasonChips +
-      "</div></div>" +
-      '<div class="filter-group"><span class="filter-label">Phù hợp</span><div class="chips-row" id="explore-suit">' +
-      suitChips +
-      "</div></div>" +
-      "</div></div></div>" +
-      '<div class="page-body"><div class="container">' +
-      '<p class="count-note" id="explore-count"></p><div id="explore-grid" class="grid-dest" data-reveal-grid></div>' +
-      '<div class="load-more-wrap" id="explore-more-wrap"><button type="button" class="btn btn-dark" data-action="explore-more" id="explore-more">Tải thêm <i class="fa-solid fa-angles-down"></i></button></div>' +
-      "</div></div>";
-  },
-  syncControls() {
-    const s = this.state;
-    const inp = $('[data-input="explore-search"]');
-    if (inp && inp.value !== s.query) inp.value = s.query;
-    const clr = $(".search-clear");
-    if (clr) clr.hidden = !s.query;
-    $$(".region-card").forEach((c) =>
-      c.classList.toggle("active", c.dataset.region === s.region),
-    );
-    $(".region-all").classList.toggle("active", s.region === "all");
-    $$("#explore-cats .chip").forEach((c) =>
-      c.classList.toggle("active", s.categories.indexOf(c.dataset.cat) >= 0),
-    );
-    $$("#explore-seasons .chip").forEach((c) =>
-      c.classList.toggle("active", c.dataset.season === s.season),
-    );
-    $$("#explore-suit .chip").forEach((c) =>
-      c.classList.toggle("active", s.suitable.indexOf(c.dataset.suit) >= 0),
-    );
-    const sel = $('[data-change="explore-sort"]');
-    if (sel) sel.value = s.sort;
-    $$(".view-toggle button").forEach((b) =>
-      b.classList.toggle("active", b.dataset.view === s.view),
-    );
-    $$("[data-count-region]").forEach((el) => {
-      el.textContent =
-        Store.countByRegion(el.dataset.countRegion) + " địa điểm";
+  init() {
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#nav-account")) AuthUI.closeMenu();
+      const t = e.target.closest("[data-action]");
+      if (!t) return;
+      const a = t.dataset.action,
+        id = t.dataset.id;
+      if (a !== "account-menu") AuthUI.closeMenu();
+      switch (a) {
+        case "lang":
+          Translator.set(t.dataset.lang);
+          break;
+        case "login":
+          Details.login();
+          break;
+        case "auth-register":
+          AuthUI.open("register");
+          break;
+        case "auth-view":
+          AuthUI.setView(t.dataset.view);
+          break;
+        case "auth-google":
+          AuthUI.google(t);
+          break;
+        case "auth-toggle-pass": {
+          const inp = document.getElementById(t.dataset.target);
+          if (inp) {
+            const show = inp.type === "password";
+            inp.type = show ? "text" : "password";
+            const ic = t.querySelector("i");
+            if (ic)
+              ic.className = show
+                ? "fa-regular fa-eye-slash"
+                : "fa-regular fa-eye";
+          }
+          break;
+        }
+        case "auth-resend":
+          Auth.resend(
+            (Auth.user && Auth.user.email) ||
+              AuthUI.pendingEmail ||
+              AuthUI.lastLoginEmail,
+            t,
+          );
+          break;
+        case "auth-signout":
+          Auth.signOut();
+          break;
+        case "auth-continue":
+          Modal.close();
+          break;
+        case "account-menu":
+          AuthUI.toggleMenu();
+          break;
+        case "account-edit":
+          AccountPage.startEdit();
+          break;
+        case "account-cancel":
+          AccountPage.cancelEdit();
+          break;
+        case "account-retry-profile":
+          AccountPage.reloadProfile();
+          break;
+        case "account-edit-nav":
+          AccountPage.pendingEdit = true;
+          Menu.close();
+          Router.go("account");
+          break;
+        case "checkout-login":
+          AuthUI.open("login");
+          break;
+        case "menu-open":
+          if (Menu.isOpen) Menu.close();
+          else Menu.open(t);
+          break;
+        case "menu-close":
+          Menu.close();
+          break;
+        case "cart-open":
+          Menu.close();
+          Modal.close(true);
+          Cart.open();
+          break;
+        case "cart-close":
+          Cart.close();
+          break;
+        case "checkout-demo":
+        case "checkout-open":
+          Menu.close();
+          Checkout.open();
+          break;
+        case "checkout-method":
+          Checkout.setMethod(t.dataset.method);
+          break;
+        case "checkout-copy":
+          Checkout.copy(t.dataset.copy);
+          break;
+        case "checkout-proof-remove":
+          Checkout.clearProof(true);
+          break;
+        case "checkout-done":
+          Modal.close();
+          Router.go("shop");
+          break;
+        case "cart-go-shop":
+          Cart.close();
+          Router.go("shop");
+          break;
+        case "shop-clear":
+          ShopPage.state.query = "";
+          ShopPage.update();
+          break;
+        case "retry-boot":
+          location.reload();
+          break;
+        case "scroll-down": {
+          const s = $("#home-intro");
+          if (s) s.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth" });
+          break;
+        }
+        case "goto":
+          Menu.close();
+          Router.go(t.dataset.route, {
+            region: t.dataset.region,
+            category: t.dataset.category,
+            group: t.dataset.group,
+          });
+          break;
+        case "open-destination":
+          Menu.close();
+          Modal.close(true);
+          Router.goDetail("destination", id);
+          break;
+        case "open-itinerary":
+          Menu.close();
+          Modal.close(true);
+          Router.goDetail("itinerary", id);
+          break;
+        case "open-product":
+          Details.product(id);
+          break;
+        case "modal-close":
+          Modal.close();
+          break;
+        case "fav-toggle":
+          Favorites.toggle(id);
+          break;
+        case "share":
+          Share.do(t.dataset.title || "Quảng Ngãi");
+          break;
+        case "map-directions":
+          Menu.close();
+          Modal.close(true);
+          if (Router.current === "map" && MapPage.ready)
+            MapPage.openDirections(id);
+          else {
+            MapPage.state.routeTarget = id;
+            Router.go("map");
+          }
+          break;
+        case "view-on-map":
+          Modal.close(true);
+          MapPage.state.focus = id;
+          Router.go("map");
+          break;
+        case "gallery-set": {
+          const d = Store.dest(DestinationPage.currentId);
+          if (!d) break;
+          const i = parseInt(t.dataset.index, 10);
+          const im = d.images[i];
+          if (im) {
+            const main = $("#dd-main-img");
+            main.src = im.url;
+            main.alt = im.alt;
+            $$(".dd-thumb").forEach((x) =>
+              x.classList.toggle("active", x === t),
+            );
+            if (hasAnime())
+              window.anime({ targets: main, opacity: [0.4, 1], duration: 350 });
+          }
+          break;
+        }
+        case "lightbox-open": {
+          const d = Store.dest(DestinationPage.currentId);
+          if (d && d.images.length) Lightbox.open(d.images, 0);
+          break;
+        }
+        case "lightbox-close":
+          Lightbox.close();
+          break;
+        case "lightbox-prev":
+          Lightbox.step(-1);
+          break;
+        case "lightbox-next":
+          Lightbox.step(1);
+          break;
+        case "add-cart": {
+          const q = $("#modal-qty");
+          Cart.add(id, q ? q.value : 1);
+          const p = Store.prod(id);
+          Toast.show(
+            "Đã thêm “" + (p ? p.name : id) + "” vào giỏ hàng.",
+            "success",
+          );
+          break;
+        }
+        case "qty-plus":
+        case "qty-minus": {
+          const q = $("#modal-qty");
+          if (q)
+            q.value = clamp(
+              (parseInt(q.value, 10) || 1) + (a === "qty-plus" ? 1 : -1),
+              1,
+              99,
+            );
+          break;
+        }
+        case "cart-inc": {
+          const it = Cart.items.find((i) => i.id === id);
+          if (it) Cart.setQty(id, it.qty + 1);
+          break;
+        }
+        case "cart-dec": {
+          const it = Cart.items.find((i) => i.id === id);
+          if (it) Cart.setQty(id, it.qty - 1);
+          break;
+        }
+        case "cart-remove":
+          Cart.remove(id);
+          break;
+        case "explore-region":
+          ExplorePage.state.region = t.dataset.region;
+          ExplorePage.state.shown = Store.data.explore.pageSize;
+          ExplorePage.syncControls();
+          ExplorePage.update();
+          break;
+        case "explore-cat": {
+          const c = t.dataset.cat,
+            arr = ExplorePage.state.categories;
+          const i = arr.indexOf(c);
+          if (i >= 0) arr.splice(i, 1);
+          else arr.push(c);
+          ExplorePage.state.shown = Store.data.explore.pageSize;
+          ExplorePage.syncControls();
+          ExplorePage.update();
+          break;
+        }
+        case "explore-season":
+          ExplorePage.state.season = t.dataset.season;
+          ExplorePage.state.shown = Store.data.explore.pageSize;
+          ExplorePage.syncControls();
+          ExplorePage.update();
+          break;
+        case "explore-suit": {
+          const s = t.dataset.suit,
+            arr = ExplorePage.state.suitable;
+          const i = arr.indexOf(s);
+          if (i >= 0) arr.splice(i, 1);
+          else arr.push(s);
+          ExplorePage.syncControls();
+          ExplorePage.update();
+          break;
+        }
+        case "explore-view":
+          ExplorePage.state.view = t.dataset.view;
+          ExplorePage.syncControls();
+          ExplorePage.update();
+          break;
+        case "explore-clear":
+          ExplorePage.state.query = "";
+          ExplorePage.syncControls();
+          ExplorePage.update();
+          break;
+        case "explore-more":
+          ExplorePage.state.shown += Store.data.explore.pageSize;
+          ExplorePage.update();
+          break;
+        case "explore-reset":
+          ExplorePage.state = {
+            query: "",
+            region: "all",
+            categories: [],
+            season: "all",
+            suitable: [],
+            sort: "featured",
+            view: ExplorePage.state.view,
+            shown: Store.data.explore.pageSize,
+          };
+          ExplorePage.syncControls();
+          ExplorePage.update();
+          break;
+        case "explore-filters-toggle":
+          $("#explore-filters").classList.toggle("open");
+          break;
+        case "shop-cat":
+          ShopPage.state.category = t.dataset.cat;
+          ShopPage.update();
+          break;
+        case "shop-reset":
+          ShopPage.state = { query: "", category: "all", sort: "default" };
+          ShopPage.update();
+          break;
+        case "itin-group":
+          ItinPage.state.group = t.dataset.group;
+          ItinPage.update();
+          break;
+        case "itin-region":
+          ItinPage.state.region = t.dataset.region;
+          ItinPage.update();
+          break;
+        case "itin-reset":
+          ItinPage.state = { group: "all", region: "all", theme: "all" };
+          ItinPage.update();
+          break;
+        case "map-region":
+          MapPage.setRegion(t.dataset.region);
+          break;
+        case "map-zoom":
+          MapPage.zoom(parseFloat(t.dataset.step));
+          break;
+        case "map-reset":
+          MapPage.reset();
+          break;
+        case "map-marker":
+          MapPage.focus(id);
+          break;
+        case "map-panel-close":
+          MapPage.closePanel();
+          break;
+        case "map-cat":
+          MapPage.state.cat = t.dataset.cat;
+          MapPage.applyFilter();
+          break;
+        case "map-locate":
+          MapLocator.locate();
+          break;
+        case "map-fullscreen":
+          MapPage.fullscreen();
+          break;
+        case "map-sidebar-toggle":
+          MapPage.toggleSidebar();
+          break;
+        case "map-sheet-toggle":
+          $("#map-shell").classList.toggle("sheet-open");
+          break;
+        case "map-retry":
+          MapPage.retry();
+          break;
+        case "map-route-close":
+          MapDirections.close();
+          break;
+        case "map-route-clear":
+          MapDirections.clearRoute();
+          break;
+        case "map-route-origin-geo":
+          MapLocator.locate((c) => {
+            MapDirections.origin = {
+              label: "Vị trí của tôi",
+              coords: [c.lng, c.lat],
+            };
+            MapDirections.syncOriginUI();
+          });
+          break;
+        case "map-route-profile":
+          MapDirections.profile = t.dataset.profile;
+          MapDirections.syncProfileUI();
+          if (MapDirections.route && MapDirections.origin) MapDirections.calc();
+          break;
+        case "map-route-calc":
+          MapDirections.calc();
+          break;
+        case "map-detail":
+          Router.goDetail("destination", id);
+          break;
+      }
     });
-    const n =
-      s.categories.length + s.suitable.length + (s.season !== "all" ? 1 : 0);
-    const badge = $(".filter-count");
-    if (badge) {
-      badge.textContent = n;
-      badge.hidden = !n;
-    }
-  },
-  update() {
-    const s = this.state;
-    const list = Store.sortDestinations(Store.filterDestinations(s), s.sort);
-    const slice = list.slice(0, s.shown);
-    const grid = $("#explore-grid");
-    grid.className = s.view === "list" ? "dest-list" : "grid-dest";
-    grid.innerHTML = slice.length
-      ? slice.map((d) => Tpl.destCard(d)).join("")
-      : Tpl.empty("Thử từ khóa khác hoặc bỏ bớt bộ lọc.", "explore-reset");
-    $("#explore-count").innerHTML =
-      "Hiển thị <strong>" +
-      slice.length +
-      "</strong> / " +
-      list.length +
-      " địa điểm" +
-      (s.region !== "all" ? " · " + esc(Store.regionName(s.region)) : "");
-    const rest = list.length - slice.length;
-    $("#explore-more-wrap").hidden = rest <= 0;
-    if (rest > 0)
-      $("#explore-more").innerHTML =
-        "Tải thêm " +
-        Math.min(rest, Store.data.explore.pageSize) +
-        ' địa điểm <i class="fa-solid fa-angles-down"></i>';
-    Reveal.bind(grid);
-    Translator.scheduleRefresh();
-  },
-  onShow() {
-    this.syncControls();
-    this.update();
+    document.addEventListener("submit", (e) => {
+      if (e.target.id === "checkout-form") {
+        e.preventDefault();
+        Checkout.submit();
+      }
+      if (e.target.id === "auth-form") {
+        e.preventDefault();
+        AuthUI.submit();
+      }
+      if (e.target.id === "profile-form") {
+        e.preventDefault();
+        AccountPage.save();
+      }
+      if (e.target.id === "password-form") {
+        e.preventDefault();
+        AccountPage.changePassword();
+      }
+    });
+    document.addEventListener("input", (e) => {
+      const k = e.target.dataset.input;
+      if (!k) return;
+      const v = e.target.value;
+      if (k === "checkout") {
+        Checkout.draft[e.target.name] = v;
+        return;
+      }
+      this.debounce(k, () => {
+        if (k === "explore-search") {
+          ExplorePage.state.query = v;
+          ExplorePage.state.shown = Store.data.explore.pageSize;
+          const c = $(".search-clear");
+          if (c) c.hidden = !v;
+          ExplorePage.update();
+        }
+        if (k === "shop-search") {
+          ShopPage.state.query = v;
+          ShopPage.update();
+        }
+        if (k === "map-search") {
+          MapPage.state.query = v;
+          MapPage.applyFilter();
+        }
+      });
+    });
+    document.addEventListener("change", (e) => {
+      const k = e.target.dataset.change;
+      if (k === "explore-sort") {
+        ExplorePage.state.sort = e.target.value;
+        ExplorePage.update();
+      }
+      if (k === "shop-sort") {
+        ShopPage.state.sort = e.target.value;
+        ShopPage.update();
+      }
+      if (k === "itin-theme") {
+        ItinPage.state.theme = e.target.value;
+        ItinPage.update();
+      }
+      if (k === "map-route-origin") {
+        const d = e.target.value ? Store.dest(e.target.value) : null;
+        MapDirections.origin =
+          d && d.coordinates.lat != null
+            ? {
+                id: d.id,
+                label: d.name,
+                coords: [d.coordinates.lng, d.coordinates.lat],
+              }
+            : null;
+        MapDirections.syncOriginUI();
+      }
+      if (k === "modal-qty") {
+        e.target.value = clamp(parseInt(e.target.value, 10) || 1, 1, 99);
+      }
+      if (k === "checkout-proof") {
+        Checkout.setProof(e.target);
+      }
+      if (e.target.closest(".gtranslate_wrapper"))
+        Translator.syncUI(Translator.current());
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Tab" && Menu.isOpen) Menu.trap(e);
+      if (e.key === "Escape") {
+        if (Lightbox.isOpen) Lightbox.close();
+        else {
+          Modal.close();
+          Cart.close();
+          Menu.close();
+          AuthUI.closeMenu();
+          if (Router.current === "map") {
+            MapPage.closePanel();
+            MapDirections.close();
+          }
+        }
+      }
+      if (Lightbox.isOpen && e.key === "ArrowLeft") Lightbox.step(-1);
+      if (Lightbox.isOpen && e.key === "ArrowRight") Lightbox.step(1);
+    });
+    document.addEventListener(
+      "error",
+      (e) => {
+        const el = e.target;
+        if (el && el.id === "checkout-qr-img") {
+          el.hidden = true;
+          const fb = $("#checkout-qr-fallback");
+          if (fb) fb.hidden = false;
+          return;
+        }
+        if (el && el.tagName === "IMG" && !el.dataset.fb) {
+          el.dataset.fb = "1";
+          el.src = CONFIG.FALLBACK_IMG;
+        }
+      },
+      true,
+    );
+    $$(".mm-links a").forEach((a) =>
+      a.addEventListener("click", () => Menu.close()),
+    );
+    window
+      .matchMedia("(min-width: 901px)")
+      .addEventListener("change", (q) => q.matches && Menu.close());
   },
 };
