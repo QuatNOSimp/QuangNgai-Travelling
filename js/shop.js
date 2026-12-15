@@ -23,8 +23,8 @@ const ShopPage = {
       Tpl.pageHero(D.shop.hero) +
       '<div class="toolbar"><div class="container toolbar-inner">' +
       '<div class="toolbar-row"><div class="search-box"><i class="fa-solid fa-magnifying-glass"></i>' +
-      '<input type="search" data-input="shop-search" placeholder="Tìm đặc sản… (toi, keo guong, mat ong)" aria-label="Tìm sản phẩm"></div>' +
-      '<button type="button" class="search-clear" id="shop-clear" data-action="shop-clear" aria-label="Xóa từ khóa" hidden><i class="fa-solid fa-xmark"></i></button>' +
+      '<input type="search" data-input="shop-search" placeholder="Tìm đặc sản… (toi, keo guong, mat ong)" aria-label="Tìm sản phẩm">' +
+      '<button type="button" class="search-clear" id="shop-clear" data-action="shop-clear" aria-label="Xóa từ khóa" hidden><i class="fa-solid fa-xmark"></i></button></div>' +
       '<div class="select-wrap"><select data-change="shop-sort" aria-label="Sắp xếp">' +
       '<option value="default">Sắp xếp: mặc định</option><option value="price-asc">Giá tăng dần</option>' +
       '<option value="price-desc">Giá giảm dần</option><option value="name">Tên A → Z</option><option value="name-desc">Tên Z → A</option></select></div></div>' +
