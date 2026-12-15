@@ -703,161 +703,451 @@
   color: var(--forest);
 }
 
-/* Trang tài khoản */
-.acct-hero {
+/* Trang tài khoản — PHASE 1 REDESIGN: Nature Premium / Organic Travel.
+   Phạm vi: #page-account (không đụng auth modal, navbar, checkout).
+   Tận dụng token gốc: --forest/--forest-deep/--ocean/--sand/--sand-soft/--paper/--earth. */
+#page-account {
+  --acct-forest: var(--forest);
+  --acct-deep: var(--forest-deep);
+  --acct-cream: var(--paper);
+  --acct-beige: var(--sand-soft);
+  --acct-sand: var(--sand);
+  --acct-olive: #7f9066; /* olive mới: trang trí, icon, họa tiết */
+  --acct-olive-ink: #5c6e46; /* olive đậm: chữ nhỏ trên nền sáng (đạt AA) */
+  --acct-earth: var(--earth);
+  --acct-white: #fff;
+}
+
+/* ---------- HERO: nền nhiều lớp (gradient + contour + núi + đường mòn + lá/mây) ---------- */
+#page-account .acct-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--paper);
+  padding: calc(var(--nav-h) + 46px) 0 58px;
   background: linear-gradient(
     120deg,
     var(--forest-deep),
     var(--forest) 55%,
     var(--ocean)
-  );
-  color: var(--paper);
-  padding: calc(var(--nav-h) + 28px) 0 26px;
+  ); /* fallback */
+  background:
+    radial-gradient(
+      1100px 480px at 84% -12%,
+      rgba(67, 141, 131, 0.5),
+      transparent 62%
+    ),
+    radial-gradient(
+      900px 420px at 6% 112%,
+      rgba(14, 43, 37, 0.85),
+      transparent 66%
+    ),
+    linear-gradient(
+      118deg,
+      var(--acct-deep) 0%,
+      var(--acct-forest) 52%,
+      color-mix(in srgb, var(--ocean) 42%, var(--forest)) 100%
+    );
 }
-.acct-hero-inner {
+#page-account .acct-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+#page-account .acct-hero-bg::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46%;
+  background: linear-gradient(180deg, transparent, rgba(14, 43, 37, 0.38));
+}
+#page-account .acct-topo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--sand);
+}
+#page-account .acct-ridge.r2 {
+  fill: rgba(14, 43, 37, 0.38);
+}
+#page-account .acct-ridge.r1 {
+  fill: rgba(14, 43, 37, 0.6);
+}
+#page-account .acct-trail {
+  stroke: var(--sand);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 3 9;
+  opacity: 0.55;
+  animation: acctTrail 26s linear infinite;
+}
+#page-account .acct-trail-pin circle {
+  fill: var(--sand);
+}
+#page-account .acct-pin-pulse {
+  fill: none;
+  stroke: var(--sand);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: acctPulse 3.2s ease-out infinite;
+}
+#page-account .acct-cloud {
+  position: absolute;
+  width: 280px;
+  height: 70px;
+  border-radius: 50%;
+  background: rgba(247, 245, 239, 0.07);
+  filter: blur(26px);
+  animation: acctDrift 70s linear infinite alternate;
+}
+#page-account .acct-cloud.c1 {
+  top: 16%;
+  left: 6%;
+}
+#page-account .acct-cloud.c2 {
+  top: 36%;
+  right: 8%;
+  width: 360px;
+  background: rgba(247, 245, 239, 0.05);
+  animation-duration: 95s;
+  animation-delay: -30s;
+}
+#page-account .acct-leaf {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  color: var(--ocean-soft);
+  opacity: 0.5;
+  transform-origin: 50% 100%;
+}
+#page-account .acct-leaf .leaf-body {
+  fill: currentColor;
+}
+#page-account .acct-leaf .leaf-vein {
+  fill: none;
+  stroke: var(--acct-deep);
+  stroke-width: 1.4;
+  opacity: 0.5;
+}
+#page-account .acct-leaf.l1 {
+  top: 86px;
+  right: 7%;
+  animation: acctSway 8s ease-in-out infinite alternate;
+}
+#page-account .acct-leaf.l2 {
+  bottom: 118px;
+  left: 4%;
+  width: 24px;
+  height: 24px;
+  color: var(--sand);
+  opacity: 0.35;
+  animation: acctSway 11s ease-in-out -3s infinite alternate;
+}
+#page-account .acct-glow {
+  position: absolute;
+  top: -140px;
+  right: -120px;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(111, 181, 171, 0.22),
+    transparent 65%
+  );
+}
+@keyframes acctTrail {
+  to {
+    stroke-dashoffset: -240;
+  }
+}
+@keyframes acctPulse {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.7;
+  }
+  80% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@keyframes acctDrift {
+  from {
+    transform: translateX(-40px);
+  }
+  to {
+    transform: translateX(60px);
+  }
+}
+@keyframes acctSway {
+  from {
+    transform: rotate(9deg);
+  }
+  to {
+    transform: rotate(25deg);
+  }
+}
+
+/* ---------- HERO content: giữ nguyên bố cục avatar | thông tin | đăng xuất ---------- */
+#page-account .acct-hero-inner {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 22px;
   flex-wrap: wrap;
 }
-.acct-avatar {
-  width: 64px;
-  height: 64px;
+#page-account .acct-avatar {
+  position: relative;
+  width: 88px;
+  height: 88px;
   border-radius: 50%;
   flex: none;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, var(--sand), var(--earth));
+  background: linear-gradient(135deg, var(--sand) 10%, var(--earth) 92%);
   color: var(--forest-deep);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 24px;
-  box-shadow: var(--shadow-1);
+  font-size: 32px;
+  border: 2px solid rgba(247, 245, 239, 0.85);
+  box-shadow:
+    0 0 0 6px rgba(247, 245, 239, 0.12),
+    0 14px 30px rgba(14, 43, 37, 0.35);
+  transition: box-shadow 0.3s var(--ease);
 }
-.acct-hero-main {
+#page-account .acct-avatar:hover {
+  box-shadow:
+    0 0 0 6px rgba(247, 245, 239, 0.2),
+    0 16px 34px rgba(14, 43, 37, 0.42);
+}
+#page-account .acct-avatar-edit {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--acct-deep);
+  color: var(--sand);
+  border: 2px solid var(--paper);
+  font-size: 12px;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity 0.25s var(--ease),
+    transform 0.25s var(--ease),
+    background 0.2s;
+}
+#page-account .acct-avatar:hover .acct-avatar-edit,
+#page-account .acct-avatar:focus-within .acct-avatar-edit {
+  opacity: 1;
+  transform: none;
+}
+#page-account .acct-avatar-edit:hover {
+  background: var(--ocean);
+  color: #fff;
+}
+@media (hover: none) {
+  #page-account .acct-avatar-edit {
+    opacity: 1;
+    transform: none;
+  }
+}
+#page-account .acct-hero-main {
   flex: 1;
   min-width: 220px;
 }
-.acct-hero-main h1 {
+#page-account .acct-hero-main h1 {
   color: var(--paper);
-  font-size: clamp(1.5rem, 3vw, 2.1rem);
-  margin-top: 8px;
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+  margin-top: 10px;
 }
-.acct-email {
-  font-size: 13px;
-  opacity: 0.92;
-  margin-top: 6px;
+#page-account .acct-email {
+  font-size: 13.5px;
+  color: rgba(247, 245, 239, 0.92);
+  margin-top: 8px;
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
-.acct-verify {
+#page-account .acct-verify {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 11px;
   font-weight: 700;
-  padding: 3px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
+  border: 1px solid transparent;
 }
-.acct-verify.ok {
-  background: rgba(111, 181, 171, 0.25);
+#page-account .acct-verify.ok {
+  background: rgba(111, 181, 171, 0.18);
+  border-color: rgba(111, 181, 171, 0.45);
   color: #cdeee8;
 }
-.acct-verify.no {
-  background: rgba(232, 216, 184, 0.22);
+#page-account .acct-verify.no {
+  background: rgba(232, 216, 184, 0.16);
+  border-color: rgba(232, 216, 184, 0.4);
   color: var(--sand);
 }
-.acct-provs {
+#page-account .acct-provs {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  margin-top: 10px;
+  margin-top: 12px;
 }
-.acct-prov {
+#page-account .acct-prov {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 11.5px;
-  padding: 4px 10px;
-  border: 1px solid rgba(247, 245, 239, 0.3);
+  padding: 5px 12px;
+  border: 1px solid rgba(247, 245, 239, 0.28);
   border-radius: 999px;
   color: var(--sand);
+  background: rgba(247, 245, 239, 0.08);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
-.acct-verify-banner {
+#page-account .acct-hero .btn-ghost {
+  border-radius: 999px;
+  background: rgba(247, 245, 239, 0.06);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* ---------- Banner xác minh ---------- */
+#page-account .acct-verify-banner {
   display: flex;
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
-  background: var(--sand-soft);
+  background: var(--acct-beige);
   border: 1px solid rgba(189, 121, 84, 0.35);
+  border-left: 4px solid var(--earth);
   border-radius: var(--r-md);
   padding: 14px 18px;
   margin-top: 18px;
   font-size: 13px;
   color: var(--earth-deep);
+  box-shadow: var(--shadow-1);
 }
-.acct-verify-banner > i {
+#page-account .acct-verify-banner > i {
   font-size: 20px;
 }
-.acct-verify-banner > div {
+#page-account .acct-verify-banner > div {
   flex: 1;
   min-width: 220px;
 }
-.acct-grid {
+
+/* ---------- Grid + card ---------- */
+#page-account .acct-grid {
   display: grid;
   grid-template-columns: 1.35fr 1fr;
   gap: 24px;
   align-items: start;
 }
-.acct-card {
-  background: #fff;
-  border-radius: var(--r-md);
-  box-shadow: var(--shadow-1);
-  padding: 22px;
+#page-account .acct-card {
+  background-color: var(--acct-white);
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20180%20180%27%20fill%3D%27none%27%20stroke%3D%27%237f9066%27%20stroke-opacity%3D%27.16%27%3E%3Ccircle%20cx%3D%27152%27%20cy%3D%2726%27%20r%3D%2722%27%2F%3E%3Ccircle%20cx%3D%27152%27%20cy%3D%2726%27%20r%3D%2738%27%2F%3E%3Ccircle%20cx%3D%27152%27%20cy%3D%2726%27%20r%3D%2756%27%2F%3E%3Ccircle%20cx%3D%27152%27%20cy%3D%2726%27%20r%3D%2776%27%2F%3E%3Ccircle%20cx%3D%27152%27%20cy%3D%2726%27%20r%3D%2798%27%2F%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-position: top -34px right -34px;
+  background-size: 180px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: 0 8px 26px rgba(14, 43, 37, 0.07);
+  padding: 24px;
 }
-.acct-card h3 {
-  font-size: 1.05rem;
-  margin-bottom: 12px;
+#page-account .acct-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--forest);
+  margin-bottom: 14px;
 }
-.acct-card h3 i {
-  color: var(--earth);
-  margin-right: 8px;
+#page-account .acct-card h3 i {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--acct-beige);
+  color: var(--earth-deep);
+  font-size: 13px;
+  margin-right: 0;
 }
-.acct-card-head {
+#page-account .acct-card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
 }
-.acct-card-head h3 {
+#page-account .acct-card-head h3 {
   margin-bottom: 0;
 }
-.acct-card .co-field {
-  margin-bottom: 12px;
+#page-account .fact {
+  gap: 13px;
+  padding: 13px 0;
+  border-bottom: 1px dashed var(--line);
 }
-.acct-form-actions {
+#page-account .fact:last-of-type {
+  border-bottom: 0;
+}
+#page-account .fact > i {
+  background: color-mix(in srgb, var(--acct-olive) 16%, #fff);
+  color: var(--acct-olive-ink);
+}
+#page-account .fact span {
+  color: var(--muted);
+}
+#page-account .fact strong {
+  font-size: 14px;
+}
+#page-account .acct-form-actions {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
   margin-top: 14px;
 }
-.acct-hint {
-  font-size: 11.5px;
+#page-account .acct-form-actions .cf-submit {
+  flex: 1;
+  height: 46px;
+}
+#page-account .acct-hint {
+  font-size: 12px;
   color: var(--muted);
   margin-top: 12px;
-  line-height: 1.6;
+  line-height: 1.65;
 }
-.acct-hint i {
+#page-account .acct-hint i {
   color: var(--ocean);
   margin-right: 5px;
 }
-.acct-retry {
+#page-account .acct-retry {
   margin-top: 12px;
 }
-.acct-skel {
+#page-account .acct-skel {
   height: 14px;
   border-radius: 6px;
   margin: 12px 0;
@@ -870,13 +1160,13 @@
   background-size: 200% 100%;
   animation: acctShimmer 1.2s linear infinite;
 }
-.acct-skel:nth-child(3) {
+#page-account .acct-skel:nth-child(3) {
   width: 80%;
 }
-.acct-skel:nth-child(4) {
+#page-account .acct-skel:nth-child(4) {
   width: 60%;
 }
-.acct-skel:nth-child(5) {
+#page-account .acct-skel:nth-child(5) {
   width: 70%;
 }
 @keyframes acctShimmer {
@@ -884,35 +1174,122 @@
     background-position: -200% 0;
   }
 }
-.acct-gate {
+
+/* ---------- Form trong card (scope Account, không đụng checkout/auth) ---------- */
+#page-account .co-field {
+  margin-bottom: 14px;
+}
+#page-account .co-field label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--forest);
+  margin-bottom: 6px;
+}
+#page-account .co-field input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+#page-account .co-field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+#page-account .co-field input:focus {
+  outline: none;
+  border-color: var(--ocean);
+  box-shadow: 0 0 0 3px rgba(67, 141, 131, 0.16);
+}
+#page-account .co-field.invalid input {
+  border-color: #c0563b;
+}
+#page-account .co-field.invalid input:focus {
+  box-shadow: 0 0 0 3px rgba(192, 86, 59, 0.14);
+}
+#page-account .co-err {
+  display: none;
+  font-size: 11.5px;
+  color: #a0432c;
+  margin-top: 5px;
+}
+#page-account .co-field.invalid .co-err {
+  display: block;
+}
+#page-account .form-status {
+  margin: 4px 0 10px;
+  font-size: 12.5px;
+  border-radius: 10px;
+}
+#page-account .form-status:not(:empty) {
+  padding: 9px 12px;
+}
+#page-account .btn {
+  border-radius: 10px;
+}
+#page-account #acct-pass-btn {
+  width: 100%;
+  height: 46px;
+}
+
+/* ---------- Gate (chưa đăng nhập / lỗi / đang kiểm tra) ---------- */
+#page-account .acct-gate {
+  position: relative;
+  overflow: hidden;
   max-width: 560px;
   margin: 9vh auto;
   text-align: center;
-  background: #fff;
+  background: linear-gradient(160deg, #fff, var(--acct-cream));
+  border: 1px solid var(--line);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-1);
-  padding: 44px 30px;
+  padding: 46px 32px;
 }
-.acct-gate-ico {
-  width: 74px;
-  height: 74px;
+#page-account .acct-gate::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--forest),
+    var(--ocean) 55%,
+    var(--sand)
+  );
+}
+#page-account .acct-gate-ico {
+  width: 76px;
+  height: 76px;
   border-radius: 50%;
   margin: 0 auto 18px;
   display: grid;
   place-items: center;
-  background: var(--sand-soft);
+  background: var(--acct-beige);
   color: var(--earth-deep);
   font-size: 26px;
+  box-shadow: 0 0 0 8px rgba(240, 230, 207, 0.5);
 }
-.acct-gate h2 {
+#page-account .acct-gate h2 {
   font-size: 1.5rem;
 }
-.acct-gate p {
+#page-account .acct-gate p {
   color: var(--muted);
   font-size: 14px;
   margin-top: 10px;
 }
-.acct-gate-actions {
+#page-account .acct-gate-actions {
   display: flex;
   gap: 12px;
   justify-content: center;
@@ -921,6 +1298,392 @@
 }
 #page-account .page-body {
   padding-top: 26px;
+}
+
+/* ---------- Sections mới: Yêu thích + Thành tích ---------- */
+#page-account .acct-sections {
+  display: grid;
+  gap: 28px;
+  margin-top: 28px;
+}
+#page-account .acct-sec-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+#page-account .acct-sec-head h2 {
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+  margin-top: 8px;
+}
+#page-account .acct-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(189, 121, 84, 0.12);
+  border: 1px solid rgba(189, 121, 84, 0.3);
+  color: var(--earth-deep);
+}
+#page-account .acct-count i {
+  color: #c0563b;
+}
+#page-account .acct-soon {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px dashed rgba(127, 144, 102, 0.55);
+  background: rgba(127, 144, 102, 0.12);
+  color: var(--acct-olive-ink);
+}
+
+/* Yêu thích */
+#page-account .acct-favs {
+  min-width: 0;
+}
+#page-account .acct-fav-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+#page-account .acct-fav-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--acct-white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(14, 43, 37, 0.06);
+  transition:
+    transform 0.3s var(--ease),
+    box-shadow 0.3s;
+}
+#page-account .acct-fav-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-2);
+}
+#page-account .afc-media {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  background: var(--acct-beige);
+}
+#page-account .afc-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease);
+}
+#page-account .acct-fav-card:hover .afc-media img {
+  transform: scale(1.05);
+}
+#page-account .afc-grad {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(14, 43, 37, 0.45));
+}
+#page-account .afc-media .badge-region {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+}
+#page-account .afc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px 16px;
+  flex: 1;
+  min-width: 0;
+}
+#page-account .afc-cats {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ocean);
+}
+#page-account .afc-body h3 {
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+#page-account .afc-body h3 button {
+  font: inherit;
+  color: var(--forest);
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+#page-account .afc-body h3 button:hover {
+  color: var(--earth-deep);
+}
+#page-account .afc-addr {
+  font-size: 12.5px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+#page-account .afc-addr i {
+  color: var(--acct-olive-ink);
+  margin-right: 5px;
+}
+#page-account .afc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+#page-account .afc-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #a0432c;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(192, 86, 59, 0.3);
+  background: #fff;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+#page-account .afc-remove:hover {
+  background: rgba(192, 86, 59, 0.08);
+  border-color: #c0563b;
+}
+#page-account .acct-fav-empty {
+  text-align: center;
+  padding: 44px 22px;
+  border: 1.5px dashed var(--line); /* fallback */
+  border: 1.5px dashed color-mix(in srgb, var(--acct-olive) 45%, var(--line));
+  border-radius: var(--r-lg);
+  background: linear-gradient(170deg, #fff, var(--acct-cream));
+}
+#page-account .acct-empty-art {
+  width: 120px;
+  height: 84px;
+  display: block;
+  margin: 0 auto 6px;
+}
+#page-account .acct-empty-art rect {
+  fill: var(--acct-beige);
+  stroke: var(--acct-olive);
+  stroke-width: 1.5;
+}
+#page-account .ae-fold {
+  fill: none;
+  stroke: rgba(127, 144, 102, 0.4);
+  stroke-width: 1.2;
+}
+#page-account .ae-trail {
+  fill: none;
+  stroke: var(--earth);
+  stroke-width: 2;
+  stroke-dasharray: 3 6;
+  stroke-linecap: round;
+}
+#page-account .ae-pin {
+  fill: var(--earth-deep);
+}
+#page-account .ae-heart {
+  fill: #c0563b;
+  opacity: 0.85;
+}
+#page-account .acct-fav-empty h3 {
+  font-size: 1.25rem;
+  margin-top: 12px;
+}
+#page-account .acct-fav-empty p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 8px auto 0;
+  max-width: 420px;
+}
+#page-account .acct-fav-empty .btn {
+  margin-top: 18px;
+}
+
+/* Thành tích (trang trí — sắp ra mắt, không dữ liệu thật) */
+#page-account .acct-badges {
+  background-color: var(--acct-cream);
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20180%20180%27%20fill%3D%27none%27%20stroke%3D%27%237f9066%27%20stroke-opacity%3D%27.16%27%3E%3Ccircle%20cx%3D%27152%27%20cy%3D%2726%27%20r%3D%2722%27%2F%3E%3Ccircle%20cx%3D%27152%27%20cy%3D%2726%27%20r%3D%2738%27%2F%3E%3Ccircle%20cx%3D%27152%27%20cy%3D%2726%27%20r%3D%2756%27%2F%3E%3Ccircle%20cx%3D%27152%27%20cy%3D%2726%27%20r%3D%2776%27%2F%3E%3Ccircle%20cx%3D%27152%27%20cy%3D%2726%27%20r%3D%2798%27%2F%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-position: left -44px bottom -54px;
+  background-size: 230px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 24px;
+}
+#page-account .acct-badges-note {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: -6px 0 18px;
+  max-width: 660px;
+}
+#page-account .acct-badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+}
+#page-account .acct-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 18px 12px 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+#page-account .ab-medal {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  color: var(--acct-olive-ink);
+  background: radial-gradient(circle at 30% 25%, #fff, var(--acct-beige));
+  border: 1px solid rgba(127, 144, 102, 0.35);
+  box-shadow: inset 0 0 0 4px rgba(127, 144, 102, 0.12);
+  margin-bottom: 8px;
+}
+#page-account .ab-medal::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(127, 144, 102, 0.45);
+  transition: transform 0.4s var(--ease);
+}
+#page-account .acct-badge:hover .ab-medal::before {
+  transform: rotate(22deg);
+}
+#page-account .ab-lock {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--acct-cream);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  color: var(--muted);
+}
+#page-account .acct-badge strong {
+  font-size: 13px;
+  color: var(--forest);
+  line-height: 1.35;
+}
+#page-account .acct-badge em {
+  font-style: normal;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- Responsive (dùng lại breakpoint sẵn có của dự án) ---------- */
+@media (max-width: 900px) {
+  #page-account .acct-grid {
+    grid-template-columns: 1fr;
+  }
+  #page-account .acct-fav-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #page-account .acct-hero {
+    padding: calc(var(--nav-h) + 34px) 0 44px;
+  }
+}
+@media (max-width: 640px) {
+  #page-account .acct-hero {
+    padding: calc(var(--nav-h) + 24px) 0 34px;
+  }
+  #page-account .acct-hero-inner {
+    gap: 14px;
+  }
+  #page-account .acct-avatar {
+    width: 64px;
+    height: 64px;
+    font-size: 23px;
+  }
+  #page-account .acct-avatar-edit {
+    width: 26px;
+    height: 26px;
+    font-size: 10px;
+  }
+  #page-account .acct-hero-main {
+    min-width: 0;
+    flex: 1 1 200px;
+  }
+  #page-account .acct-hero-main h1 {
+    font-size: 1.45rem;
+  }
+  #page-account .acct-hero-inner > .btn-ghost {
+    width: 100%;
+    justify-content: center;
+    margin-top: 2px;
+  }
+  #page-account .acct-fav-grid {
+    grid-template-columns: 1fr;
+  }
+  #page-account .acct-card {
+    padding: 20px 18px;
+  }
+  #page-account .acct-badges {
+    padding: 20px 16px;
+  }
+  #page-account .acct-gate {
+    margin: 5vh auto;
+    padding: 36px 22px;
+  }
+  #page-account .acct-sections {
+    gap: 22px;
+    margin-top: 22px;
+  }
+  #page-account .acct-leaf.l2 {
+    display: none;
+  }
+  #page-account .acct-cloud {
+    filter: blur(18px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #page-account .acct-cloud,
+  #page-account .acct-leaf,
+  #page-account .acct-trail,
+  #page-account .acct-pin-pulse {
+    animation: none;
+  }
+  #page-account .acct-fav-card,
+  #page-account .afc-media img,
+  #page-account .ab-medal::before {
+    transition: none;
+  }
 }
 
 /* Checkout: khối lưu hồ sơ */
@@ -958,16 +1721,16 @@
 @media (max-width: 900px) {
   .nav-account {
     display: none;
-  } /* mobile dùng #mm-auth-btn trong drawer */
-  .acct-grid {
-    grid-template-columns: 1fr;
   }
+  /* .acct-grid {
+    grid-template-columns: 1fr;
+  } */
 }
 @media (max-width: 640px) {
   .auth-modal {
     padding: 22px 18px;
   }
-  .acct-hero-inner {
+  /* .acct-hero-inner {
     gap: 14px;
   }
   .acct-avatar {
@@ -978,11 +1741,11 @@
   .acct-gate {
     margin: 5vh auto;
     padding: 34px 20px;
-  }
+  } */
 }
 @media (prefers-reduced-motion: reduce) {
   .nav-auth-skeleton,
-  .acct-skel {
+  #page-account .acct-skel {
     animation: none;
   }
   .nav-acct-menu {
@@ -1023,4 +1786,115 @@
   padding: 1px 6px;
   border-radius: 4px;
   color: var(--earth-deep);
+}
+
+/* ---------- PHASE 2: AVATAR UPLOAD (Account + navbar avatar) ---------- */
+#page-account .acct-avatar-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.nav-acct-avatar {
+  position: relative;
+  overflow: hidden;
+}
+.nav-acct-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#page-account .acct-avatar-panel {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding: 16px 18px;
+  background: var(--acct-white, #fff);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ocean);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+}
+#page-account .aap-preview {
+  width: 84px;
+  height: 84px;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--sand);
+  box-shadow: var(--shadow-1);
+  background: var(--sand-soft);
+}
+#page-account .aap-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+#page-account .aap-main {
+  flex: 1;
+  min-width: 200px;
+}
+#page-account .aap-main strong {
+  display: block;
+  font-size: 14px;
+  color: var(--forest);
+}
+#page-account .aap-meta {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+#page-account .aap-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#page-account .aap-actions .cf-submit {
+  height: 44px;
+}
+#page-account .acct-avatar-panel .form-status {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  border-radius: 10px;
+}
+#page-account .acct-avatar-panel .form-status:not(:empty) {
+  padding: 8px 12px;
+}
+#page-account .acct-avatar-panel .form-status.err {
+  background: rgba(192, 86, 59, 0.12);
+  color: #a0432c;
+}
+#page-account .acct-avatar-panel .form-status.info {
+  background: rgba(23, 63, 55, 0.06);
+  color: var(--forest);
+}
+#page-account .acct-avatar-panel .form-status.ok {
+  background: rgba(67, 141, 131, 0.16);
+  color: var(--forest);
+}
+@media (max-width: 640px) {
+  #page-account .acct-avatar-panel {
+    gap: 12px;
+    padding: 14px;
+  }
+  #page-account .aap-preview {
+    width: 64px;
+    height: 64px;
+  }
+  #page-account .aap-actions {
+    width: 100%;
+  }
+  #page-account .aap-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
 }
