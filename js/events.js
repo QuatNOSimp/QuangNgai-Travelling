@@ -69,6 +69,15 @@ const Events = {
         case "account-retry-profile":
           AccountPage.reloadProfile();
           break;
+        case "account-avatar":
+          AccountPage.pickAvatar();
+          break;
+        case "avatar-confirm":
+          AccountPage.uploadAvatar();
+          break;
+        case "avatar-cancel":
+          AccountPage.cancelAvatar();
+          break;
         case "account-edit-nav":
           AccountPage.pendingEdit = true;
           Menu.close();
@@ -151,7 +160,11 @@ const Events = {
           Modal.close();
           break;
         case "fav-toggle":
+          if (t.matches(".fav-btn")) e.preventDefault();
           Favorites.toggle(id);
+          // Đang ở trang tài khoản → render lại để danh sách yêu thích cập nhật ngay
+          if (Router.current === "account" && Pages.built.account)
+            AccountPage.render();
           break;
         case "share":
           Share.do(t.dataset.title || "Quảng Ngãi");
@@ -428,6 +441,9 @@ const Events = {
     });
     document.addEventListener("change", (e) => {
       const k = e.target.dataset.change;
+      if (k === "avatar-file") {
+        AccountPage.onAvatarFile(e.target);
+      }
       if (k === "explore-sort") {
         ExplorePage.state.sort = e.target.value;
         ExplorePage.update();
@@ -487,6 +503,15 @@ const Events = {
           el.hidden = true;
           const fb = $("#checkout-qr-fallback");
           if (fb) fb.hidden = false;
+          return;
+        }
+        if (
+          el &&
+          el.tagName === "IMG" &&
+          (el.classList.contains("acct-avatar-img") ||
+            el.classList.contains("nav-acct-img"))
+        ) {
+          el.style.display = "none";
           return;
         }
         if (el && el.tagName === "IMG" && !el.dataset.fb) {
