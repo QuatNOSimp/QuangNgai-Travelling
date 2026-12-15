@@ -118,12 +118,6 @@ const Events = {
           ShopPage.state.query = "";
           ShopPage.update();
           break;
-        case "social":
-          Toast.show(
-            "Kênh " + t.dataset.network + " chính thức đang được cập nhật.",
-            "info",
-          );
-          break;
         case "retry-boot":
           location.reload();
           break;
