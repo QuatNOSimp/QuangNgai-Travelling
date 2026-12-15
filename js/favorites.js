@@ -30,11 +30,20 @@ const Favorites = {
     $$('[data-action="fav-toggle"][data-id="' + id + '"]').forEach((b) => {
       const on = this.has(id);
       b.classList.toggle("active", on);
-      b.innerHTML =
-        '<i class="' +
-        (on ? "fa-solid" : "fa-regular") +
-        ' fa-heart"></i> ' +
-        (on ? "Đã lưu" : "Lưu yêu thích");
+      const checkbox = b.querySelector(".fav-hidden-checkbox");
+      if (checkbox) {
+        checkbox.checked = on;
+        b.setAttribute(
+          "aria-label",
+          on ? "Bỏ yêu thích" : "Thêm vào yêu thích",
+        );
+      } else {
+        b.innerHTML =
+          '<i class="' +
+          (on ? "fa-solid" : "fa-regular") +
+          ' fa-heart"></i> ' +
+          (on ? "Đã lưu" : "Lưu yêu thích");
+      }
     });
   },
 };
