@@ -564,15 +564,10 @@
     opacity: 0;
     pointer-events: none;
   }
-  /* Bàn phím / SR focus vào thanh đang ẩn → hiện lại: không mất lối điều hướng */
   .bnav.bnav-hidden:focus-within {
     transform: none;
     opacity: 1;
     pointer-events: auto;
-  }
-  body[data-route="map"] .bnav,
-  body[data-ai-route="map"] .bnav {
-    display: none;
   }
   /* Khung chat (z 945) thấp hơn thanh → ẩn thanh khi chat mở để không đè panel */
   body.ai-open .bnav,
