@@ -302,7 +302,17 @@ const Navbar = {
       if (bnav) bnav.classList.remove("bnav-hidden");
     } else {
       const dy = y - (this._lastY || 0);
-      if (y < 100 || Router.current === "map") {
+      if (Router.current === "map") {
+        nav.classList.remove("nav-hidden");
+        if (bnav) {
+          const stage = $(".map-stage");
+          const clear =
+            !!stage &&
+            stage.getBoundingClientRect().bottom <= window.innerHeight - 120;
+          bnav.classList.toggle("bnav-hidden", !clear);
+        }
+        this._lastY = y;
+      } else if (y < 100) {
         nav.classList.remove("nav-hidden");
         if (bnav) bnav.classList.remove("bnav-hidden");
         this._lastY = y;
