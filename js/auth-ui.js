@@ -611,6 +611,11 @@ const AuthUI = {
           '">' +
           '<span class="nav-acct-avatar">' +
           esc(Auth.initials()) +
+          (Auth.avatarUrl()
+            ? '<img class="nav-acct-img" src="' +
+              esc(Auth.avatarUrl()) +
+              '" alt="" decoding="async">'
+            : "") +
           "</span>" +
           '<span class="nav-acct-name">' +
           esc(name) +
