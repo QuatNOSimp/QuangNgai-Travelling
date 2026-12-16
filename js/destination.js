@@ -70,7 +70,7 @@ const DestinationPage = {
       '<div class="page-body"><div class="container dd-grid">' +
       '<div class="dd-main">' +
       '<div class="dd-actions">' +
-      '<label class="fav-btn fav-bookmark-toggle' +
+      '<label class="fav-btn fav-heart-toggle' +
       (favOn ? " active" : "") +
       '" for="fav-checkbox-' +
       esc(d.id) +
@@ -81,15 +81,11 @@ const DestinationPage = {
       '">' +
       '<input type="checkbox" id="fav-checkbox-' +
       esc(d.id) +
-      '" class="fav-hidden-checkbox"' +
+      '" class="fav-heart-checkbox"' +
       (favOn ? " checked" : "") +
       " />" +
-      '<span class="fav-ripple-ring"></span>' +
-      '<span class="fav-bookmark-shadow">' +
-      '<span class="fav-bookmark-shape">' +
-      '<span class="fav-bookmark-inner"></span>' +
-      '<span class="fav-highlight-sweep"></span>' +
-      "</span></span></label>" +
+      '<span class="fav-heart-symbol" aria-hidden="true">❤</span>' +
+      "</label>" +
       '<button type="button" class="btn btn-line btn-sm" data-action="share" data-title="' +
       esc(d.name) +
       '"><i class="fa-solid fa-share-nodes"></i> Chia sẻ</button>' +
