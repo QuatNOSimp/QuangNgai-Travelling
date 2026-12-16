@@ -21,22 +21,28 @@ const Favorites = {
   toggle(id) {
     if (this.has(id)) {
       this.list = this.list.filter((x) => x !== id);
-      Toast.show("Đã bỏ lưu yêu thích.", "info");
     } else {
       this.list.push(id);
-      Toast.show("Đã lưu vào yêu thích (demo trên trình duyệt).", "success");
     }
     this.save();
     $$('[data-action="fav-toggle"][data-id="' + id + '"]').forEach((b) => {
       const on = this.has(id);
       b.classList.toggle("active", on);
-      const checkbox = b.querySelector(".fav-hidden-checkbox");
+      const checkbox = b.querySelector(".fav-heart-checkbox");
       if (checkbox) {
         checkbox.checked = on;
         b.setAttribute(
           "aria-label",
           on ? "Bỏ yêu thích" : "Thêm vào yêu thích",
         );
+        b.classList.remove("is-liked-animating");
+        if (on) {
+          void b.offsetWidth;
+          b.classList.add("is-liked-animating");
+          window.setTimeout(() => {
+            b.classList.remove("is-liked-animating");
+          }, 1000);
+        }
       } else {
         b.innerHTML =
           '<i class="' +
