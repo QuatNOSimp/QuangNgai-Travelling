@@ -61,6 +61,16 @@
   .duo-panel {
     min-height: 400px;
   }
+  .duo-tag {
+    top: 18px;
+    left: 18px;
+    writing-mode: horizontal-tb;
+    letter-spacing: 0.22em;
+    white-space: nowrap;
+  }
+  .duo-body {
+    padding: 64px 18px 22px;
+  }
   .duo-panel:hover {
     flex: 1;
   }
