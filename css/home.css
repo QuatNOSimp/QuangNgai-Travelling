@@ -3,6 +3,7 @@
   position: relative;
   min-height: 100vh;
   min-height: 100svh;
+  padding-top: var(--nav-h);
   display: flex;
   align-items: flex-end;
   color: var(--paper);
@@ -36,8 +37,13 @@
   position: relative;
   z-index: 3;
   width: min(1400px, 100% - 48px);
+  min-height: calc(100vh - var(--nav-h));
+  min-height: calc(100svh - var(--nav-h));
   margin-inline: auto;
   padding-bottom: 130px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 .hero-kicker {
   margin-bottom: 10px;
