@@ -90,6 +90,9 @@
   justify-content: center;
   margin-top: 40px;
 }
+.load-more-wrap[hidden] {
+  display: none;
+}
 .empty-state {
   text-align: center;
   padding: 70px 20px;
