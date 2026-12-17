@@ -73,12 +73,9 @@
   right: 18px;
 }
 .lb-count {
-  position: absolute;
-  bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
+  display: block;
   color: var(--sand);
   font-size: 13px;
   letter-spacing: 0.1em;
+  margin-top: 8px;
 }
