@@ -1,0 +1,115 @@
+/* ---------- PHASE 2 - MOBILE APP EXPERIENCE ---------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (max-width: 900px) {
+  body.has-bottom-nav {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn,
+  .chip,
+  .icon-x,
+  .modal-close,
+  .map-sheet-handle,
+  .bnav-link {
+    touch-action: manipulation;
+  }
+
+  .btn,
+  .chip,
+  .icon-x,
+  .modal-close {
+    min-height: 44px;
+  }
+
+  .map-stage {
+    height: 100vh;
+    height: 100svh;
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .map-side {
+    height: min(74dvh, 680px);
+  }
+
+  .map-sheet-handle {
+    height: 44px;
+    cursor: grab;
+  }
+
+  .map-sheet-handle:active {
+    cursor: grabbing;
+  }
+
+  body:has(#map-shell.sheet-open) .bnav,
+  body:has(#map-shell.route-open) .bnav {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(0, 12px, 0);
+  }
+
+  #modal-root {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal {
+    width: 100%;
+    max-height: calc(92dvh - env(safe-area-inset-bottom, 0px));
+    border-radius: 22px 22px 0 0;
+    transform: translate3d(0, 100%, 0);
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #modal-root.open .modal {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .modal-close {
+    top: max(14px, env(safe-area-inset-top, 0px));
+    right: 14px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .modal-actions {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .modal-body,
+  .mh-content,
+  .mp-info,
+  .login-modal {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .map-route {
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(62dvh - env(safe-area-inset-bottom, 0px));
+  }
+
+  .cart-drawer {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+@media (max-width: 360px) {
+  .map-side {
+    height: 78dvh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal,
+  .map-side,
+  body:has(#map-shell.sheet-open) .bnav,
+  body:has(#map-shell.route-open) .bnav {
+    transition: none;
+  }
+}
