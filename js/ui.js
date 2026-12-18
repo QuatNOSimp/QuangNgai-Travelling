@@ -143,6 +143,28 @@ const Modal = {
     const c = root.querySelector(".modal-close");
     if (c) c.focus();
   },
+  trap(e) {
+    const root = $("#modal-root");
+    const modal = root && root.querySelector(".modal");
+    if (!modal) return;
+    const focusable = $$(
+      'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      modal,
+    ).filter((el) => el.getClientRects().length);
+    if (!focusable.length) {
+      e.preventDefault();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  },
   close(instant) {
     if (!this.isOpen) return;
     this.isOpen = false;
