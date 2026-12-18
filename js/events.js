@@ -362,7 +362,7 @@ const Events = {
           MapPage.toggleSidebar();
           break;
         case "map-sheet-toggle":
-          $("#map-shell").classList.toggle("sheet-open");
+          MobileApp.toggleMapSheet();
           break;
         case "map-retry":
           MapPage.retry();
@@ -479,6 +479,8 @@ const Events = {
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Tab" && Menu.isOpen) Menu.trap(e);
+      else if (e.key === "Tab" && Modal.isOpen) Modal.trap(e);
+      else if (e.key === "Tab" && Cart.isOpen) Cart.trap(e);
       if (e.key === "Escape") {
         if (Lightbox.isOpen) Lightbox.close();
         else {
