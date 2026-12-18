@@ -20,6 +20,12 @@
   display: none;
 }
 
+@media (min-width: 901px) {
+  .pwa-install-btn {
+    display: none;
+  }
+}
+
 body.pwa-install-visible,
 body.pwa-update-visible {
   padding-bottom: 150px;
