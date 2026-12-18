@@ -15,6 +15,7 @@ const PWA = {
   waitingForController: false,
   isIOS: false,
   isInstalled: false,
+  isDesktop: false,
 
   init() {
     this.installButton = $("#pwa-install-btn");
@@ -28,6 +29,7 @@ const PWA = {
     this.updateDismiss = $("#pwa-update-dismiss");
 
     this.isIOS = this.detectIOS();
+    this.isDesktop = window.matchMedia("(min-width: 901px)").matches;
     this.isInstalled =
       this.detectStandalone() || this.readStorage("qn_pwa_installed") === "true";
     this.bind();
@@ -118,6 +120,11 @@ const PWA = {
       return;
     }
 
+    if (this.isDesktop) {
+      this.hideInstallButton();
+      return;
+    }
+
     const canInstall = this.isIOS || Boolean(this.deferredPrompt);
     if (canInstall) {
       this.showInstallButton();
@@ -153,7 +160,7 @@ const PWA = {
     if (
       this.isInstalled ||
       (!this.isIOS && !this.deferredPrompt) ||
-      this.bannerDismissed()
+      (!this.isDesktop && this.bannerDismissed())
     ) {
       return;
     }
@@ -169,10 +176,12 @@ const PWA = {
   },
 
   dismissInstallBanner() {
-    this.writeStorage(
-      "qn_pwa_install_banner_dismissed",
-      String(Date.now()),
-    );
+    if (!this.isDesktop) {
+      this.writeStorage(
+        "qn_pwa_install_banner_dismissed",
+        String(Date.now()),
+      );
+    }
     this.hideInstallBanner();
   },
 
