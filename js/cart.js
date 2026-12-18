@@ -1,6 +1,8 @@
 "use strict";
 /* ---------- CART (DEMO + localStorage) ---------- */
 const Cart = {
+  isOpen: false,
+  lastFocus: null,
   items: [],
   load() {
     try {
@@ -147,14 +149,52 @@ const Cart = {
     if (btn) btn.disabled = !this.items.length;
   },
   open() {
+    if (!this.isOpen) this.lastFocus = document.activeElement;
     this.render();
-    $("#cart-drawer").classList.add("open");
+    const drawer = $("#cart-drawer");
+    drawer.classList.add("open");
+    drawer.removeAttribute("inert");
+    drawer.setAttribute("aria-hidden", "false");
     $("#cart-backdrop").classList.add("open");
     document.body.classList.add("cart-open");
+    this.isOpen = true;
+    const close = $(".icon-x", drawer);
+    if (close) close.focus({ preventScroll: true });
   },
   close() {
-    $("#cart-drawer").classList.remove("open");
+    if (!this.isOpen) return;
+    const drawer = $("#cart-drawer");
+    drawer.classList.remove("open");
+    drawer.setAttribute("inert", "");
+    drawer.setAttribute("aria-hidden", "true");
     $("#cart-backdrop").classList.remove("open");
     document.body.classList.remove("cart-open");
+    this.isOpen = false;
+    if (this.lastFocus && this.lastFocus.focus) {
+      try {
+        this.lastFocus.focus({ preventScroll: true });
+      } catch (e) {}
+    }
+  },
+  trap(e) {
+    const drawer = $("#cart-drawer");
+    if (!drawer) return;
+    const focusable = $$(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      drawer,
+    ).filter((el) => el.getClientRects().length);
+    if (!focusable.length) {
+      e.preventDefault();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
   },
 };
