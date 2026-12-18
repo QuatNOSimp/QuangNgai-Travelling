@@ -10,6 +10,10 @@ const CONFIG = {
     APP_KEYS.WEB3FORMS_ACCESS_KEY || "YOUR_WEB3FORMS_ACCESS_KEY",
   CART_KEY: "qn_cart_v1",
   FAVORITES_KEY: "qn_favorites_v1",
+  PWA: {
+    SW_URL: "sw.js",
+    SCOPE: "./",
+  },
   DATA_URLS: [
     "data/core.json",
     "data/destinations.json",
@@ -25,7 +29,7 @@ const CONFIG = {
 const ORDER_CONFIG = {
   BANK_BIN: "970436",
   BANK_NAME: "Vietcombank",
-  ACCOUNT_NO: "1057237867 ",
+  ACCOUNT_NO: "1057237867",
   ACCOUNT_NAME: "NGUYEN HUU BAO QUOC",
   QR_TEMPLATE: "compact2",
   SHIPPING_FEE: null, // null = chưa xác định phí vận chuyển (hiển thị "sẽ xác nhận", KHÔNG bịa phí)
