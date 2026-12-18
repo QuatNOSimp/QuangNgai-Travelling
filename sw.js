@@ -1,6 +1,6 @@
 "use strict";
 
-const VERSION = "20261218-2";
+const VERSION = "20261218-3";
 const CACHE_PREFIX = "qnt-pwa-";
 const SHELL_CACHE = CACHE_PREFIX + "shell-" + VERSION;
 const RUNTIME_CACHE = CACHE_PREFIX + "runtime-" + VERSION;
@@ -102,10 +102,16 @@ const APP_SHELL = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(SHELL_CACHE)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .then(() => console.log("[SW] App shell cached:", VERSION)),
+    caches.open(SHELL_CACHE).then(async (cache) => {
+      const results = await Promise.allSettled(
+        APP_SHELL.map((url) => cache.add(url)),
+      );
+      const failed = results
+        .map((r, i) => (r.status === "rejected" ? APP_SHELL[i] : null))
+        .filter(Boolean);
+      if (failed.length) console.warn("[SW] Không cache được:", failed);
+      console.log("[SW] App shell cached:", VERSION);
+    }),
   );
 });
 
@@ -118,8 +124,7 @@ self.addEventListener("activate", (event) => {
           keys
             .filter(
               (key) =>
-                key.startsWith(CACHE_PREFIX) &&
-                !CURRENT_CACHES.includes(key),
+                key.startsWith(CACHE_PREFIX) && !CURRENT_CACHES.includes(key),
             )
             .map((key) => caches.delete(key)),
         ),
@@ -189,8 +194,10 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      networkFirst(request, RUNTIME_CACHE, "./offline.html").catch(
-        () => caches.match("./index.html").then((r) => r || caches.match("./offline.html")),
+      networkFirst(request, RUNTIME_CACHE, "./offline.html").catch(() =>
+        caches
+          .match("./index.html")
+          .then((r) => r || caches.match("./offline.html")),
       ),
     );
     return;
