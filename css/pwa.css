@@ -1,0 +1,228 @@
+.pwa-install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid rgba(247, 245, 239, 0.22);
+  border-radius: 999px;
+  background: rgba(23, 63, 55, 0.9);
+  color: #f7f5ef;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pwa-install-btn[hidden],
+.pwa-install-banner[hidden],
+.pwa-update-banner[hidden] {
+  display: none;
+}
+
+body.pwa-install-visible,
+body.pwa-update-visible {
+  padding-bottom: 150px;
+}
+
+.pwa-install-banner,
+.pwa-update-banner {
+  position: fixed;
+  right: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  z-index: 2500;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: min(520px, calc(100% - 48px));
+  padding: 14px 48px 14px 14px;
+  border: 1px solid rgba(247, 245, 239, 0.18);
+  border-radius: 22px;
+  background: rgba(23, 63, 55, 0.96);
+  color: #f7f5ef;
+  box-shadow: 0 18px 55px rgba(14, 43, 37, 0.34);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.pwa-banner-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  object-fit: cover;
+}
+
+.pwa-banner-copy {
+  min-width: 0;
+}
+
+.pwa-banner-copy strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 15px;
+}
+
+.pwa-banner-copy p {
+  margin: 0;
+  color: rgba(247, 245, 239, 0.72);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.pwa-banner-action {
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #f7f5ef;
+  color: #173f37;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pwa-banner-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(247, 245, 239, 0.1);
+  color: #f7f5ef;
+  cursor: pointer;
+}
+
+.pwa-update-banner {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.pwa-update-banner .pwa-banner-action {
+  margin-right: 2px;
+}
+
+.pwa-ios-modal {
+  padding: 8px 4px 4px;
+  text-align: center;
+}
+
+.pwa-ios-modal h2 {
+  margin: 14px 0 8px;
+  color: #173f37;
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+.pwa-ios-modal > p {
+  margin: 0 0 18px;
+  color: #64756f;
+}
+
+.pwa-ios-icon {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: #173f37;
+  color: #f7f5ef;
+  font-size: 26px;
+}
+
+.pwa-ios-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.pwa-ios-steps li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f3f1eb;
+}
+
+.pwa-ios-steps li > span {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #173f37;
+  color: #f7f5ef;
+  font-weight: 800;
+}
+
+.pwa-ios-steps strong {
+  display: block;
+  color: #173f37;
+}
+
+.pwa-ios-steps p {
+  margin: 3px 0 0;
+  color: #64756f;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+@media (max-width: 900px) {
+  body.pwa-install-visible,
+  body.pwa-update-visible {
+    padding-bottom: calc(var(--bnav-space) + 160px);
+  }
+
+  .pwa-install-btn {
+    width: 38px;
+    padding: 8px;
+    justify-content: center;
+  }
+
+  .pwa-install-btn span {
+    display: none;
+  }
+
+  .pwa-install-banner,
+  .pwa-update-banner {
+    right: 12px;
+    left: 12px;
+    bottom: calc(var(--bnav-space) + 12px);
+    width: auto;
+    padding: 12px 44px 12px 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  .pwa-install-banner,
+  .pwa-update-banner {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .pwa-banner-action {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .pwa-banner-icon {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwa-install-btn,
+  .pwa-banner-action,
+  .pwa-banner-close {
+    transition: none;
+  }
+}
