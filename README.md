@@ -1,121 +1,115 @@
-# QUẢNG NGÃI TOURISM - Giai đoạn 1: Nền tảng giao diện
+# QUẢNG NGÃI TRAVELLING
 
-Website quảng bá du lịch **tỉnh Quảng Ngãi mới** (bao gồm khu vực Kon Tum trước đây,
-sau sắp xếp đơn vị hành chính 2025). Giai đoạn 1 hoàn thiện **trang chủ 9 section**,
-**SPA router**, **design system**, **hệ thống animation** và **responsive** -
-nền tảng để phát triển Google Maps, Supabase Auth, cửa hàng đặc sản và Gemini AI
-ở các giai đoạn sau mà không phải viết lại.
+Website du lịch tỉnh Quảng Ngãi mới (sáp nhập Kon Tum từ 01/07/2025) —
+biển đảo phía Đông, đại ngàn phía Tây. SPA thuần HTML/CSS/JS, hash routing,
+Supabase Auth, MapLibre GL, chatbot AI qua proxy server. Từ Phase 1 là
+Progressive Web App cài được, có offline fallback.
 
-> Thương hiệu "QUẢNG NGÃI TOURISM" và logo là **TEMP** (tạm thời).
-> Hình ảnh hiện dùng URL Unsplash **có chú thích "ảnh minh họa"** - không khẳng định
-> chụp đúng địa danh; sẽ thay bằng tư liệu chính thức. Ảnh lỗi tự động fallback
-> về placeholder SVG thiết kế riêng.
+> Thương hiệu/logo hiện là TEMP. Ảnh địa điểm đang hotlink từ nguồn công khai
+> (có chú thích minh họa); sẽ thay bằng tư liệu chính thức.
 
-## 1. Công nghệ & thư viện
+## 1. Công nghệ
 
-| Thư viện                | Phiên bản | Vai trò                                                          |
-| ----------------------- | --------- | ---------------------------------------------------------------- |
-| Vanilla JS (ES Modules) | -         | Toàn bộ giao diện, không framework                               |
-| Vite                    | ^5.4.8    | Dev server + build (không phải framework UI)                     |
-| anime.js                | ^3.2.2    | Chữ hero, stagger, menu, modal, toast, page transition           |
-| three.js                | ^0.160.0  | Visual 3D trang trí hero (lazy-load, tự tắt trên mobile/máy yếu) |
-| Font Awesome Free       | ^6.5.2    | Icon (self-host qua npm, không CDN)                              |
-| Google Fonts            | -         | Playfair Display + Be Vietnam Pro (đủ dấu tiếng Việt)            |
+- Vanilla JS ES6+ (classic scripts, KHÔNG framework, KHÔNG build step)
+- Supabase (Auth PKCE + profiles + Storage avatars) qua CDN UMD
+- MapLibre GL 4.7.1 (unpkg) + OpenFreeMap Liberty tiles + OpenRouteService
+- Gemini qua Vercel Serverless Function `/api/chat` (key chỉ ở server)
+- Web3Forms (liên hệ + đơn hàng), VietQR (QR chuyển khoản), GTranslate
+- PWA: manifest + Service Worker vanilla (không Workbox)
 
-## 2. Cài đặt & chạy local
+## 2. Cấu trúc
 
-```bash
-npm install
-npm run dev        # http://localhost:5173
-```
+- `index.html` — entry duy nhất, nạp css/_ và js/_ theo thứ tự
+- `js/` — core (app, app-config, navigation/router, events, store, ui),
+  auth (auth, auth-ui, account), map (map-_), AI (ai-_, assistant\*),
+  commerce (cart, checkout, contact), pages (home/explore/shop/...)
+- `css/` — 33 file theo trách nhiệm; token ở variables.css
+- `data/` — core/destinations/itineraries/culture/products (.json)
+- `api/config.js` — phát cấu hình PUBLIC (không chứa secret)
+- `api/chat.js` — proxy Gemini (giữ key server-side)
+- `sw.js`, `manifest.webmanifest`, `offline.html`, `icons/` — PWA
+- `script.js`, `style.css`, `data.json` — DI SẢN, không được nạp (chờ duyệt xóa)
 
-Build & xem thử bản production:
+## 3. Chạy local
 
-```bash
-npm run build      # xuất ra dist/
-npm run preview    # http://localhost:4173 (SPA fallback hoạt động như production)
-```
+Không cần npm install. Cần máy chủ tĩnh (fetch JSON không chạy qua file://):
+npx serve . # hoặc: python -m http.server 8080
+Lưu ý: `/api/config` và `/api/chat` là Vercel Functions — chạy local thuần tĩnh
+sẽ không có key/cấu hình. Để test đầy đủ: `npx vercel dev`.
+Service Worker chỉ hoạt động trên HTTPS hoặc localhost.
 
-Yêu cầu: Node.js >= 18.
+## 4. Biến môi trường (Vercel → Settings → Environment Variables)
 
-## 3. Deploy Vercel
+- SUPABASE_URL, SUPABASE_ANON_KEY (public, phát qua /api/config)
+- ORS_API_KEY, WEB3FORMS_ACCESS_KEY (public theo mô hình dịch vụ)
+- GEMINI_API_KEY (BÍ MẬT — chỉ api/chat.js đọc)
+- GEMINI_MODEL (tùy chọn, mặc định gemini-3.1-flash-lite)
+- CHAT_ALLOWED_ORIGINS (tùy chọn, CSV origin phụ cho /api/chat)
+  Không commit .env / config.js thật (đã .gitignore). Xem config.example.js.
 
-**Cách 1 - Dashboard:** Import repo → Framework preset: **Vite** →
-Build command `npm run build`, Output `dist` → Deploy.
+## 5. Deploy Vercel
 
-**Cách 2 - CLI:**
+Import repo → preset "Other" (không build command, output thư mục gốc).
+Hash routing nên KHÔNG cần rewrite SPA. Thư mục api/ tự thành Functions.
+Đặt đủ env trước khi deploy.
 
-```bash
-npm i -g vercel
-vercel        # preview
-vercel --prod # production
-```
+## 6. PWA & Service Worker
 
-`vercel.json` đã cấu hình:
+- Manifest: manifest.webmanifest (standalone, icon 192/512/maskable).
+- SW đăng ký trong js/pwa.js SAU sự kiện qn:app-ready, chỉ secure context,
+  không đăng ký trong Capacitor (guard window.Capacitor).
+- Cài đặt: nút riêng và banner dùng beforeinstallprompt; iOS dùng hướng dẫn
+  Safari → Share → Add to Home Screen. Trạng thái đóng được nhớ 7 ngày.
+- Cập nhật: SW mới chờ tabs đóng; banner cho phép người dùng cập nhật chủ động.
+- Phiên bản cache: hằng số VERSION trong sw.js — NGUỒN DUY NHẤT.
+  Mỗi lần phát hành thay đổi asset, TĂNG VERSION để dọn cache cũ.
+- Cache: precache (offline.html, manifest, icon) · runtime (CSS/JS,
+  stale-while-revalidate) · images (cache-first, giới hạn 60) ·
+  data JSON (network-first + fallback, giới hạn 10) · HTML (network-first).
+- KHÔNG cache: POST, /api/\*, Supabase, Gemini, ORS, Web3Forms, VietQR,
+  map tiles, mọi request cross-origin (CDN, fonts, ảnh remote).
+- Cập nhật: SW mới chờ tabs đóng (không ép reload); có bản mới → toast
+  "tải lại khi thuận tiện" (1 lần/phiên). Không vòng lặp reload.
 
-- Rewrite `"/((?!api/).*)"` → `/index.html`: mọi route SPA (`/explore`, `/map`, …)
-  refresh/deep-link đều hoạt động.
-- **Loại trừ `/api/*`** khỏi rewrite - serverless functions tương lai không bị
-  nuốt nhầm về index.html.
-- Cache immutable 1 năm cho `/assets/*` (file build đã hash).
+## 7. Offline
 
-## 4. Cấu trúc & kiến trúc
+- Lần đầu cần mạng. Sau đó: mở lại app offline dùng HTML/assets/data đã cache;
+  mất mạng khi chưa cache gì → offline.html.
+- GIỚI HẠN: bản đồ KHÔNG offline đầy đủ (tiles không cache hàng loạt —
+  điều khoản nhà cung cấp + dung lượng). Chỉ đường ORS, đăng nhập, chatbot,
+  đặt hàng, dịch GTranslate cần mạng. Offline map thật sự để Phase 4 (PMTiles).
 
-- **Một file HTML duy nhất** `index.html`. Mọi trang render bằng JS module.
-- `core/router.js`: History API, lazy-load từng page (`import()`), token chống đua,
-  page transition, khôi phục cuộn khi back/forward, 404 riêng, cập nhật title/meta.
-- **Vòng đời page:** mỗi page export `{ title, description, render(ctx), mount(root, ctx) }`;
-  `mount` trả về hàm dispose - router gọi trước khi thay DOM để dọn sạch
-  listener / observer / animation / WebGL (không rò rỉ bộ nhớ).
-- `core/state.js`: store pub/sub tối giản + cấu hình thương hiệu; nội dung trang chủ
-  tách riêng ở `data/homepage.json` (sau này thay bằng Supabase rất dễ).
-- `components/*`: navbar, footer, modal (focus trap), toast, các card tái sử dụng.
-- `animations/*`: page-transition, scroll reveal + parallax + counter, three-scene.
-- CSS tách 8 file theo trách nhiệm; token màu/typography ở `variables.css`.
-- Alias import: `@js`, `@css`, `@img`, `@data` (khai báo trong `vite.config.js`).
+## 8. Gemini backend
 
-### Thêm một route mới (giai đoạn sau)
+Frontend (js/ai-api.js + nhánh buildOwn của assistant-patch.js) → POST /api/chat
+→ Gemini. Body giữ shape generateContent (contents/systemInstruction/
+generationConfig); server whitelist trường, giới hạn 64KB, rate-limit theo IP
+(best-effort per-instance), timeout 25s, không log key/nội dung, không trả
+stack trace. Response passthrough shape Gemini để UI không đổi.
 
-1. Tạo `assets/js/pages/ten-trang.js` export `{ title, render, mount }`.
-2. Đăng ký trong `ROUTES` của `core/router.js`.
-3. (Tuỳ chọn) thêm vào `NAV_LINKS` trong `core/state.js`.
+## 9. Kiểm thử PWA
 
-## 5. Hình ảnh
+DevTools → Application: Manifest (installable), Service Workers (activated),
+Cache Storage (qnt-pwa-\*). Lighthouse chế độ Incognito + PWA.
+Network tab: chatbot chỉ gọi /api/chat, KHÔNG còn generativelanguage.googleapis.com.
+Offline: DevTools → Network → Offline → reload.
+Xóa cache khi dev: Application → Clear storage → Clear site data, hoặc
+tăng VERSION trong sw.js. KHÔNG sửa cache thủ công trong code.
 
-- Nguồn ảnh: Unsplash CDN, khai báo tập trung trong `data/homepage.json`
-  (`image.id` hoặc `image.src`). Mỗi ảnh có alt tiếng Việt + nhãn "ảnh minh họa".
-- Thay ảnh thật: đưa file vào `assets/images/...`, đổi `id` → `src` trong JSON
-  (helper `imgTag` hỗ trợ cả hai), hoặc import để Vite hash & tối ưu.
-- Ảnh tải lỗi → tự thay bằng `assets/images/placeholder.svg` (thiết kế riêng).
+## 10. Chuẩn bị Capacitor (Phase 2)
 
-## 6. Hiệu năng & truy cập
+SW tự tắt khi window.Capacitor tồn tại. Hash routing + đường dẫn tương đối
+đã sẵn sàng cho WebView. Việc còn lại Phase 2: adapter nạp config (thay
+/api/config tuyệt đối), OAuth Google qua Browser plugin + deep link,
+vendor CDN local, GPS/Share/back-button native. KHÔNG tích hợp trong Phase 1.
 
-- Preload + `fetchpriority="high"` ảnh hero; `loading="lazy"` mọi ảnh dưới fold;
-  srcset 3 cỡ; `auto=format` (WebP/AVIF theo trình duyệt).
-- three.js là **chunk lazy riêng**, chỉ khởi động sau first paint qua
-  `requestIdleCallback`, DPR ≤ 1.75, tạm dừng khi khuất/ẩn tab, dispose đầy đủ;
-  mobile / máy yếu / `prefers-reduced-motion` → bỏ qua, nền CSS vẫn đẹp.
-- Skip-link, focus-visible, aria-current, focus trap modal/menu, toast aria-live,
-  nút cảm ứng ≥ 44px, tương phản chữ/nền được kiểm soát bằng token.
-- `prefers-reduced-motion` được tôn trọng ở cả CSS lẫn JS.
+## 11. Mobile app experience (Phase 2)
 
-## 7. Phạm vi giai đoạn
-
-**Đã hoàn thành (GĐ1):** trang chủ 9 section đầy đủ nội dung; navbar trong suốt →
-blur + mobile menu; SPA 8 route + 404 + back/forward + deep link; lọc Đông/Tây +
-tìm kiếm ở Khám phá; lọc nhóm ở Đặc sản; modal chi tiết điểm đến & lịch trình theo
-ngày; modal đăng nhập (giao diện); toast; scroll reveal / parallax / counter /
-marquee / page transition; responsive 360 → 1440+.
-
-**Để dành giai đoạn sau (KHÔNG triển khai ở GĐ1):** Google Maps API & marker thật
-(GĐ2), Supabase Auth / đăng nhập Google thật (GĐ2), lưu địa điểm & lịch trình (GĐ2),
-database, giỏ hàng / giá / thanh toán (GĐ3), Web3Forms (GĐ3), Gemini chatbot thật
-(GĐ4), QR chuyển khoản, hệ thống dịch thuật Anh-Việt đầy đủ.
-
-Các chức năng chưa mở đều có **trạng thái placeholder trung thực** và phản hồi
-toast rõ ràng - không mô phỏng giao dịch, không nút chết, không `href="#"`.
-
-## 8. Biến môi trường
-
-Xem `.env.example`. GĐ1 không cần `.env`. Tuyệt đối không đưa API key bí mật
-(Gemini) vào frontend - key đó chỉ dùng phía server `/api` ở GĐ4.
+- Bottom navigation đồng bộ active-state và route detail.
+- Safe area cho màn hình, modal, map route và drawer.
+- Modal mobile dùng bottom-sheet; drawer giỏ hàng có focus trap và
+  `aria-hidden`/`inert`.
+- Bottom sheet bản đồ đồng bộ `aria-expanded`, ẩn bottom navigation khi sheet
+  hoặc route panel đang mở.
+- Map stage dùng dynamic viewport trên mobile; touch target tối thiểu 44px.
+- `mobile-app.js` đồng bộ route và trạng thái sheet, không thay đổi router.
