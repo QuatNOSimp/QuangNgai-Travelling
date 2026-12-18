@@ -12,6 +12,24 @@
       content="Khám phá tỉnh Quảng Ngãi mới: biển đảo Lý Sơn, Sa Huỳnh, Mỹ Khê và đại ngàn Măng Đen, Kon Tum. Bản đồ, lịch trình, đặc sản và cảm hứng du lịch miền di sản."
     />
     <meta name="theme-color" content="#173F37" />
+    <meta name="application-name" content="QuangNgai Travelling" />
+    <!-- PWA (Phase 1) -->
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta
+      name="apple-mobile-web-app-title"
+      content="QuangNgai Travelling"
+    />
+    <meta name="msapplication-TileColor" content="#173F37" />
+    <meta
+      name="msapplication-TileImage"
+      content="./icons/icon-512.png"
+    />
     <meta
       property="og:title"
       content="Quảng Ngãi - Chạm vào vẻ đẹp miền di sản"
@@ -29,12 +47,12 @@
       rel="icon"
       type="image/png"
       sizes="32x32"
-      href="./images/logo.png?v=20261213"
+      href="./icons/favicon-32.png"
     />
     <link
       rel="apple-touch-icon"
       sizes="180x180"
-      href="./images/logo.png?v=20261213"
+      href="./icons/apple-touch-icon.png"
     />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -71,6 +89,7 @@
     <link rel="stylesheet" href="css/variables.css" />
     <link rel="stylesheet" href="css/reset.css" />
     <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pwa.css" />
     <link rel="stylesheet" href="css/loader.css" />
     <link rel="stylesheet" href="css/intro.css" />
     <link rel="stylesheet" href="css/navbar.css" />
@@ -96,6 +115,7 @@
     <link rel="stylesheet" href="css/about-culture.css" />
     <link rel="stylesheet" href="css/responsive-pages.css" />
     <link rel="stylesheet" href="css/map.css" />
+    <link rel="stylesheet" href="css/mobile-app.css" />
     <link rel="stylesheet" href="css/motion-overrides.css" />
     <link rel="stylesheet" href="css/checkout.css" />
     <link rel="stylesheet" href="css/account.css" />
@@ -113,6 +133,7 @@
     <script src="js/utils.js" defer></script>
     <script src="js/store.js" defer></script>
     <script src="js/ui.js" defer></script>
+    <script src="js/pwa.js" defer></script>
     <script src="js/templates.js" defer></script>
     <script src="js/translator.js" defer></script>
     <script src="js/cart.js" defer></script>
@@ -144,6 +165,7 @@
     <script src="js/ai-map.js" defer></script>
     <script src="js/assistant.js" defer></script>
     <script src="js/app.js" defer></script>
+    <script src="js/mobile-app.js" defer></script>
     <script src="js/intro.js" defer></script>
     <script src="js/assistant-patch.js" defer></script>
     <script
@@ -290,6 +312,16 @@
           <div class="nav-account" id="nav-account">
             <span class="nav-auth-skeleton" aria-hidden="true"></span>
           </div>
+          <button
+            type="button"
+            id="pwa-install-btn"
+            class="pwa-install-btn"
+            aria-label="Cài đặt QuangNgai Travelling"
+            hidden
+          >
+            <i class="fa-solid fa-download" aria-hidden="true"></i>
+            <span id="pwa-install-btn-label">Cài đặt ứng dụng</span>
+          </button>
           <button
             type="button"
             id="menu-btn"
@@ -658,7 +690,13 @@
       class="drawer-backdrop"
       data-action="cart-close"
     ></div>
-    <aside id="cart-drawer" class="cart-drawer" aria-label="Giỏ hàng demo">
+    <aside
+      id="cart-drawer"
+      class="cart-drawer"
+      aria-label="Giỏ hàng demo"
+      aria-hidden="true"
+      inert
+    >
       <div class="cart-head">
         <h3><i class="fa-solid fa-bag-shopping"></i> Giỏ hàng demo</h3>
         <button
@@ -701,6 +739,75 @@
     </aside>
 
     <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+    <aside
+      id="pwa-install-banner"
+      class="pwa-install-banner"
+      aria-label="Đề xuất cài đặt ứng dụng"
+      hidden
+    >
+      <img
+        class="pwa-banner-icon"
+        src="icons/icon-192.png"
+        alt=""
+        width="52"
+        height="52"
+      />
+      <div class="pwa-banner-copy">
+        <strong>Cài đặt QuangNgai Travelling</strong>
+        <p>Mở nhanh từ màn hình chính và dùng gần giống ứng dụng.</p>
+      </div>
+      <button
+        type="button"
+        id="pwa-install-action"
+        class="pwa-banner-action"
+      >
+        <span id="pwa-install-action-label">Cài đặt ứng dụng</span>
+      </button>
+      <button
+        type="button"
+        id="pwa-install-dismiss"
+        class="pwa-banner-close"
+        aria-label="Đóng đề xuất cài đặt"
+      >
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </aside>
+
+    <aside
+      id="pwa-update-banner"
+      class="pwa-update-banner"
+      aria-label="Có phiên bản ứng dụng mới"
+      hidden
+    >
+      <img
+        class="pwa-banner-icon"
+        src="icons/icon-192.png"
+        alt=""
+        width="52"
+        height="52"
+      />
+      <div class="pwa-banner-copy">
+        <strong>Đã có phiên bản mới</strong>
+        <p>Cập nhật để nhận các thay đổi và sửa lỗi mới nhất.</p>
+      </div>
+      <button
+        type="button"
+        id="pwa-update-action"
+        class="pwa-banner-action"
+      >
+        Cập nhật ngay
+      </button>
+      <button
+        type="button"
+        id="pwa-update-dismiss"
+        class="pwa-banner-close"
+        aria-label="Để cập nhật sau"
+      >
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </aside>
+
     <!-- ===== MOBILE BOTTOM NAVBAR — PHASE 1 (chỉ giao diện) =====
          Phong cách tương tác tham khảo Uiverse.io (akshat-patel28).
          Credit + MIT License đầy đủ ở đầu section 5B trong css/navbar.css.
