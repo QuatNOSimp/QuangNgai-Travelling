@@ -1,6 +1,6 @@
 "use strict";
 
-const VERSION = "20261218-3";
+const VERSION = "20261218-4";
 const CACHE_PREFIX = "qnt-pwa-";
 const SHELL_CACHE = CACHE_PREFIX + "shell-" + VERSION;
 const RUNTIME_CACHE = CACHE_PREFIX + "runtime-" + VERSION;
