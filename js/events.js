@@ -146,6 +146,8 @@ const Events = {
         case "open-destination":
           Menu.close();
           Modal.close(true);
+          if (typeof Gallery3D !== "undefined")
+            Gallery3D.close(true);
           Router.goDetail("destination", id);
           break;
         case "open-itinerary":
@@ -287,6 +289,9 @@ const Events = {
           ExplorePage.syncControls();
           ExplorePage.update();
           break;
+        case "gallery-open":
+          if (typeof Gallery3D !== "undefined") Gallery3D.open();
+          break;
         case "explore-clear":
           ExplorePage.state.query = "";
           ExplorePage.syncControls();
@@ -352,6 +357,16 @@ const Events = {
           MapPage.state.cat = t.dataset.cat;
           MapPage.applyFilter();
           break;
+        case "map-dist":
+          MapPage.setDistance(t.dataset.dist);
+          break;
+        case "map-search-clear": {
+          MapPage.state.query = "";
+          MapPage.applyFilter();
+          const inp = $('[data-input="map-search"]');
+          if (inp) inp.focus();
+          break;
+        }
         case "map-locate":
           MapLocator.locate();
           break;
