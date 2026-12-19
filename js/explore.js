@@ -86,6 +86,7 @@ const ExplorePage = {
       '<option value="east">Khu vực Đông</option><option value="west">Khu vực Tây</option></select></div>' +
       '<div class="view-toggle" role="group" aria-label="Kiểu hiển thị"><button type="button" data-action="explore-view" data-view="grid" class="active" aria-label="Lưới"><i class="fa-solid fa-table-cells"></i></button>' +
       '<button type="button" data-action="explore-view" data-view="list" aria-label="Danh sách"><i class="fa-solid fa-list"></i></button></div>' +
+      '<button type="button" class="btn btn-line btn-sm gallery-3d-entry" data-action="gallery-open" hidden><i class="fa-solid fa-cubes"></i> 3D Gallery</button>' +
       '<button type="button" class="btn btn-line btn-sm filter-toggle" data-action="explore-filters-toggle"><i class="fa-solid fa-sliders"></i> Bộ lọc <span class="filter-count" hidden></span></button></div>' +
       '<div class="explore-filters" id="explore-filters">' +
       '<div class="filter-group"><span class="filter-label">Danh mục</span><div class="chips-row" id="explore-cats">' +
@@ -168,5 +169,6 @@ const ExplorePage = {
   onShow() {
     this.syncControls();
     this.update();
+    if (typeof Gallery3D !== "undefined") Gallery3D.initEntry();
   },
 };
