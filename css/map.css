@@ -1,59 +1,182 @@
-/* ---------- 24b. PHASE 3 - REAL MAP ---------- */
+/* ---------- 24b. MAP — TRAVEL EXPLORER (full-bleed map + floating UI) ---------- */
 .map-stage {
   margin-top: var(--nav-h);
 }
 .map-shell {
   position: relative;
-  display: flex;
   height: 100%;
+  --sheet-peek: 220px;
 }
+.map-shell.gps-warn {
+  --sheet-peek: 264px;
+}
+.map-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+}
+
+/* ===== Dock nổi trái: search + lọc và danh sách trong cùng một box ===== */
 .map-side {
-  flex: none;
-  width: 380px;
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  width: 340px;
+  max-height: calc(100% - 28px);
   display: flex;
   flex-direction: column;
-  background: var(--paper);
-  border-right: 1px solid var(--line);
-  transition: width 0.35s var(--ease);
-  overflow: hidden;
+  gap: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  background: rgba(247, 245, 239, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-2);
   z-index: 25;
 }
-.map-shell.side-collapsed .map-side {
-  width: 0;
-  border-right: 0;
-}
 .map-side-head {
-  padding: 16px 16px 10px;
+  flex: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  flex: none;
+  gap: 9px;
+  padding: 14px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .map-side-head .search-box {
   max-width: none;
   min-width: 0;
 }
+.map-side .search-box input {
+  padding-right: 42px;
+}
+.map-side .search-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  transition: all 0.2s;
+}
+.map-side .search-clear:hover {
+  background: rgba(23, 63, 55, 0.08);
+  color: var(--forest);
+}
+.map-side .search-clear[hidden] {
+  display: none;
+}
+.map-side .search-clear i {
+  position: static;
+  transform: none;
+  font-size: 13px;
+  color: inherit;
+}
+.map-filter-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.map-filter-rows .chips-row,
+.map-dists {
+  gap: 8px;
+}
 .map-cats {
-  max-height: 118px;
+  max-height: 96px;
   overflow: auto;
 }
 .map-cats .chip,
-#map-regions .chip {
+#map-regions .chip,
+.map-dists .chip {
   padding: 6px 12px;
   font-size: 12px;
 }
-.map-side-head .map-count {
-  margin: 0;
+.chip-gps {
+  background: var(--sand-soft);
+  border-color: rgba(189, 121, 84, 0.4);
+  color: var(--earth-deep);
 }
+.chip-gps i {
+  color: var(--earth);
+}
+.map-gps-note {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--earth-deep);
+  background: var(--sand-soft);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.map-gps-note[hidden] {
+  display: none;
+}
+.map-gps-note i {
+  margin-right: 5px;
+  color: var(--earth);
+}
+.gps-retry {
+  font: inherit;
+  font-weight: 700;
+  color: var(--forest);
+  text-decoration: underline;
+  margin-left: 4px;
+}
+.map-count {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.map-count strong {
+  color: var(--earth-deep);
+}
+.map-count em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--ocean);
+}
+/* Danh sách — tự co lại trong cùng box với phần tìm kiếm */
 .map-list {
-  flex: 1;
-  overflow: auto;
-  padding: 4px 12px 16px;
+  flex: 0 0 auto;
+  min-height: 0;
+  overflow: visible;
+  padding: 10px;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  scrollbar-width: thin;
+}
+.map-shell.side-collapsed .map-list {
+  display: none;
+}
+.map-dist-note {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+  padding: 2px 4px 10px;
+}
+.map-dist-note i {
+  color: var(--ocean);
+  margin-right: 5px;
 }
 .map-list-empty {
   text-align: center;
   color: var(--muted);
-  padding: 40px 10px;
+  padding: 34px 10px;
   font-size: 13.5px;
 }
 .map-list-empty i {
@@ -63,16 +186,19 @@
   display: block;
   margin-bottom: 10px;
 }
+.map-list-empty .btn {
+  margin-top: 14px;
+}
 .map-card {
   display: grid;
-  grid-template-columns: 74px 1fr auto;
-  gap: 12px;
+  grid-template-columns: 64px 1fr auto;
+  gap: 10px;
   align-items: center;
   background: #fff;
   border: 1.5px solid transparent;
-  border-radius: var(--r-sm);
-  padding: 10px;
-  margin-bottom: 10px;
+  border-radius: 12px;
+  padding: 9px;
+  margin-bottom: 8px;
   box-shadow: var(--shadow-1);
   cursor: pointer;
   transition:
@@ -81,15 +207,16 @@
 }
 .map-card:hover {
   transform: translateY(-2px);
+  border-color: var(--line);
 }
 .map-card.selected {
   border-color: var(--earth);
 }
 .map-card img {
-  width: 74px;
-  height: 74px;
+  width: 64px;
+  height: 64px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: 9px;
 }
 .mc-body {
   min-width: 0;
@@ -107,32 +234,57 @@
   color: var(--earth-deep);
 }
 .mc-body h3 {
-  font-size: 0.98rem;
-  margin-top: 3px;
+  font-size: 0.95rem;
+  margin-top: 2px;
 }
 .mc-body h3 button {
   text-align: left;
   font: inherit;
   color: inherit;
 }
+.mc-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+.mc-dist {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(67, 141, 131, 0.14);
+  color: var(--forest);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mc-dist i {
+  font-size: 9px;
+  color: var(--ocean);
+}
+.mc-addr {
+  font-size: 11px;
+  color: var(--ocean);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mc-addr i {
+  margin-right: 4px;
+  color: var(--earth);
+}
 .mc-body > p {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--muted);
   margin-top: 3px;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-.mc-addr {
-  display: block;
-  font-size: 11px;
-  color: var(--ocean);
-  margin-top: 4px;
-}
-.mc-addr i {
-  margin-right: 5px;
-  color: var(--earth);
 }
 .mc-go {
   width: 36px;
@@ -149,10 +301,12 @@
   background: var(--earth);
   color: #fff;
 }
+
+/* Tab thu gọn danh sách (giữ data-action map-sidebar-toggle) */
 .map-side-toggle {
   position: absolute;
-  top: 14px;
-  left: 380px;
+  top: 24px;
+  left: 354px;
   z-index: 26;
   width: 30px;
   height: 44px;
@@ -164,11 +318,10 @@
   font-size: 12px;
   display: grid;
   place-items: center;
-  transition: left 0.35s var(--ease);
   box-shadow: var(--shadow-1);
 }
-.map-shell.side-collapsed .map-side-toggle {
-  left: 0;
+.map-side-toggle i {
+  transition: transform 0.3s var(--ease);
 }
 .map-shell.side-collapsed .map-side-toggle i {
   transform: rotate(180deg);
@@ -176,11 +329,8 @@
 .map-sheet-handle {
   display: none;
 }
-.map-canvas-wrap {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-}
+
+/* ===== Loading / error ===== */
 .map-loading,
 .map-error {
   position: absolute;
@@ -221,20 +371,27 @@
     transform: rotate(360deg);
   }
 }
+
+/* ===== Cụm điều khiển nổi phải ===== */
 .map-ctrls {
   position: absolute;
   right: 14px;
-  bottom: 40px;
+  bottom: 34px;
   z-index: 20;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  transition:
+    right 0.35s var(--ease),
+    opacity 0.25s;
 }
 .map-ctrls button {
   width: 44px;
   height: 44px;
   border-radius: 12px;
   background: rgba(247, 245, 239, 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   box-shadow: var(--shadow-1);
   color: var(--forest);
   font-size: 15px;
@@ -249,27 +406,118 @@
 .map-ctrls button.locating i {
   animation: qnSpin 1s linear infinite;
 }
-.map-bbox-note {
+.map-ctrls button.active {
+  color: #2f6fb2;
+}
+.map-ctrls button.active:hover {
+  color: var(--paper);
+}
+.map-ctrls button.denied {
+  color: var(--earth-deep);
+}
+.map-shell.route-open .map-ctrls {
+  right: calc(min(360px, 42%) + 24px);
+}
+
+/* ===== "Quanh bạn" — dải nổi dưới, giữa dock và cụm nút ===== */
+.map-nearby {
   position: absolute;
-  left: 14px;
+  left: 374px;
+  right: 84px;
   bottom: 14px;
   z-index: 15;
-  max-width: 300px;
-  background: rgba(23, 63, 55, 0.9);
-  color: var(--sand);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.map-nearby[hidden] {
+  display: none !important;
+}
+.map-shell.route-open .map-nearby {
+  display: none;
+}
+.mn-title {
+  pointer-events: auto;
   font-size: 11px;
-  line-height: 1.6;
-  padding: 9px 13px;
-  border-radius: 10px;
+  font-weight: 600;
+  color: var(--forest);
+  background: rgba(247, 245, 239, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 4px 11px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-1);
 }
-.map-bbox-note i {
-  margin-right: 6px;
-  color: var(--ocean-soft);
+.mn-title i {
+  color: var(--earth);
+  margin-right: 4px;
 }
-/* Popup */
+.mn-title em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--muted);
+}
+#map-nearby-acc {
+  color: var(--ocean);
+}
+.mn-row {
+  pointer-events: auto;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 4px;
+  scrollbar-width: thin;
+}
+.mn-card {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(247, 245, 239, 0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 6px 12px 6px 6px;
+  box-shadow: var(--shadow-1);
+  cursor: pointer;
+  transition: transform 0.25s var(--ease);
+}
+.mn-card:hover {
+  transform: translateY(-2px);
+}
+.mn-card img {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.mn-body {
+  text-align: left;
+}
+.mn-body strong {
+  display: block;
+  font-size: 12px;
+  color: var(--forest);
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mn-body em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ocean);
+}
+
+/* ===== Popup Travel Explorer ===== */
 .maplibregl-popup-content {
   padding: 0;
-  border-radius: 14px;
+  border-radius: 16px;
   overflow: hidden;
   box-shadow: var(--shadow-2);
   font-family: var(--font-body);
@@ -284,7 +532,7 @@
 }
 .map-pop img {
   width: 100%;
-  height: 120px;
+  height: 130px;
   object-fit: cover;
 }
 .map-pop-body {
@@ -303,12 +551,32 @@
   color: var(--forest);
   margin-top: 4px;
 }
+.map-pop-dist {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(47, 111, 178, 0.12);
+  color: #245a94;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.map-pop-dist[hidden] {
+  display: none;
+}
+.map-pop-dist em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--muted);
+}
 .map-pop-body p {
   font-size: 12.5px;
   color: var(--muted);
   margin-top: 6px;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -318,7 +586,8 @@
   margin-top: 10px;
   flex-wrap: wrap;
 }
-/* User location marker */
+
+/* ===== Marker vị trí người dùng (chấm xanh + pulse nhẹ) ===== */
 .map-user-marker {
   position: relative;
   width: 18px;
@@ -350,7 +619,8 @@
     opacity: 0;
   }
 }
-/* Route panel */
+
+/* ===== Panel chỉ đường (giữ nguyên hook .mr-* cho ORS + chain AI) ===== */
 .map-route {
   position: absolute;
   top: 14px;
@@ -521,37 +791,44 @@
   font-size: 9px;
   margin-left: 3px;
 }
-/* Mobile / tablet */
+
+/* ===== Mobile / tablet: dock → bottom sheet, map vẫn là trung tâm ===== */
 @media (max-width: 900px) {
-  .map-side-toggle,
-  .map-bbox-note {
+  .map-side-toggle {
     display: none;
   }
   .map-side {
-    position: absolute;
+    top: auto;
     left: 0;
     right: 0;
     bottom: 0;
     width: auto;
-    height: 74vh;
-    border-right: 0;
+    max-height: none;
+    gap: 0;
+    background: var(--paper);
     border-radius: 18px 18px 0 0;
     box-shadow: var(--shadow-2);
-    transform: translateY(calc(100% - 212px));
+    overflow-x: hidden;
+    overflow-y: auto;
+    transform: translateY(calc(100% - var(--sheet-peek, 220px)));
     transition: transform 0.45s var(--ease);
   }
   .map-shell.sheet-open .map-side {
     transform: translateY(0);
   }
-  .map-shell.side-collapsed .map-side {
-    width: auto;
+  .map-shell.side-collapsed .map-list {
+    display: block;
   }
   .map-sheet-handle {
+    position: sticky;
+    top: 0;
+    z-index: 2;
     display: grid;
     place-items: center;
     width: 100%;
     height: 24px;
     flex: none;
+    background: var(--paper);
   }
   .map-sheet-handle span {
     width: 44px;
@@ -559,19 +836,86 @@
     border-radius: 4px;
     background: var(--line);
   }
+  .map-side-head {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .map-side .search-box input {
+    font-size: 16px; /* chặn iOS Safari tự zoom khi focus */
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .map-filter-rows {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .map-filter-rows .chips-row {
+    flex: none;
+    flex-wrap: nowrap;
+  }
   .map-cats {
-    max-height: 44px;
+    max-height: none;
+    overflow: visible;
+  }
+  .map-dists {
     flex-wrap: nowrap;
     overflow-x: auto;
-    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .map-dists .chip {
+    flex: none;
+  }
+  .map-list {
+    flex: 0 0 auto;
+    min-height: 0;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    padding: 4px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  .map-card {
+    grid-template-columns: 56px 1fr auto;
+  }
+  .map-card img {
+    width: 56px;
+    height: 56px;
+  }
+  .mc-body > p {
+    display: none;
   }
   .map-ctrls {
-    bottom: 226px;
+    bottom: calc(var(--sheet-peek, 220px) + 14px);
     right: 10px;
   }
   .map-shell.route-open .map-ctrls {
     opacity: 0;
     pointer-events: none;
+    right: 10px;
+  }
+  .map-nearby {
+    left: 10px;
+    right: 128px; /* chừa chỗ cho AI FAB (right 64, bottom 232) */
+    bottom: calc(var(--sheet-peek, 220px) + 12px);
+    align-items: flex-start;
+  }
+  .map-shell.sheet-open .map-nearby {
+    display: none;
+  }
+  .mn-note {
+    display: none;
   }
   .map-canvas-wrap .maplibregl-ctrl-bottom-right {
     bottom: auto;
@@ -590,9 +934,23 @@
   .map-route.open {
     transform: translateY(0);
   }
+  .map-pop img {
+    height: 110px;
+  }
+}
+@media (max-width: 400px) {
+  .mn-body strong {
+    max-width: 110px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .map-user-marker .um-ring {
     animation: none;
+  }
+  .map-side,
+  .map-ctrls,
+  .map-card,
+  .mn-card {
+    transition: none;
   }
 }
