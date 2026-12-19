@@ -13,7 +13,7 @@
     />
     <meta name="theme-color" content="#173F37" />
     <meta name="application-name" content="QuangNgai Travelling" />
-    <!-- PWA (Phase 1) -->
+    <!-- PWA -->
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -21,15 +21,9 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <meta
-      name="apple-mobile-web-app-title"
-      content="QuangNgai Travelling"
-    />
+    <meta name="apple-mobile-web-app-title" content="QuangNgai Travelling" />
     <meta name="msapplication-TileColor" content="#173F37" />
-    <meta
-      name="msapplication-TileImage"
-      content="./icons/icon-512.png"
-    />
+    <meta name="msapplication-TileImage" content="./icons/icon-512.png" />
     <meta
       property="og:title"
       content="Quảng Ngãi - Chạm vào vẻ đẹp miền di sản"
@@ -43,16 +37,17 @@
       property="og:image"
       content="https://images.pexels.com/photos/39090224/pexels-photo-39090224.jpeg?auto=compress&cs=tinysrgb&w=1200"
     />
+    <link rel="icon" type="image/x-icon" href="images/logo.png" />
     <link
       rel="icon"
       type="image/png"
       sizes="32x32"
-      href="./icons/favicon-32.png"
+      href="./icons/favicon-32.png?v=20261218"
     />
     <link
       rel="apple-touch-icon"
       sizes="180x180"
-      href="./icons/apple-touch-icon.png"
+      href="./icons/apple-touch-icon.png?v=20261218"
     />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -109,6 +104,7 @@
     <link rel="stylesheet" href="css/gtranslate.css" />
     <link rel="stylesheet" href="css/responsive-base.css" />
     <link rel="stylesheet" href="css/explore.css" />
+    <link rel="stylesheet" href="css/gallery-3d.css?v=20261218" />
     <link rel="stylesheet" href="css/destination.css" />
     <link rel="stylesheet" href="css/lightbox.css" />
     <link rel="stylesheet" href="css/itinerary-detail.css" />
@@ -141,6 +137,7 @@
     <script src="js/lightbox.js" defer></script>
     <script src="js/home.js" defer></script>
     <script src="js/explore.js" defer></script>
+    <script src="js/gallery-3d.js?v=20261218" defer></script>
     <script src="js/map-style.js" defer></script>
     <script src="js/map-markers.js" defer></script>
     <script src="js/map-locator.js" defer></script>
@@ -166,7 +163,7 @@
     <script src="js/assistant.js" defer></script>
     <script src="js/app.js" defer></script>
     <script src="js/mobile-app.js" defer></script>
-    <script src="js/intro.js" defer></script>
+    <script src="js/intro.js?v=20261218" defer></script>
     <script src="js/assistant-patch.js" defer></script>
     <script
       src="https://cdn.gtranslate.net/widgets/latest/dropdown.js"
@@ -757,11 +754,7 @@
         <strong>Cài đặt QuangNgai Travelling</strong>
         <p>Mở nhanh từ màn hình chính và dùng gần giống ứng dụng.</p>
       </div>
-      <button
-        type="button"
-        id="pwa-install-action"
-        class="pwa-banner-action"
-      >
+      <button type="button" id="pwa-install-action" class="pwa-banner-action">
         <span id="pwa-install-action-label">Cài đặt ứng dụng</span>
       </button>
       <button
@@ -791,11 +784,7 @@
         <strong>Đã có phiên bản mới</strong>
         <p>Cập nhật để nhận các thay đổi và sửa lỗi mới nhất.</p>
       </div>
-      <button
-        type="button"
-        id="pwa-update-action"
-        class="pwa-banner-action"
-      >
+      <button type="button" id="pwa-update-action" class="pwa-banner-action">
         Cập nhật ngay
       </button>
       <button
