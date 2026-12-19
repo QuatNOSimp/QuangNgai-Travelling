@@ -9,10 +9,13 @@ const MapPage = {
     region: "all",
     query: "",
     cat: "all",
+    distance: "all",
     focus: null,
     routeTarget: null,
     selectedId: null,
   },
+  _distCache: null,
+  _lastList: [],
 
   inBounds(lng, lat) {
     const b = MAP_CONFIG.MAX_BOUNDS;
@@ -73,35 +76,41 @@ const MapPage = {
         .join("");
     el.innerHTML =
       '<div class="map-stage"><div class="map-shell" id="map-shell">' +
-      '<aside class="map-side" id="map-side">' +
-      '<button type="button" class="map-sheet-handle" data-action="map-sheet-toggle" aria-label="Mở rộng / thu gọn danh sách"><span></span></button>' +
-      '<div class="map-side-head">' +
-      '<div class="search-box"><i class="fa-solid fa-magnifying-glass"></i>' +
-      '<input type="search" data-input="map-search" placeholder="Tìm địa điểm… (ly son, mang den, thac)" aria-label="Tìm địa điểm"></div>' +
-      '<div class="chips-row" id="map-regions">' +
-      '<button type="button" class="chip active" data-action="map-region" data-region="all">Tất cả</button>' +
-      '<button type="button" class="chip" data-action="map-region" data-region="east"><i class="fa-solid fa-water"></i>Đông</button>' +
-      '<button type="button" class="chip" data-action="map-region" data-region="west"><i class="fa-solid fa-mountain-sun"></i>Tây</button></div>' +
-      '<div class="chips-row map-cats" id="map-cats">' +
-      catChips +
-      "</div>" +
-      '<p class="map-count" id="map-count"></p></div>' +
-      '<div class="map-list" id="map-list"></div></aside>' +
-      '<button type="button" class="map-side-toggle" data-action="map-sidebar-toggle" title="Thu gọn / mở danh sách" aria-label="Thu gọn / mở danh sách"><i class="fa-solid fa-chevron-left"></i></button>' +
       '<div class="map-canvas-wrap">' +
       '<div class="map-canvas" id="map-canvas"></div>' +
       '<div class="map-loading" id="map-loading"><span class="ml-spin"></span><p>Đang tải bản đồ…</p></div>' +
       '<div class="map-error" id="map-error" hidden><i class="fa-solid fa-triangle-exclamation"></i><p id="map-error-msg"></p>' +
       '<button type="button" class="btn btn-dark btn-sm" data-action="map-retry"><i class="fa-solid fa-rotate-left"></i> Thử lại</button></div>' +
+      '<div class="map-nearby" id="map-nearby" hidden></div>' +
       '<div class="map-ctrls">' +
       '<button type="button" data-action="map-zoom" data-step="1" title="Phóng to" aria-label="Phóng to"><i class="fa-solid fa-plus"></i></button>' +
       '<button type="button" data-action="map-zoom" data-step="-1" title="Thu nhỏ" aria-label="Thu nhỏ"><i class="fa-solid fa-minus"></i></button>' +
       '<button type="button" data-action="map-locate" id="map-locate-btn" title="Vị trí của tôi" aria-label="Vị trí của tôi"><i class="fa-solid fa-location-crosshairs"></i></button>' +
       '<button type="button" data-action="map-fullscreen" title="Toàn màn hình" aria-label="Toàn màn hình"><i class="fa-solid fa-expand"></i></button>' +
       '<button type="button" data-action="map-reset" title="Toàn cảnh tỉnh" aria-label="Toàn cảnh tỉnh"><i class="fa-solid fa-rotate-left"></i></button></div>' +
-      '<p class="map-bbox-note"><i class="fa-solid fa-circle-info"></i> Khung nhìn giới hạn theo bounding box (chưa phải ranh giới hành chính chính thức).</p>' +
       '<aside class="map-route" id="map-route" aria-label="Chỉ đường"></aside>' +
-      "</div></div></div>";
+      "</div>" +
+      '<aside class="map-side" id="map-side">' +
+      '<button type="button" class="map-sheet-handle" data-action="map-sheet-toggle" aria-label="Mở rộng / thu gọn danh sách"><span></span></button>' +
+      '<div class="map-side-head">' +
+      '<div class="search-box"><i class="fa-solid fa-magnifying-glass"></i>' +
+      '<input type="search" data-input="map-search" placeholder="Bạn muốn khám phá nơi nào?" aria-label="Tìm địa điểm">' +
+      '<button type="button" class="search-clear" data-action="map-search-clear" aria-label="Xóa tìm kiếm" hidden><i class="fa-solid fa-xmark"></i></button></div>' +
+      '<div class="map-filter-rows">' +
+      '<div class="chips-row" id="map-regions">' +
+      '<button type="button" class="chip active" data-action="map-region" data-region="all">Tất cả</button>' +
+      '<button type="button" class="chip" data-action="map-region" data-region="east"><i class="fa-solid fa-water"></i>Đông</button>' +
+      '<button type="button" class="chip" data-action="map-region" data-region="west"><i class="fa-solid fa-mountain-sun"></i>Tây</button></div>' +
+      '<div class="chips-row map-cats" id="map-cats">' +
+      catChips +
+      "</div></div>" +
+      '<div class="chips-row map-dists" id="map-dists"></div>' +
+      '<p class="map-gps-note" id="map-gps-note" hidden></p>' +
+      '<p class="map-count" id="map-count"></p>' +
+      "</div>" +
+      '<div class="map-list" id="map-list"></div></aside>' +
+      '<button type="button" class="map-side-toggle" data-action="map-sidebar-toggle" title="Thu gọn / mở danh sách" aria-label="Thu gọn / mở danh sách"><i class="fa-solid fa-chevron-up"></i></button>' +
+      "</div></div>";
   },
 
   initMap() {
@@ -266,16 +275,12 @@ const MapPage = {
       source: "qn-boundary",
       paint: { "line-color": "#bd7954", "line-width": 2 },
     });
-    const note = $(".map-bbox-note");
-    if (note)
-      note.innerHTML =
-        '<i class="fa-solid fa-circle-check"></i> Đã nạp ranh giới tỉnh (GeoJSON được cung cấp).';
   },
 
   filtered() {
     const s = this.state,
       q = norm(s.query);
-    return MapMarkers.all().filter((d) => {
+    let list = MapMarkers.all().filter((d) => {
       if (s.region !== "all" && d.region !== s.region) return false;
       if (
         s.cat !== "all" &&
@@ -298,12 +303,39 @@ const MapPage = {
       }
       return true;
     });
+    // Có GPS: tính khoảng cách đường thẳng (Haversine), lọc theo bán kính, sort gần nhất trước
+    this._distCache = new Map();
+    if (MapLocator.hasFix()) {
+      list.forEach((d) => this._distCache.set(d.id, MapLocator.distanceTo(d)));
+      if (s.distance === "5" || s.distance === "10" || s.distance === "20") {
+        const max = parseFloat(s.distance) * 1000;
+        list = list.filter((d) => this._distCache.get(d.id) <= max);
+      }
+      const dist = (d) => {
+        const m = this._distCache.get(d.id);
+        return m == null ? Infinity : m;
+      };
+      list.sort((a, b) => dist(a) - dist(b));
+      if (s.distance === "near") list = list.slice(0, 12);
+    }
+    return list;
+  },
+  distOf(d) {
+    const m = this._distCache ? this._distCache.get(d.id) : null;
+    return m == null ? null : m;
   },
   applyFilter() {
     const list = this.filtered();
+    this._lastList = list;
     if (this.ready) MapMarkers.update(this.map, list);
     this.renderList(list);
-    $("#map-count").innerHTML = "<strong>" + list.length + "</strong> địa điểm";
+    this.renderDistanceChips();
+    this.renderNearby();
+    $("#map-count").innerHTML =
+      "<strong>" +
+      list.length +
+      "</strong> địa điểm" +
+      (MapLocator.hasFix() ? " · <em>gần bạn trước</em>" : "");
     $$("#map-regions .chip").forEach((c) =>
       c.classList.toggle("active", c.dataset.region === this.state.region),
     );
@@ -312,56 +344,197 @@ const MapPage = {
     );
     const inp = $('[data-input="map-search"]');
     if (inp && inp.value !== this.state.query) inp.value = this.state.query;
+    const clr = $(".map-side .search-clear");
+    if (clr) clr.hidden = !this.state.query;
     Translator.scheduleRefresh();
   },
   renderList(list) {
     const wrap = $("#map-list");
+    const hasGps = MapLocator.hasFix();
     if (!list.length) {
+      const radius =
+        this.state.distance === "5" ||
+        this.state.distance === "10" ||
+        this.state.distance === "20"
+          ? this.state.distance
+          : null;
       wrap.innerHTML =
-        '<div class="map-list-empty"><i class="fa-regular fa-compass"></i><p>Không có địa điểm khớp bộ lọc.</p></div>';
+        '<div class="map-list-empty"><i class="fa-regular fa-compass"></i><p>' +
+        (radius && hasGps
+          ? "Không có địa điểm nào trong bán kính " +
+            radius +
+            " km quanh bạn. Thử mở rộng phạm vi lọc."
+          : "Không có địa điểm khớp bộ lọc.") +
+        "</p>" +
+        (radius && hasGps
+          ? '<button type="button" class="btn btn-line btn-sm" data-action="map-dist" data-dist="all">Xem tất cả địa điểm</button>'
+          : "") +
+        "</div>";
       return;
     }
-    wrap.innerHTML = list
-      .map((d) => {
-        const cats = d.categories
-          .slice(0, 2)
-          .map((c) => Store.catName(c))
-          .join(" · ");
-        return (
-          '<article class="map-card' +
-          (this.state.selectedId === d.id ? " selected" : "") +
-          '" data-action="map-marker" data-id="' +
-          esc(d.id) +
+    const note = hasGps
+      ? '<p class="map-dist-note"><i class="fa-solid fa-circle-info"></i> Khoảng cách ước tính theo đường thẳng, không phải quãng đường di chuyển.</p>'
+      : "";
+    wrap.innerHTML =
+      note +
+      list
+        .map((d) => {
+          const cats = d.categories
+            .slice(0, 2)
+            .map((c) => Store.catName(c))
+            .join(" · ");
+          const m = hasGps ? this.distOf(d) : null;
+          return (
+            '<article class="map-card' +
+            (this.state.selectedId === d.id ? " selected" : "") +
+            '" data-action="map-marker" data-id="' +
+            esc(d.id) +
+            '">' +
+            '<img src="' +
+            esc(Store.img(d)) +
+            '" alt="' +
+            esc(d.name) +
+            '" loading="lazy">' +
+            '<div class="mc-body"><span class="mc-cat ' +
+            esc(d.region) +
+            '">' +
+            esc(cats) +
+            "</span>" +
+            '<h3><button type="button" data-action="map-marker" data-id="' +
+            esc(d.id) +
+            '">' +
+            esc(d.name) +
+            "</button></h3>" +
+            '<div class="mc-meta">' +
+            (m != null
+              ? '<span class="mc-dist" title="Khoảng cách ước tính theo đường thẳng"><i class="fa-solid fa-location-arrow"></i>~' +
+                MapLocator.fmtDist(m) +
+                "</span>"
+              : "") +
+            '<span class="mc-addr"><i class="fa-solid fa-location-dot"></i>' +
+            esc(d.address.commune || d.address.localDescription) +
+            "</span></div>" +
+            "<p>" +
+            esc(d.shortDescription) +
+            "</p>" +
+            "</div>" +
+            '<button type="button" class="mc-go" data-action="map-directions" data-id="' +
+            esc(d.id) +
+            '" title="Chỉ đường" aria-label="Chỉ đường tới ' +
+            esc(d.name) +
+            '"><i class="fa-solid fa-diamond-turn-right"></i></button></article>'
+          );
+        })
+        .join("");
+  },
+
+  /* Chip lọc khoảng cách - chỉ hiện khi đã có vị trí thật */
+  renderDistanceChips() {
+    const wrap = $("#map-dists");
+    if (!wrap) return;
+    if (!MapLocator.hasFix()) {
+      wrap.innerHTML =
+        '<button type="button" class="chip chip-gps" data-action="map-locate"><i class="fa-solid fa-location-crosshairs"></i>Bật định vị để lọc gần bạn</button>';
+      return;
+    }
+    const opts = [
+      ["all", "Tất cả"],
+      ["near", "Gần tôi"],
+      ["5", "&lt; 5 km"],
+      ["10", "&lt; 10 km"],
+      ["20", "&lt; 20 km"],
+    ];
+    wrap.innerHTML = opts
+      .map(
+        (o) =>
+          '<button type="button" class="chip' +
+          (this.state.distance === o[0] ? " active" : "") +
+          '" data-action="map-dist" data-dist="' +
+          o[0] +
           '">' +
-          '<img src="' +
-          esc(Store.img(d)) +
-          '" alt="' +
-          esc(d.name) +
-          '" loading="lazy">' +
-          '<div class="mc-body"><span class="mc-cat ' +
-          esc(d.region) +
-          '">' +
-          esc(cats) +
-          "</span>" +
-          '<h3><button type="button" data-action="map-marker" data-id="' +
-          esc(d.id) +
-          '">' +
-          esc(d.name) +
-          "</button></h3>" +
-          "<p>" +
-          esc(d.shortDescription) +
-          "</p>" +
-          '<span class="mc-addr"><i class="fa-solid fa-location-dot"></i>' +
-          esc(d.address.commune || d.address.localDescription) +
-          "</span></div>" +
-          '<button type="button" class="mc-go" data-action="map-directions" data-id="' +
-          esc(d.id) +
-          '" title="Chỉ đường" aria-label="Chỉ đường tới ' +
-          esc(d.name) +
-          '"><i class="fa-solid fa-diamond-turn-right"></i></button></article>'
-        );
-      })
+          o[1] +
+          "</button>",
+      )
       .join("");
+  },
+  setDistance(v) {
+    if (v !== "all" && !MapLocator.hasFix()) {
+      Toast.show("Cần quyền định vị để lọc theo khoảng cách.", "info");
+      MapLocator.locate();
+      return;
+    }
+    this.state.distance = v;
+    this.applyFilter();
+    const list = this._lastList || [];
+    if (v !== "all" && list.length && this.ready) {
+      const b = list.reduce(
+        (acc, d) => acc.extend([d.coordinates.lng, d.coordinates.lat]),
+        new maplibregl.LngLatBounds(),
+      );
+      this._safeFitBounds(b, {
+        padding: this._viewPadding(),
+        duration: REDUCED ? 0 : 900,
+        maxZoom: 12,
+      });
+    }
+  },
+
+  /* "Quanh bạn": 5 địa điểm gần nhất, độc lập với bộ lọc danh sách */
+  renderNearby() {
+    const wrap = $("#map-nearby");
+    if (!wrap) return;
+    if (!MapLocator.hasFix() || Router.current !== "map") {
+      wrap.hidden = true;
+      wrap.innerHTML = "";
+      return;
+    }
+    const near = MapMarkers.all()
+      .map((d) => ({ d: d, m: MapLocator.distanceTo(d) }))
+      .filter((x) => x.m != null)
+      .sort((a, b) => a.m - b.m)
+      .slice(0, 5);
+    if (!near.length) {
+      wrap.hidden = true;
+      wrap.innerHTML = "";
+      return;
+    }
+    wrap.hidden = false;
+    wrap.innerHTML =
+      '<span class="mn-title"><i class="fa-solid fa-compass"></i> Quanh bạn <em id="map-nearby-acc">±' +
+      Math.round(MapLocator.coords.accuracy || 0) +
+      ' m</em><em class="mn-note">≈ đường thẳng</em></span>' +
+      '<div class="mn-row">' +
+      near
+        .map(
+          (x) =>
+            '<button type="button" class="mn-card" data-action="map-marker" data-id="' +
+            esc(x.d.id) +
+            '"><img src="' +
+            esc(Store.img(x.d)) +
+            '" alt="" loading="lazy"><span class="mn-body"><strong>' +
+            esc(x.d.name) +
+            "</strong><em>~" +
+            MapLocator.fmtDist(x.m) +
+            "</em></span></button>",
+        )
+        .join("") +
+      "</div>";
+  },
+
+  onUserLocation() {
+    if (Router.current !== "map") return;
+    this.applyFilter();
+    const pop = $(".map-pop-dist");
+    if (pop && this.state.selectedId) {
+      const d = Store.dest(this.state.selectedId);
+      const m = d ? MapLocator.distanceTo(d) : null;
+      pop.hidden = m == null;
+      if (m != null)
+        pop.innerHTML =
+          '<i class="fa-solid fa-location-arrow"></i> Cách bạn ~' +
+          MapLocator.fmtDist(m) +
+          " <em>· đường thẳng</em>";
+    }
   },
 
   focus(id, fromMap) {
@@ -445,14 +618,21 @@ const MapPage = {
     map.fitBounds(bounds, opts);
   },
 
+  _viewPadding() {
+    const mob = window.matchMedia("(max-width: 900px)").matches;
+    const routeOpen = $("#map-shell").classList.contains("route-open");
+    if (mob) return { top: 60, left: 40, right: 40, bottom: 280 };
+    return {
+      top: 60,
+      left: 396,
+      right: routeOpen ? 400 : 80,
+      bottom: MapLocator.hasFix() ? 110 : 60,
+    };
+  },
   fitRegion(r, animate) {
     if (!this.ready) return;
     const pts = MapMarkers.all().filter((d) => r === "all" || d.region === r);
-    const mob = window.matchMedia("(max-width: 900px)").matches;
-    const routeOpen = $("#map-shell").classList.contains("route-open");
-    const padding = mob
-      ? { top: 60, left: 40, right: 40, bottom: 250 }
-      : { top: 60, left: 60, right: routeOpen ? 400 : 60, bottom: 60 };
+    const padding = this._viewPadding();
 
     if (!pts.length) {
       const cam = MAP_CONFIG.CAMERAS[r] || MAP_CONFIG.CAMERAS.all;
@@ -487,6 +667,7 @@ const MapPage = {
     this.state.region = "all";
     this.state.cat = "all";
     this.state.query = "";
+    this.state.distance = "all";
     MapDirections.close();
     this.clearSelection();
     this.applyFilter();
@@ -531,13 +712,18 @@ const MapPage = {
     if (fid) this.focus(fid);
     if (rid) this.openDirections(rid);
   },
+  onHide() {
+    MapLocator.stop();
+  },
   onShow() {
     requestAnimationFrame(() => {
       if (!this.map) this.initMap();
       if (this.map) {
         this.map.resize();
+        if (this.ready) this.applyFilter();
         this.consumePending();
       }
+      MapLocator.autoStart();
     });
   },
 };
