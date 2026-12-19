@@ -311,6 +311,7 @@ const MapMarkers = {
       .slice(0, 2)
       .map((c) => Store.catName(c))
       .join(" · ");
+    const dist = MapLocator.hasFix() ? MapLocator.distanceTo(d) : null;
     this.popup = new maplibregl.Popup({ maxWidth: "300px", offset: 42 })
       .setLngLat([d.coordinates.lng, d.coordinates.lat])
       .setHTML(
@@ -324,7 +325,17 @@ const MapMarkers = {
           "</span>" +
           "<h3>" +
           esc(d.name) +
-          "</h3><p>" +
+          "</h3>" +
+          '<span class="map-pop-dist" title="Khoảng cách ước tính theo đường thẳng"' +
+          (dist == null ? " hidden" : "") +
+          ">" +
+          (dist != null
+            ? '<i class="fa-solid fa-location-arrow"></i> Cách bạn ~' +
+              MapLocator.fmtDist(dist) +
+              " <em>· đường thẳng</em>"
+            : "") +
+          "</span>" +
+          "<p>" +
           esc(d.shortDescription) +
           "</p>" +
           '<div class="map-pop-actions">' +
