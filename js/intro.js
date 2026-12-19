@@ -16,12 +16,12 @@ Sự kiện phát ra khi xong: window "qn:intro-done" (detail.reason).
   const CFG = Object.assign(
     {
       // Ảnh riêng của bạn: đặt file vào đúng đường dẫn này (khuyến nghị JPG 1600x900, <= 350KB)
-      photoUrl: "images/intro/ly-son.jpg",
+      photoUrl:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRHjRjvLDJiczjiUGQqT0Wfd1uTYhSiUL-qor6LxlNux_g6pN4-GktQbP0&s=10",
       // Dự phòng khi chưa có ảnh riêng: chính ảnh Lý Sơn đang dùng ở hero (data.json). Đặt null để tắt.
       photoFallbackUrl:
         "https://images.pexels.com/photos/39090224/pexels-photo-39090224.jpeg?auto=compress&cs=tinysrgb&w=1600",
-      threeUrl:
-        "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+      threeUrl: "three",
       sessionKey: "qn_intro_seen",
       assetTimeoutMs: 9000,
       sound: true,
