@@ -5,11 +5,13 @@ export default function handler(req, res) {
   const geminiKey = String(process.env.GEMINI_API_KEY || "").trim();
   const orsKey = String(process.env.ORS_API_KEY || "").trim();
   const web3formsKey = String(process.env.WEB3FORMS_ACCESS_KEY || "").trim();
+  const supabaseKey = String(process.env.SUPABASE_ANON_KEY || "").trim();
+  const supabaseUrl = String(process.env.SUPABASE_URL || "").trim();
   const model = String(process.env.GEMINI_MODEL || "").trim();
 
   const config = {
-    SUPABASE_URL: process.env.SUPABASE_URL || "",
-    SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY || "",
+    SUPABASE_ENABLED: Boolean(supabaseKey && supabaseUrl),
+    SUPABASE_URL: "/api/supabase",
     ORS_ENABLED: Boolean(orsKey),
     WEB3FORMS_ENABLED: Boolean(web3formsKey),
     GEMINI_ENABLED: Boolean(geminiKey) && geminiKey.indexOf("DAN_") !== 0,
