@@ -2,7 +2,7 @@
 /* ---------- PHASE 5: SUPABASE AUTH ---------- */
 const AUTH_CONFIG = {
   URL: APP_KEYS.SUPABASE_URL || "",
-  ANON_KEY: APP_KEYS.SUPABASE_ANON_KEY || "",
+  PROXY_KEY: "proxy",
   MIN_PASSWORD: 6, // sàn mặc định của Supabase; policy mạnh hơn do Dashboard quyết định (server trả lỗi, UI hiển thị)
   RESEND_COOLDOWN_MS: 60000,
 };
@@ -24,7 +24,7 @@ const Auth = {
   _signingOut: false,
 
   configured() {
-    return !!(AUTH_CONFIG.URL && AUTH_CONFIG.ANON_KEY);
+    return !!(APP_KEYS.SUPABASE_ENABLED && AUTH_CONFIG.URL);
   },
   redirectBase() {
     return location.origin + location.pathname;
@@ -96,7 +96,7 @@ const Auth = {
       this.disabled = true;
       this.ready = true;
       console.warn(
-        "[auth] Thiếu SUPABASE_URL / SUPABASE_ANON_KEY trong APP_KEYS.",
+        "[auth] Supabase chưa được bật trên máy chủ.",
       );
       this.applyState();
       return;
@@ -105,7 +105,7 @@ const Auth = {
     // MỘT client duy nhất. PKCE để không đụng hash router.
     this.client = window.supabase.createClient(
       AUTH_CONFIG.URL,
-      AUTH_CONFIG.ANON_KEY,
+      AUTH_CONFIG.PROXY_KEY,
       {
         auth: {
           flowType: "pkce",
