@@ -10,6 +10,7 @@ const CONFIG = {
     APP_KEYS.WEB3FORMS_ACCESS_KEY || "YOUR_WEB3FORMS_ACCESS_KEY",
   CART_KEY: "qn_cart_v1",
   FAVORITES_KEY: "qn_favorites_v1",
+  WATCH_LATER_KEY: "qn_watch_later_v1",
   PWA: {
     SW_URL: "sw.js",
     SCOPE: "./",
