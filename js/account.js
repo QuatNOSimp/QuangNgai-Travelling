@@ -43,7 +43,7 @@ const AccountPage = {
         '<div class="container"><div class="acct-gate"><span class="acct-gate-ico"><i class="fa-solid fa-triangle-exclamation"></i></span><h2>Hệ thống tài khoản chưa sẵn sàng</h2><p>' +
         (Auth.configured()
           ? "Không tải được thư viện Supabase (cần Internet). Tải lại trang để thử."
-          : "Quản trị cần thêm SUPABASE_URL và SUPABASE_ANON_KEY vào APP_KEYS trong index.html.") +
+          : "Supabase chưa được bật trên máy chủ.") +
         '</p><button type="button" class="btn btn-dark" data-action="retry-boot"><i class="fa-solid fa-rotate-left"></i> Tải lại</button></div></div>';
       return;
     }
