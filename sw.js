@@ -1,6 +1,6 @@
 "use strict";
 
-const VERSION = "20261218-4";
+const VERSION = "20261220-2";
 const CACHE_PREFIX = "qnt-pwa-";
 const SHELL_CACHE = CACHE_PREFIX + "shell-" + VERSION;
 const RUNTIME_CACHE = CACHE_PREFIX + "runtime-" + VERSION;
@@ -13,12 +13,14 @@ const APP_SHELL = [
   "./index.html",
   "./offline.html",
   "./manifest.webmanifest",
+  "./favicon.ico",
   "./images/logo.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
   "./icons/apple-touch-icon.png",
   "./icons/favicon-32.png",
+  "./icons/favicon.ico",
   "./css/variables.css",
   "./css/reset.css",
   "./css/components.css",
@@ -53,7 +55,6 @@ const APP_SHELL = [
   "./css/assistant-ui.css",
   "./css/pwa.css",
   "./css/mobile-app.css",
-  "./security/config.js",
   "./js/app-config.js",
   "./js/utils.js",
   "./js/store.js",
