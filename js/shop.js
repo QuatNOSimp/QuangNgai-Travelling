@@ -27,7 +27,8 @@ const ShopPage = {
       '<button type="button" class="search-clear" id="shop-clear" data-action="shop-clear" aria-label="Xóa từ khóa" hidden><i class="fa-solid fa-xmark"></i></button></div>' +
       '<div class="select-wrap"><select data-change="shop-sort" aria-label="Sắp xếp">' +
       '<option value="default">Sắp xếp: mặc định</option><option value="price-asc">Giá tăng dần</option>' +
-      '<option value="price-desc">Giá giảm dần</option><option value="name">Tên A → Z</option><option value="name-desc">Tên Z → A</option></select></div></div>' +
+      '<option value="price-desc">Giá giảm dần</option><option value="name">Tên A → Z</option><option value="name-desc">Tên Z → A</option></select></div>' +
+      '<button type="button" class="btn btn-dark shop-3d-entry" data-action="shop-3d-open" hidden><i class="fa-solid fa-cube"></i> Cửa hàng 3D</button></div>' +
       '<div class="chips-row" id="shop-cats">' +
       cats +
       "</div></div></div>" +
@@ -79,5 +80,6 @@ const ShopPage = {
   },
   onShow() {
     this.update();
+    if (typeof Shop3D !== "undefined") Shop3D.initEntry();
   },
 };
