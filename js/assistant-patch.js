@@ -7,9 +7,8 @@
   if (window.__QN_AI_FIX__) return;
   window.__QN_AI_FIX__ = true;
 
-  const KEY = String(APP_KEYS.GEMINI_API_KEY || "").trim();
-  const MODEL = APP_KEYS.GEMINI_MODEL || "gemini-3.5-flash-lite";
-  const KEY_OK = !!KEY && KEY.indexOf("DAN_") !== 0;
+  const MODEL = APP_KEYS.GEMINI_MODEL || "gemini-3.1-flash-lite";
+  const KEY_OK = !!APP_KEYS.GEMINI_ENABLED; // key nằm ở server (/api/chat)
   const ORS_OK =
     ORS_CONFIG.API_KEY && ORS_CONFIG.API_KEY !== "YOUR_ORS_API_KEY";
 
@@ -367,7 +366,7 @@ body.ai-open{overflow:hidden}
     };
     const gate = () => {
       if (!KEY_OK)
-        return "Chưa có API key. Thêm GEMINI_API_KEY vào APP_KEYS (index.html) rồi tải lại trang.";
+        return "Trợ lý chưa được bật trên máy chủ (thiếu GEMINI_API_KEY trong biến môi trường Vercel).";
       if (keyBad)
         return "API key Gemini không hợp lệ/bị hạn chế. Kiểm tra key rồi tải lại trang.";
       if (modelBad)
@@ -1310,7 +1309,7 @@ body.ai-open{overflow:hidden}
         const w = document.createElement("div");
         w.className = "ai-note-line";
         w.textContent =
-          "⚠ Chưa có GEMINI_API_KEY trong APP_KEYS (index.html) — trợ lý chưa thể trả lời cho tới khi có key.";
+          "⚠ Trợ lý chưa được bật trên máy chủ (thiếu GEMINI_API_KEY trong biến môi trường Vercel).";
         $("#ai-body").appendChild(w);
       }
     };
@@ -1827,24 +1826,16 @@ body.ai-open{overflow:hidden}
         const timer = setTimeout(() => ctrl.abort(), 30000);
         let res, data;
         try {
-          res = await fetch(
-            "https://generativelanguage.googleapis.com/v1beta/models/" +
-              encodeURIComponent(MODEL) +
-              ":generateContent",
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "x-goog-api-key": KEY,
-              },
-              body: JSON.stringify({
-                systemInstruction: { parts: [{ text: SYSTEM }] },
-                contents,
-                generationConfig: gen,
-              }),
-              signal: ctrl.signal,
-            },
-          );
+          res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: SYSTEM }] },
+              contents,
+              generationConfig: gen,
+            }),
+            signal: ctrl.signal,
+          });
           data = await res.json().catch(() => null);
         } catch (e) {
           throw { kind: e && e.name === "AbortError" ? "timeout" : "network" };
