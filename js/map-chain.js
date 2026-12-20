@@ -1,9 +1,9 @@
 "use strict";
 /* ---------- ORS CHAIN: gán THÊM method vào MapDirections (không sửa code cũ) ---------- */
 MapDirections.openChain = function (stops) {
-  if (!ORS_CONFIG.API_KEY || ORS_CONFIG.API_KEY === "YOUR_ORS_API_KEY") {
+  if (!ORS_CONFIG.ENABLED) {
     Toast.show(
-      "Chưa cấu hình ORS_API_KEY nên không thể tính tuyến đường.",
+      "Dịch vụ định tuyến chưa được bật trên máy chủ.",
       "info",
     );
     return;
@@ -111,22 +111,17 @@ MapDirections.calcChain = async function () {
   this.aborter = new AbortController();
   const timer = setTimeout(() => this.aborter.abort(), ORS_CONFIG.TIMEOUT_MS);
   try {
-    const res = await fetch(
-      ORS_CONFIG.BASE_URL + "/v2/directions/" + this.profile + "/geojson",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: ORS_CONFIG.API_KEY,
-        },
-        body: JSON.stringify({
-          coordinates: stops.map((s) => s.coords),
-          instructions: false,
-          preference: "recommended",
-        }),
-        signal: this.aborter.signal,
-      },
-    );
+    const res = await fetch(ORS_CONFIG.ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        profile: this.profile,
+        coordinates: stops.map((s) => s.coords),
+        instructions: false,
+        preference: "recommended",
+      }),
+      signal: this.aborter.signal,
+    });
     if (!res.ok) {
       this._chainError(this.httpMessage(res.status));
       return;
