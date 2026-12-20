@@ -1,5 +1,5 @@
 "use strict";
-/* ---------- API: fetch REST, header key, timeout, không log key ---------- */
+/* ---------- API: gọi proxy /api/chat (key ở server), timeout ---------- */
 const AiApi = {
   _ctrl: null,
   async call(payload) {
@@ -11,20 +11,12 @@ const AiApi = {
     );
     let res, data;
     try {
-      res = await fetch(
-        GEMINI_CONFIG.BASE_URL +
-          encodeURIComponent(GEMINI_CONFIG.MODEL) +
-          ":generateContent",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": GEMINI_CONFIG.API_KEY,
-          },
-          body: JSON.stringify(payload),
-          signal: this._ctrl.signal,
-        },
-      );
+      res = await fetch(GEMINI_CONFIG.ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: this._ctrl.signal,
+      });
       data = await res.json().catch(() => null);
     } catch (e) {
       throw { kind: e && e.name === "AbortError" ? "timeout" : "network" };
