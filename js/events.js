@@ -127,6 +127,46 @@ const Events = {
           ShopPage.state.query = "";
           ShopPage.update();
           break;
+        case "shop-3d-open":
+          Shop3D.open();
+          break;
+        case "shop-3d-close":
+        case "shop-3d-fallback":
+          Shop3D.close();
+          break;
+        case "shop-3d-enter":
+          Shop3D.requestPointerLock();
+          break;
+        case "shop-3d-card-close":
+          Shop3D.closeCard();
+          break;
+        case "shop-3d-add":
+          Shop3D.addToCart(id);
+          break;
+        case "shop-3d-fav":
+          Shop3D.toggleFavorite(id);
+          break;
+        case "shop-3d-watch":
+          Shop3D.toggleWatchLater(id);
+          break;
+        case "shop-3d-focus":
+          Shop3D.focusProduct(id);
+          break;
+        case "shop-3d-cart":
+          Cart.open();
+          break;
+        case "shop-3d-settings":
+          Shop3D.toggleSettings();
+          break;
+        case "shop-3d-quality":
+          Shop3D.setQuality(t.dataset.quality);
+          break;
+        case "shop-3d-filter":
+          Shop3D.setCategory(t.dataset.category);
+          break;
+        case "shop-3d-saved":
+          Shop3D.toggleSaved();
+          break;
         case "retry-boot":
           location.reload();
           break;
@@ -448,6 +488,9 @@ const Events = {
           ShopPage.state.query = v;
           ShopPage.update();
         }
+        if (k === "shop-3d-search") {
+          Shop3D.search(v);
+        }
         if (k === "map-search") {
           MapPage.state.query = v;
           MapPage.applyFilter();
@@ -497,6 +540,7 @@ const Events = {
       else if (e.key === "Tab" && Modal.isOpen) Modal.trap(e);
       else if (e.key === "Tab" && Cart.isOpen) Cart.trap(e);
       if (e.key === "Escape") {
+        if (Shop3D.overlay) Shop3D.onEscape();
         if (Lightbox.isOpen) Lightbox.close();
         else {
           Modal.close();
