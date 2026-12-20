@@ -1,32 +1,10 @@
 "use strict";
 /* ---------- PHASE 5: SUPABASE AUTH ---------- */
 const AUTH_CONFIG = {
-  URL: APP_KEYS.SUPABASE_URL
-    ? new URL(APP_KEYS.SUPABASE_URL, location.origin).href
-    : "",
-  PROXY_KEY: "proxy",
+  URL: APP_KEYS.SUPABASE_URL || "",
+  ANON_KEY: APP_KEYS.SUPABASE_ANON_KEY || "",
   MIN_PASSWORD: 6, // sàn mặc định của Supabase; policy mạnh hơn do Dashboard quyết định (server trả lỗi, UI hiển thị)
   RESEND_COOLDOWN_MS: 60000,
-};
-
-const supabaseProxyFetch = async (input, init) => {
-  const source = input instanceof Request ? input : new Request(input, init);
-  const sourceUrl = new URL(source.url);
-  const target =
-    sourceUrl.pathname.replace(/^\/api\/supabase-proxy\/?/, "") +
-    sourceUrl.search;
-  const proxyUrl = new URL("/api/supabase-proxy", location.origin);
-  proxyUrl.searchParams.set("target", target);
-  const body =
-    source.method === "GET" || source.method === "HEAD"
-      ? undefined
-      : await source.clone().arrayBuffer();
-  return fetch(proxyUrl.href, {
-    method: source.method,
-    headers: source.headers,
-    body,
-    redirect: "manual",
-  });
 };
 
 const Auth = {
@@ -46,7 +24,7 @@ const Auth = {
   _signingOut: false,
 
   configured() {
-    return !!(APP_KEYS.SUPABASE_ENABLED && AUTH_CONFIG.URL);
+    return !!(AUTH_CONFIG.URL && AUTH_CONFIG.ANON_KEY);
   },
   redirectBase() {
     return location.origin + location.pathname;
@@ -127,9 +105,8 @@ const Auth = {
     // MỘT client duy nhất. PKCE để không đụng hash router.
     this.client = window.supabase.createClient(
       AUTH_CONFIG.URL,
-      AUTH_CONFIG.PROXY_KEY,
+      AUTH_CONFIG.ANON_KEY,
       {
-        global: { fetch: supabaseProxyFetch },
         auth: {
           flowType: "pkce",
           detectSessionInUrl: true,
