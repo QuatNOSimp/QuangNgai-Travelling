@@ -154,10 +154,10 @@ const MapDirections = {
       );
       return;
     }
-    if (!ORS_CONFIG.API_KEY || ORS_CONFIG.API_KEY === "YOUR_ORS_API_KEY") {
+    if (!ORS_CONFIG.ENABLED) {
       this.setStatus(
         "warn",
-        "Chưa cấu hình API key. Mở script.js và thay ORS_CONFIG.API_KEY bằng key của bạn (đăng ký tại account.heigit.org).",
+        "Dịch vụ định tuyến chưa được bật trên máy chủ.",
       );
       return;
     }
@@ -201,22 +201,17 @@ const MapDirections = {
     this.calls.push(now);
     this.dayCount++;
     try {
-      const res = await fetch(
-        ORS_CONFIG.BASE_URL + "/v2/directions/" + this.profile + "/geojson",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: ORS_CONFIG.API_KEY,
-          },
-          body: JSON.stringify({
-            coordinates: [this.origin.coords, dest],
-            instructions: true,
-            preference: "recommended",
-          }),
-          signal: this.aborter.signal,
-        },
-      );
+      const res = await fetch(ORS_CONFIG.ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          profile: this.profile,
+          coordinates: [this.origin.coords, dest],
+          instructions: true,
+          preference: "recommended",
+        }),
+        signal: this.aborter.signal,
+      });
       if (!res.ok) {
         this.setStatus("err", this.httpMessage(res.status));
         return;
