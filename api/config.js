@@ -2,16 +2,19 @@ export default function handler(req, res) {
   res.setHeader("Content-Type", "application/javascript; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
 
+  const geminiKey = String(process.env.GEMINI_API_KEY || "").trim();
+  const model = String(process.env.GEMINI_MODEL || "").trim();
+
   const config = {
     SUPABASE_URL: process.env.SUPABASE_URL || "",
     SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY || "",
     ORS_API_KEY: process.env.ORS_API_KEY || "",
     WEB3FORMS_ACCESS_KEY: process.env.WEB3FORMS_ACCESS_KEY || "",
-    GEMINI_API_KEY: process.env.GEMINI_API_KEY || "",
-    GEMINI_MODEL: "gemini-3.1-flash-lite",
+    GEMINI_ENABLED: Boolean(geminiKey) && geminiKey.indexOf("DAN_") !== 0,
+    GEMINI_MODEL: /^[A-Za-z0-9._-]{1,64}$/.test(model)
+      ? model
+      : "gemini-3.1-flash-lite", // giữ khớp với api/chat.js
   };
 
-  res.status(200).send(
-    "window.APP_KEYS = " + JSON.stringify(config) + ";"
-  );
+  res.status(200).send("window.APP_KEYS = " + JSON.stringify(config) + ";");
 }
