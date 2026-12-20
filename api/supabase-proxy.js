@@ -51,7 +51,7 @@ export default async function handler(req, res) {
     ? new URL(target, "http://localhost")
     : rawUrl;
   const path = targetUrl.pathname
-    .replace(/^\/api\/supabase\/?/, "")
+    .replace(/^\/api\/supabase-proxy\/?/, "")
     .replace(/^\/+/, "");
   if (!ALLOWED_PREFIXES.some((prefix) => path.startsWith(prefix)))
     return sendError(res, 404, "Endpoint Supabase không được hỗ trợ.");
