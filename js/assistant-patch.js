@@ -9,8 +9,7 @@
 
   const MODEL = APP_KEYS.GEMINI_MODEL || "gemini-3.1-flash-lite";
   const KEY_OK = !!APP_KEYS.GEMINI_ENABLED; // key nằm ở server (/api/chat)
-  const ORS_OK =
-    ORS_CONFIG.API_KEY && ORS_CONFIG.API_KEY !== "YOUR_ORS_API_KEY";
+  const ORS_OK = ORS_CONFIG.ENABLED;
 
   const CSS = `
 .ai-fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:940;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--ocean),var(--forest) 72%);color:var(--sand);font-size:21px;box-shadow:0 12px 32px rgba(14,43,37,.38),inset 0 0 0 1px rgba(232,216,184,.3);transition:transform .3s var(--ease),box-shadow .3s,opacity .25s,right .3s,bottom .3s;-webkit-tap-highlight-color:transparent}
@@ -1490,25 +1489,17 @@ body.ai-open{overflow:hidden}
       MapDirections.aborter = ac;
       const timer = setTimeout(() => ac.abort(), ORS_CONFIG.TIMEOUT_MS);
       try {
-        const res = await fetch(
-          ORS_CONFIG.BASE_URL +
-            "/v2/directions/" +
-            (MapDirections.profile || "driving-car") +
-            "/geojson",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: ORS_CONFIG.API_KEY,
-            },
-            body: JSON.stringify({
-              coordinates: list.map((s) => s.coords),
-              instructions: false,
-              preference: "recommended",
-            }),
-            signal: ac.signal,
-          },
-        );
+        const res = await fetch(ORS_CONFIG.ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            profile: MapDirections.profile || "driving-car",
+            coordinates: list.map((s) => s.coords),
+            instructions: false,
+            preference: "recommended",
+          }),
+          signal: ac.signal,
+        });
         if (!res.ok) {
           out.innerHTML =
             '<div class="co-warn">' +
