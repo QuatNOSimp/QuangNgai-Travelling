@@ -2,10 +2,7 @@
 /* ---------- ORS CHAIN: gán THÊM method vào MapDirections (không sửa code cũ) ---------- */
 MapDirections.openChain = function (stops) {
   if (!ORS_CONFIG.ENABLED) {
-    Toast.show(
-      "Dịch vụ định tuyến chưa được bật trên máy chủ.",
-      "info",
-    );
+    Toast.show("Dịch vụ định tuyến chưa được bật trên máy chủ.", "info");
     return;
   }
   if (!Array.isArray(stops) || stops.length < 2) {
