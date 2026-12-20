@@ -243,11 +243,11 @@ const Assistant = {
       meta: {},
     };
     this.appendAi(msg);
-    if (!GEMINI_CONFIG.API_KEY) {
+    if (!GEMINI_CONFIG.ENABLED) {
       const w = document.createElement("div");
       w.className = "ai-note-line";
       w.textContent =
-        "⚠ Chưa cấu hình GEMINI_API_KEY trong APP_KEYS (index.html) - Thổ Địa chưa thể trả lời cho tới khi có Em.";
+        "⚠ Trợ lý chưa được bật trên máy chủ (thiếu GEMINI_API_KEY trong biến môi trường Vercel) - Thổ Địa chưa thể trả lời.";
       $("#ai-body").appendChild(w);
     }
   },
