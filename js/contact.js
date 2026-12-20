@@ -8,10 +8,7 @@ const ContactForm = {
       e.preventDefault();
       this.submit(f);
     });
-    if (
-      !CONFIG.WEB3FORMS_ACCESS_KEY ||
-      CONFIG.WEB3FORMS_ACCESS_KEY === "YOUR_WEB3FORMS_ACCESS_KEY"
-    ) {
+    if (!CONFIG.WEB3FORMS_ENABLED) {
       $("#form-config-note").hidden = false;
     }
   },
@@ -68,11 +65,10 @@ const ContactForm = {
       this.status("err", "Vui lòng kiểm tra lại các trường được đánh dấu.");
       return;
     }
-    const key = CONFIG.WEB3FORMS_ACCESS_KEY;
-    if (!key || key === "YOUR_WEB3FORMS_ACCESS_KEY") {
+    if (!CONFIG.WEB3FORMS_ENABLED) {
       this.status(
         "warn",
-        "Form chưa được cấu hình Access Key. Mở script.js, thay CONFIG.WEB3FORMS_ACCESS_KEY bằng key của bạn (đăng ký miễn phí tại web3forms.com) để gửi email thật.",
+        "Dịch vụ gửi form chưa được bật trên máy chủ.",
       );
       return;
     }
@@ -82,7 +78,6 @@ const ContactForm = {
     btn.querySelector(".btn-label").textContent = "Đang gửi…";
     this.status("info", "Đang gửi lời nhắn của bạn…");
     const payload = {
-      access_key: key,
       subject: "[Quảng Ngãi Tourism] " + this.val(f, "subject"),
       from_name: "Website Du lịch Quảng Ngãi",
       name: this.val(f, "name"),
@@ -91,7 +86,7 @@ const ContactForm = {
       botcheck: "",
     };
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
+      const res = await fetch(CONFIG.WEB3FORMS_ENDPOINT, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
