@@ -703,8 +703,7 @@ const Assistant = {
       '<button type="button" class="btn btn-dark btn-sm" data-ai="it-map" data-ids="' +
       esc(idStr) +
       '"><i class="fa-solid fa-map-location-dot"></i> Xem tất cả trên bản đồ</button>' +
-      (ORS_CONFIG.API_KEY &&
-      ORS_CONFIG.API_KEY !== "YOUR_ORS_API_KEY" &&
+      (ORS_CONFIG.ENABLED &&
       ids.length >= 2
         ? '<button type="button" class="btn btn-primary btn-sm" data-ai="it-route" data-ids="' +
           esc(idStr) +
