@@ -93,6 +93,7 @@
     <link rel="stylesheet" href="css/home.css" />
     <link rel="stylesheet" href="css/itineraries.css" />
     <link rel="stylesheet" href="css/shop.css" />
+    <link rel="stylesheet" href="css/shop-3d.css" />
     <link rel="stylesheet" href="css/cta.css" />
     <link rel="stylesheet" href="css/footer.css" />
     <link rel="stylesheet" href="css/toolbar.css" />
@@ -146,6 +147,9 @@
     <script src="js/map-chain.js" defer></script>
     <script src="js/itineraries.js" defer></script>
     <script src="js/shop.js" defer></script>
+    <script src="js/shop-3d-environment.js" defer></script>
+    <script src="js/shop-3d-player.js" defer></script>
+    <script src="js/shop-3d-core.js" defer></script>
     <script src="js/about.js" defer></script>
     <script src="js/destination.js" defer></script>
     <script src="js/auth.js" defer></script>
@@ -681,6 +685,17 @@
 
     <!-- ===== MODAL / GIỎ HÀNG / TOAST ===== -->
     <div id="modal-root"></div>
+
+    <button
+      type="button"
+      id="mobile-cart-btn"
+      class="mobile-cart-btn"
+      data-action="cart-open"
+      aria-label="Mở giỏ hàng"
+    >
+      <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+      <span>Giỏ hàng</span>
+    </button>
 
     <div
       id="cart-backdrop"
