@@ -46,7 +46,13 @@ export default async function handler(req, res) {
     return sendError(res, 503, "Supabase chưa được cấu hình.");
 
   const rawUrl = new URL(req.url, "http://localhost");
-  const path = rawUrl.pathname.replace(/^\/api\/supabase\/?/, "");
+  const target = rawUrl.searchParams.get("target");
+  const targetUrl = target
+    ? new URL(target, "http://localhost")
+    : rawUrl;
+  const path = targetUrl.pathname
+    .replace(/^\/api\/supabase\/?/, "")
+    .replace(/^\/+/, "");
   if (!ALLOWED_PREFIXES.some((prefix) => path.startsWith(prefix)))
     return sendError(res, 404, "Endpoint Supabase không được hỗ trợ.");
 
@@ -78,7 +84,7 @@ export default async function handler(req, res) {
       : await readRawBody(req);
   try {
     const upstream = await fetch(
-      SUPABASE_URL + "/" + path + rawUrl.search,
+      SUPABASE_URL + "/" + path + targetUrl.search,
       {
         method: req.method,
         headers,
