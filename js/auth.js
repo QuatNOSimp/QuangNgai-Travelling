@@ -1,7 +1,9 @@
 "use strict";
 /* ---------- PHASE 5: SUPABASE AUTH ---------- */
 const AUTH_CONFIG = {
-  URL: APP_KEYS.SUPABASE_URL || "",
+  URL: APP_KEYS.SUPABASE_URL
+    ? new URL(APP_KEYS.SUPABASE_URL, location.origin).href
+    : "",
   PROXY_KEY: "proxy",
   MIN_PASSWORD: 6, // sàn mặc định của Supabase; policy mạnh hơn do Dashboard quyết định (server trả lỗi, UI hiển thị)
   RESEND_COOLDOWN_MS: 60000,
