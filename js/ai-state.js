@@ -8,10 +8,10 @@ const AiGuard = {
   modelInvalid: false,
   _cdTimer: null,
   check() {
-    if (!GEMINI_CONFIG.API_KEY)
+    if (!GEMINI_CONFIG.ENABLED)
       return {
         ok: false,
-        msg: "Chưa cấu hình GEMINI_API_KEY trong APP_KEYS (index.html). Trợ lý chưa thể trả lời — bạn vẫn duyệt Khám phá / Bản đồ bình thường.",
+        msg: "Trợ lý chưa được bật trên máy chủ (thiếu GEMINI_API_KEY trong biến môi trường Vercel). Bạn vẫn duyệt Khám phá / Bản đồ bình thường.",
       };
     if (this.keyInvalid)
       return {
@@ -139,7 +139,7 @@ const AiGuard = {
   },
   refreshStatus() {
     if (Assistant.busy) return;
-    if (!GEMINI_CONFIG.API_KEY || this.keyInvalid || this.modelInvalid)
+    if (!GEMINI_CONFIG.ENABLED || this.keyInvalid || this.modelInvalid)
       Assistant.setStatus("err", "Chưa cấu hình đúng");
     else if (this.cooldownUntil > Date.now()) this.startCountdown();
     else Assistant.setStatus("ok", "Sẵn sàng · " + GEMINI_CONFIG.MODEL);
