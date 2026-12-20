@@ -11,7 +11,8 @@ export default function handler(req, res) {
 
   const config = {
     SUPABASE_ENABLED: Boolean(supabaseKey && supabaseUrl),
-    SUPABASE_URL: "/api/supabase",
+    SUPABASE_URL: supabaseUrl,
+    SUPABASE_ANON_KEY: supabaseKey,
     ORS_ENABLED: Boolean(orsKey),
     WEB3FORMS_ENABLED: Boolean(web3formsKey),
     GEMINI_ENABLED: Boolean(geminiKey) && geminiKey.indexOf("DAN_") !== 0,
