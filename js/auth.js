@@ -9,6 +9,26 @@ const AUTH_CONFIG = {
   RESEND_COOLDOWN_MS: 60000,
 };
 
+const supabaseProxyFetch = async (input, init) => {
+  const source = input instanceof Request ? input : new Request(input, init);
+  const sourceUrl = new URL(source.url);
+  const target =
+    sourceUrl.pathname.replace(/^\/api\/supabase-proxy\/?/, "") +
+    sourceUrl.search;
+  const proxyUrl = new URL("/api/supabase-proxy", location.origin);
+  proxyUrl.searchParams.set("target", target);
+  const body =
+    source.method === "GET" || source.method === "HEAD"
+      ? undefined
+      : await source.clone().arrayBuffer();
+  return fetch(proxyUrl.href, {
+    method: source.method,
+    headers: source.headers,
+    body,
+    redirect: "manual",
+  });
+};
+
 const Auth = {
   client: null,
   ready: false,
@@ -109,6 +129,7 @@ const Auth = {
       AUTH_CONFIG.URL,
       AUTH_CONFIG.PROXY_KEY,
       {
+        global: { fetch: supabaseProxyFetch },
         auth: {
           flowType: "pkce",
           detectSessionInUrl: true,
