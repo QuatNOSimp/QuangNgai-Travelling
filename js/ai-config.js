@@ -4,9 +4,10 @@
    REST v1beta · không SDK · tối ưu Free Tier · tái-use bản đồ/ORS
 ============================================================ */
 const GEMINI_CONFIG = {
-  API_KEY: APP_KEYS.GEMINI_API_KEY || "",
-  MODEL: APP_KEYS.GEMINI_MODEL || "gemini-3.5-flash-lite",
-  BASE_URL: "https://generativelanguage.googleapis.com/v1beta/models/",
+  // Key Gemini nằm ở server (/api/chat); client chỉ biết proxy đã bật hay chưa.
+  ENABLED: !!APP_KEYS.GEMINI_ENABLED,
+  MODEL: APP_KEYS.GEMINI_MODEL || "gemini-3.1-flash-lite",
+  ENDPOINT: "/api/chat",
   TIMEOUT_MS: 30000,
   MIN_GAP_MS: 4000,
   MAX_PER_MIN: 6,
