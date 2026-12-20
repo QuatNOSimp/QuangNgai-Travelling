@@ -604,11 +604,10 @@ const Checkout = {
       );
       return;
     }
-    const key = CONFIG.WEB3FORMS_ACCESS_KEY;
-    if (!key || key === "YOUR_WEB3FORMS_ACCESS_KEY") {
+    if (!CONFIG.WEB3FORMS_ENABLED) {
       this.status(
         "warn",
-        "Chưa cấu hình Web3Forms Access Key (CONFIG.WEB3FORMS_ACCESS_KEY trong script.js). Không thể gửi đơn lúc này.",
+        "Dịch vụ gửi đơn chưa được bật trên máy chủ.",
       );
       return;
     }
@@ -621,7 +620,6 @@ const Checkout = {
         ? "Chờ xác nhận thanh toán"
         : "Đã gửi yêu cầu đặt hàng, chờ xử lý";
     const payload = {
-      access_key: key,
       subject:
         "[Đơn hàng " +
         this.code +
@@ -664,13 +662,24 @@ const Checkout = {
     try {
       let opts;
       if (this.proof && ORDER_CONFIG.SEND_PROOF_ATTACHMENT) {
-        const fd = new FormData();
-        Object.keys(payload).forEach((k) => fd.append(k, payload[k]));
-        fd.append("attachment", this.proof.file, this.proof.name);
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(this.proof.file);
+        });
+        payload.attachment = {
+          name: this.proof.name,
+          type: this.proof.file.type,
+          data: String(dataUrl).split(",")[1] || "",
+        };
         opts = {
           method: "POST",
-          headers: { Accept: "application/json" },
-          body: fd,
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify(payload),
           signal: ctrl.signal,
         };
       } else {
@@ -684,7 +693,7 @@ const Checkout = {
           signal: ctrl.signal,
         };
       }
-      const resp = await fetch("https://api.web3forms.com/submit", opts);
+      const resp = await fetch(CONFIG.WEB3FORMS_ENDPOINT, opts);
       const data = await resp.json().catch(() => null);
       if (resp.ok && data && data.success) {
         this.success = {
