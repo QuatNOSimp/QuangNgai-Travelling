@@ -33,8 +33,18 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(14, 43, 37, 0.45), transparent 22%, transparent 75%, rgba(14, 43, 37, 0.55)),
-    radial-gradient(circle at center, transparent 42%, rgba(14, 43, 37, 0.38) 100%);
+    linear-gradient(
+      180deg,
+      rgba(14, 43, 37, 0.45),
+      transparent 22%,
+      transparent 75%,
+      rgba(14, 43, 37, 0.55)
+    ),
+    radial-gradient(
+      circle at center,
+      transparent 42%,
+      rgba(14, 43, 37, 0.38) 100%
+    );
 }
 
 .s3d-loading {
@@ -87,8 +97,12 @@
 }
 
 @keyframes s3d-loading {
-  from { transform: translateX(-110%); }
-  to { transform: translateX(250%); }
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(250%);
+  }
 }
 
 .s3d-header {
@@ -486,5 +500,306 @@ body.shop-3d-open {
 @media (max-width: 900px), (pointer: coarse) {
   .shop-3d-entry {
     display: none !important;
+  }
+}
+
+.s3d-header {
+  padding: 18px 24px 32px;
+}
+
+.s3d-header h2 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.s3d-head-actions button,
+.s3d-saved > div:first-child button {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(12px);
+  transition:
+    transform 180ms ease,
+    background 180ms ease;
+}
+
+.s3d-head-actions button:hover,
+.s3d-saved > div:first-child button:hover {
+  background: rgba(67, 141, 131, 0.9);
+  transform: translateY(-1px);
+}
+
+.s3d-search,
+.s3d-categories button,
+.s3d-quality button,
+.s3d-help,
+.s3d-pointer {
+  border-radius: 12px;
+}
+
+.s3d-search {
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.22);
+}
+
+.s3d-categories button {
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
+}
+
+.s3d-categories button:hover {
+  border-color: rgba(232, 216, 184, 0.72);
+  transform: translateY(-1px);
+}
+
+.s3d-help {
+  border: 1px solid rgba(247, 245, 239, 0.12);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(12px);
+}
+
+.s3d-card,
+.s3d-settings,
+.s3d-saved {
+  border: 1px solid rgba(232, 216, 184, 0.46);
+  border-radius: 16px;
+}
+.s3d-settings,
+.s3d-saved {
+  overflow: hidden;
+}
+.s3d-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  pointer-events: auto;
+}
+.s3d-card-image {
+  flex: 0 0 auto;
+}
+.s3d-card-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.s3d-card-body h3,
+.s3d-settings h3,
+.s3d-saved h3 {
+  font-family: var(--font-display);
+}
+
+.s3d-card-close {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+
+.s3d-quality button {
+  min-height: 38px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition:
+    background 180ms ease,
+    color 180ms ease;
+}
+
+.s3d-status {
+  border: 1px solid rgba(232, 216, 184, 0.25);
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(12px);
+}
+
+@media (max-height: 720px) {
+  .s3d-card {
+    top: 16%;
+    max-height: 78vh;
+  }
+
+  .s3d-help {
+    bottom: 14px;
+  }
+}
+
+/* ===== PHASE 4-5 — HUD REFINEMENT ===== */
+.shop-3d {
+  --s3d-track: rgba(23, 63, 55, 0.1);
+  --s3d-thumb: rgba(189, 121, 84, 0.55);
+  --s3d-thumb-hover: rgba(189, 121, 84, 0.9);
+}
+.s3d-card-body,
+.s3d-search-results,
+#s3d-saved-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--s3d-thumb) var(--s3d-track);
+}
+.s3d-card-body::-webkit-scrollbar,
+.s3d-search-results::-webkit-scrollbar,
+#s3d-saved-list::-webkit-scrollbar {
+  width: 8px;
+}
+.s3d-card-body::-webkit-scrollbar-track,
+.s3d-search-results::-webkit-scrollbar-track,
+#s3d-saved-list::-webkit-scrollbar-track {
+  background: var(--s3d-track);
+  border-radius: 999px;
+}
+.s3d-card-body::-webkit-scrollbar-thumb,
+.s3d-search-results::-webkit-scrollbar-thumb,
+#s3d-saved-list::-webkit-scrollbar-thumb {
+  background: var(--s3d-thumb);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.s3d-card-body::-webkit-scrollbar-thumb:hover,
+.s3d-search-results::-webkit-scrollbar-thumb:hover,
+#s3d-saved-list::-webkit-scrollbar-thumb:hover {
+  background: var(--s3d-thumb-hover);
+  background-clip: padding-box;
+}
+.s3d-search-results {
+  max-height: min(46vh, 360px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 12px;
+  border: 1px solid rgba(232, 216, 184, 0.5);
+}
+.s3d-search-results button,
+.s3d-saved button {
+  border-radius: 10px;
+  transition:
+    background 160ms ease,
+    transform 160ms ease;
+}
+.s3d-search-results button:hover,
+.s3d-saved button:hover {
+  background: rgba(232, 216, 184, 0.42);
+  transform: translateX(2px);
+}
+.s3d-search-results img,
+.s3d-saved img {
+  border-radius: 8px;
+}
+.s3d-search-results p,
+.s3d-saved p {
+  padding: 10px;
+  color: #5c6f69;
+  font-size: 12px;
+}
+#s3d-saved-list {
+  max-height: min(52vh, 420px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 4px;
+}
+.shop-3d button:focus-visible,
+.shop-3d input:focus-visible {
+  outline: 2px solid #e8d8b8;
+  outline-offset: 2px;
+}
+.s3d-search input:focus-visible {
+  outline: none;
+}
+.s3d-search:focus-within {
+  border-color: rgba(232, 216, 184, 0.72);
+  box-shadow:
+    0 14px 38px rgba(0, 0, 0, 0.22),
+    0 0 0 3px rgba(232, 216, 184, 0.16);
+}
+.s3d-quality button {
+  border-radius: 10px;
+}
+.s3d-quality button.active,
+.s3d-categories button.active {
+  box-shadow: 0 6px 18px rgba(232, 216, 184, 0.3);
+}
+.s3d-head-actions button:active,
+.s3d-saved > div:first-child button:active {
+  transform: translateY(0) scale(0.95);
+}
+.s3d-card-image {
+  position: relative;
+}
+.s3d-card-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 52%, rgba(14, 43, 37, 0.3));
+  pointer-events: none;
+}
+.s3d-card-body h3 {
+  line-height: 1.22;
+}
+.s3d-badge {
+  align-items: center;
+  border-radius: 999px;
+}
+.s3d-related button {
+  border-radius: 8px;
+  transition:
+    background 160ms ease,
+    padding-left 160ms ease;
+}
+.s3d-related button:hover {
+  background: rgba(232, 216, 184, 0.38);
+  padding-left: 8px;
+}
+.s3d-card-actions > button:not(.btn) {
+  border-radius: 12px;
+  transition:
+    background 160ms ease,
+    transform 160ms ease;
+}
+.s3d-card-actions > button:not(.btn):hover {
+  background: rgba(232, 216, 184, 0.42);
+  transform: translateY(-1px);
+}
+.s3d-loader-mark {
+  background: radial-gradient(
+    circle at 35% 30%,
+    rgba(232, 216, 184, 0.18),
+    rgba(14, 43, 37, 0.35)
+  );
+  box-shadow:
+    0 0 0 6px rgba(232, 216, 184, 0.06),
+    0 18px 50px rgba(0, 0, 0, 0.35);
+}
+.s3d-status {
+  animation: s3d-status-in 220ms ease both;
+}
+@keyframes s3d-status-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+.s3d-help kbd {
+  border-radius: 6px;
+  font-weight: 700;
+}
+.s3d-crosshair {
+  box-shadow: 0 0 0 3px rgba(14, 43, 37, 0.32);
+}
+@media (prefers-reduced-motion: reduce) {
+  .s3d-loading-bar i {
+    animation: none;
+    width: 100%;
+  }
+  .s3d-status {
+    animation: none;
+  }
+  .shop-3d *,
+  .shop-3d *::before,
+  .shop-3d *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
