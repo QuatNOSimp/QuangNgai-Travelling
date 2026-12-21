@@ -34,7 +34,11 @@ window.Shop3DPlayer = class {
   }
 
   requestLock() {
-    if (this.canvas.requestPointerLock) this.canvas.requestPointerLock();
+    if (!this.canvas.requestPointerLock) return;
+    try {
+      const result = this.canvas.requestPointerLock();
+      if (result && typeof result.catch === "function") result.catch(() => {});
+    } catch (e) {}
   }
 
   onMouseMove(e) {
