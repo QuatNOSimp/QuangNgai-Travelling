@@ -27,7 +27,10 @@ const Shop3D = {
   },
 
   supports() {
-    if (window.innerWidth <= 900 || !window.matchMedia("(pointer:fine)").matches)
+    if (
+      window.innerWidth <= 900 ||
+      !window.matchMedia("(pointer:fine)").matches
+    )
       return false;
     try {
       const canvas = document.createElement("canvas");
@@ -67,7 +70,7 @@ const Shop3D = {
       '<div class="s3d-pointer" id="s3d-pointer" hidden><strong>NHẤP ĐỂ BƯỚC VÀO CỬA HÀNG</strong><span>WASD để di chuyển · Chuột để xoay · ESC để thả chuột</span><button type="button" class="btn btn-primary" data-action="shop-3d-enter">Bắt đầu tham quan</button></div>' +
       '<div class="s3d-help"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Di chuyển</span><span><i class="fa-solid fa-mouse"></i> Xoay camera</span><span><i class="fa-solid fa-crosshairs"></i> Nhấp sản phẩm</span></div>' +
       '<div class="s3d-card" id="s3d-card" hidden></div>' +
-      '<aside class="s3d-settings" id="s3d-settings" hidden><h3>Cài đặt đồ họa</h3><p>Chế độ hiện có tác động trực tiếp đến pixel ratio, bóng đổ và hạt môi trường.</p><div class="s3d-quality" id="s3d-quality"><button type="button" data-action="shop-3d-quality" data-quality="low">Low</button><button type="button" data-action="shop-3d-quality" data-quality="medium">Medium</button><button type="button" data-action="shop-3d-quality" data-quality="high">High</button><button type="button" data-action="shop-3d-quality" data-quality="ultra">Ultra</button></div><button type="button" class="btn btn-line btn-sm" data-action="shop-3d-settings">Đóng</button></aside>' +
+      '<aside class="s3d-settings" id="s3d-settings" hidden><h3>Cài đặt đồ họa</h3><p>Chế độ điều chỉnh độ phân giải, bóng đổ, chi tiết trang trí, hạt môi trường và chất lượng kết cấu.</p><div class="s3d-quality" id="s3d-quality"><button type="button" data-action="shop-3d-quality" data-quality="low">Low</button><button type="button" data-action="shop-3d-quality" data-quality="medium">Medium</button><button type="button" data-action="shop-3d-quality" data-quality="high">High</button><button type="button" data-action="shop-3d-quality" data-quality="ultra">Ultra</button></div><button type="button" class="btn btn-line btn-sm" data-action="shop-3d-settings">Đóng</button></aside>' +
       '<aside class="s3d-saved" id="s3d-saved" hidden><div><h3>Đã lưu</h3><button type="button" data-action="shop-3d-saved" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button></div><div id="s3d-saved-list"></div></aside>' +
       '<p class="s3d-status" id="s3d-status" hidden></p>';
     document.body.appendChild(overlay);
@@ -83,6 +86,8 @@ const Shop3D = {
       );
       return;
     }
+    if (this._opening || this.renderer) return;
+    this._opening = true;
     const overlay = this.ensureOverlay();
     overlay.hidden = false;
     document.body.classList.add("shop-3d-open");
@@ -98,6 +103,18 @@ const Shop3D = {
     try {
       this.THREE = await import("three");
       if (!this.overlay) return;
+      if (typeof window.Shop3DPlayer === "undefined") {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "js/shop-3d-player.js";
+          script.onload = resolve;
+          script.onerror = () =>
+            reject(new Error("Không nạp được js/shop-3d-player.js"));
+          document.head.appendChild(script);
+        });
+      }
+      const loadingText = $("#s3d-loading-text");
+      if (loadingText) loadingText.textContent = "Đang dựng cửa hàng…";
       this.initScene();
       this.renderCategories();
       this.bind();
@@ -114,6 +131,8 @@ const Shop3D = {
       );
       const fallback = $("#s3d-fallback");
       if (fallback) fallback.hidden = false;
+    } finally {
+      this._opening = false;
     }
   },
 
@@ -129,9 +148,12 @@ const Shop3D = {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.06;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0x0e2b25);
     this.scene.fog = new THREE.FogExp2(0x0e2b25, 0.018);
     this.camera = new THREE.PerspectiveCamera(
       60,
@@ -142,6 +164,9 @@ const Shop3D = {
     this.camera.position.set(0, 1.65, 10.5);
     this.camera.rotation.order = "YXZ";
     this.raycaster = new THREE.Raycaster();
+    this._lookMatrix = new THREE.Matrix4();
+    this._lookQuat = new THREE.Quaternion();
+    this._center = new THREE.Vector2(0, 0);
     const categories = Store.data.categories || [];
     this.environment = new Shop3DEnvironment(THREE, this.scene);
     this.environment.build(categories, Store.data.products || []);
@@ -164,8 +189,11 @@ const Shop3D = {
     document.addEventListener("pointerlockchange", this._onPointerLock);
     window.addEventListener("resize", this._onResize);
     document.addEventListener("contextmenu", this._onContext);
+    this._onCardWheel = (e) => e.stopPropagation();
+    $("#s3d-card").addEventListener("wheel", this._onCardWheel, {
+      passive: true,
+    });
   },
-
   unbind() {
     const canvas = $("#s3d-canvas");
     if (canvas && this._onCanvasClick)
@@ -175,18 +203,19 @@ const Shop3D = {
     if (this._onResize) window.removeEventListener("resize", this._onResize);
     if (this._onContext)
       document.removeEventListener("contextmenu", this._onContext);
+    const card = $("#s3d-card");
+    if (card && this._onCardWheel)
+      card.removeEventListener("wheel", this._onCardWheel);
   },
 
   onCanvasClick() {
+    if (this.selectedId) return;
     const canvas = $("#s3d-canvas");
     if (document.pointerLockElement !== canvas) {
       this.requestPointerLock();
       return;
     }
-    this.raycaster.setFromCamera(
-      new this.THREE.Vector2(0, 0),
-      this.camera,
-    );
+    this.raycaster.setFromCamera(this._center, this.camera);
     const hit = this.raycaster.intersectObjects(
       this.environment.productMeshes,
       false,
@@ -199,7 +228,7 @@ const Shop3D = {
     const locked = document.pointerLockElement === $("#s3d-canvas");
     this.state.pointerLocked = locked;
     const prompt = $("#s3d-pointer");
-    if (prompt) prompt.hidden = locked;
+    if (prompt) prompt.hidden = locked || !!this.selectedId;
     if (!locked && this.player) this.player.keys.clear();
   },
 
@@ -224,6 +253,7 @@ const Shop3D = {
     const delta = this.lastTime ? (now - this.lastTime) / 1000 : 0;
     this.lastTime = now;
     if (this.player) this.player.update(delta);
+    if (this.environment) this.environment.update(delta, now / 1000);
     this.updateFocus();
     this.updateCartTween(now);
     this.renderer.render(this.scene, this.camera);
@@ -234,10 +264,13 @@ const Shop3D = {
     if (!this.focusMode && !this.restoreMode) return;
     if (this.focusMode) {
       this.camera.position.lerp(this.focusCameraTarget, 0.08);
-      const target = this.focusTarget.clone();
-      const look = this.camera.clone();
-      look.lookAt(target);
-      this.camera.quaternion.slerp(look.quaternion, 0.12);
+      this._lookMatrix.lookAt(
+        this.camera.position,
+        this.focusTarget,
+        this.camera.up,
+      );
+      this._lookQuat.setFromRotationMatrix(this._lookMatrix);
+      this.camera.quaternion.slerp(this._lookQuat, 0.12);
       if (this.camera.position.distanceTo(this.focusCameraTarget) < 0.08)
         this.focusMode = false;
     }
@@ -267,8 +300,10 @@ const Shop3D = {
     this.cartTween.mesh.scale.setScalar(1 - eased * 0.72);
     if (t >= 1) {
       this.scene.remove(this.cartTween.mesh);
+      this.cartTween.mesh.geometry.dispose();
+      this.cartTween.mesh.material.dispose();
       this.cartTween = null;
-      const cart = $("#cart-btn");
+      const cart = document.querySelector('[data-action="shop-3d-cart"]');
       if (cart && hasAnime())
         window.anime({
           targets: cart,
@@ -307,10 +342,7 @@ const Shop3D = {
   setCategory(category) {
     this.state.category = category;
     $$("#s3d-categories button").forEach((button) =>
-      button.classList.toggle(
-        "active",
-        button.dataset.category === category,
-      ),
+      button.classList.toggle("active", button.dataset.category === category),
     );
     this.applyFilter();
   },
@@ -327,10 +359,9 @@ const Shop3D = {
       this.state.category,
       this.state.query,
     );
-    this.setStatus(
-      count + " sản phẩm đang hiển thị trong cửa hàng 3D.",
-    );
-    window.setTimeout(() => this.setStatus(""), 1200);
+    this.setStatus(count + " sản phẩm đang hiển thị trong cửa hàng 3D.");
+    window.clearTimeout(this._statusTimer);
+    this._statusTimer = window.setTimeout(() => this.setStatus(""), 1200);
   },
 
   renderSearchResults() {
@@ -401,8 +432,7 @@ const Shop3D = {
     const category = Store.catName(product.category);
     const related = (Store.data.products || [])
       .filter(
-        (item) =>
-          item.id !== product.id && item.category === product.category,
+        (item) => item.id !== product.id && item.category === product.category,
       )
       .slice(0, 3);
     card.innerHTML =
@@ -421,9 +451,7 @@ const Shop3D = {
           esc(product.origin) +
           "</p>"
         : "") +
-      (product.description
-        ? "<p>" + esc(product.description) + "</p>"
-        : "") +
+      (product.description ? "<p>" + esc(product.description) + "</p>" : "") +
       (product.badge
         ? '<b class="s3d-badge"><i class="fa-solid fa-award"></i>' +
           esc(product.badge) +
@@ -461,6 +489,8 @@ const Shop3D = {
         : "") +
       "</div>";
     card.hidden = false;
+    const cardBody = card.querySelector(".s3d-card-body");
+    if (cardBody) cardBody.scrollTop = 0;
   },
 
   closeCard() {
@@ -472,16 +502,16 @@ const Shop3D = {
       this.restoreMode = true;
       if (this.player) this.player.setEnabled(false);
     }
+    const prompt = $("#s3d-pointer");
+    if (prompt)
+      prompt.hidden = document.pointerLockElement === $("#s3d-canvas");
   },
 
   addToCart(id) {
     const product = Store.prod(id);
     if (!product) return;
     Cart.add(id, 1);
-    Toast.show(
-      "Đã thêm “" + product.name + "” vào giỏ hàng.",
-      "success",
-    );
+    Toast.show("Đã thêm “" + product.name + "” vào giỏ hàng.", "success");
     this.updateCartBadge();
     this.startCartTween(id);
   },
@@ -489,9 +519,15 @@ const Shop3D = {
   startCartTween(id) {
     const group = this.environment?.productGroups.get(id);
     if (!group || !this.renderer) return;
+    if (this.cartTween) {
+      this.scene.remove(this.cartTween.mesh);
+      this.cartTween.mesh.geometry.dispose();
+      this.cartTween.mesh.material.dispose();
+      this.cartTween = null;
+    }
     const from = new this.THREE.Vector3();
     group.getWorldPosition(from);
-    const button = $("#cart-btn");
+    const button = document.querySelector('[data-action="shop-3d-cart"]');
     const rect = button?.getBoundingClientRect();
     const target = new this.THREE.Vector3();
     if (rect) {
@@ -507,12 +543,7 @@ const Shop3D = {
     );
     mesh.position.copy(from);
     this.scene.add(mesh);
-    this.cartTween = {
-      mesh,
-      from,
-      to: target,
-      start: performance.now(),
-    };
+    this.cartTween = { mesh, from, to: target, start: performance.now() };
   },
 
   toggleFavorite(id) {
@@ -561,9 +592,7 @@ const Shop3D = {
   renderSaved() {
     const list = $("#s3d-saved-list");
     if (!list) return;
-    const ids = Array.from(
-      new Set(Favorites.list.concat(this.watchLater)),
-    );
+    const ids = Array.from(new Set(Favorites.list.concat(this.watchLater)));
     list.innerHTML = ids.length
       ? ids
           .map((id) => {
@@ -593,10 +622,10 @@ const Shop3D = {
   applyQuality(quality) {
     if (!this.renderer) return;
     const presets = {
-      low: { ratio: 0.75, shadow: false, size: 512 },
-      medium: { ratio: 1, shadow: true, size: 1024 },
-      high: { ratio: 1.35, shadow: true, size: 2048 },
-      ultra: { ratio: 1.75, shadow: true, size: 2048 },
+      low: { ratio: 0.75, shadow: false, size: 512, exposure: 1 },
+      medium: { ratio: 1, shadow: true, size: 1024, exposure: 1.06 },
+      high: { ratio: 1.35, shadow: true, size: 2048, exposure: 1.09 },
+      ultra: { ratio: 1.75, shadow: true, size: 2048, exposure: 1.12 },
     };
     const preset = presets[quality] || presets.medium;
     this.state.quality = quality;
@@ -605,6 +634,7 @@ const Shop3D = {
     );
     this.renderer.shadowMap.enabled = preset.shadow;
     this.renderer.shadowMap.needsUpdate = true;
+    this.renderer.toneMappingExposure = preset.exposure;
     if (this.environment) this.environment.setQuality(quality);
     $$("#s3d-quality button").forEach((button) =>
       button.classList.toggle("active", button.dataset.quality === quality),
@@ -640,6 +670,12 @@ const Shop3D = {
     if (document.pointerLockElement) document.exitPointerLock();
     cancelAnimationFrame(this.raf);
     this.unbind();
+    window.clearTimeout(this._statusTimer);
+    if (this.cartTween && this.scene) {
+      this.scene.remove(this.cartTween.mesh);
+      this.cartTween.mesh.geometry.dispose();
+      this.cartTween.mesh.material.dispose();
+    }
     if (this.player) {
       this.player.destroy();
       this.player = null;
@@ -666,8 +702,16 @@ const Shop3D = {
     this.focusMode = false;
     this.restoreMode = false;
     this.savedCamera = null;
+    this.focusTarget = null;
+    this.focusCameraTarget = null;
     this.cartTween = null;
     this.lastTime = 0;
+    this.raf = 0;
+    this._opening = false;
+    this._lookMatrix = null;
+    this._lookQuat = null;
+    this._center = null;
+    this.state.pointerLocked = false;
   },
 };
 
